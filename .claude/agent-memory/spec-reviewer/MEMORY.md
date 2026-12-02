@@ -2,3 +2,4 @@
 - [Recurring spec gaps](feedback_recurring_gaps.md) — small repeat gaps in milestone reviews + read-only review mechanics
 - [Review patterns](project_review_patterns.md) — where spec gaps hide in Impex Line milestones (scope drift in refactors, ledger drift)
 - [M5 review patterns](project_m5_review_patterns.md) — M5 matched its brief; deviations were small, documented scope widenings
+- [M6 review patterns](project_m6_review_patterns.md) — M6 matched T1–T13; oracle SQL kept out of *.go greps, per-panel ARC-4, unmarked *(proposed)* edits

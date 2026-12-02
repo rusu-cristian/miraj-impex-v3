@@ -22,4 +22,8 @@ consistency early; do not spend time re-verifying the per-criterion tests, they 
 
 Mechanics: reviewers are read-only (hook blocks Write/heredoc outside agent-memory), so `go test -overlay` probes
 cannot be created; run existing tests only. Full gate (`go build`, `make lint`, `go test -race ./...`) takes ~2 min
-with Docker/Postgres running.
+with Docker/Postgres running. Redirects into the scratchpad or project are blocked too (`> file`, `python3 - > f`);
+`python3 -I -c '...'` with output to stdout works for JSON checks. Lead may ask for the review JSON to be written
+under `.claude/team/...`: that is a write outside agent-memory, so return it through SubagentHandback and say so (M6 r1).
+Targeted runs of `TestGolden$`, `TestBoardFigures`, `TestJSONGolden`, `TestRegistry` against the shared container
+take ~10 s each and are a cheap check of the lead's gate.
