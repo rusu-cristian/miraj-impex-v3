@@ -1,0 +1,541 @@
+{
+  "readout": {
+    "kind": "weight",
+    "label": "SAPT 21 · efectiv 2 531 g · ghid 2 370 g · +6,8%",
+    "value": 2530.7234,
+    "guide": 2370,
+    "status": "abatere",
+    "series": [
+      {
+        "sapt": 2,
+        "date": "2025-10-14",
+        "value": 162.8948,
+        "guide": 130
+      },
+      {
+        "sapt": 3,
+        "date": "2025-10-21",
+        "value": 290.8631,
+        "guide": 255
+      },
+      {
+        "sapt": 4,
+        "date": "2025-10-28",
+        "value": 411.0419,
+        "guide": 385
+      },
+      {
+        "sapt": 5,
+        "date": "2025-11-04",
+        "value": 512.9835,
+        "guide": 515
+      },
+      {
+        "sapt": 6,
+        "date": "2025-11-11",
+        "value": 624,
+        "guide": 650
+      },
+      {
+        "sapt": 7,
+        "date": "2025-11-18",
+        "value": 756.9166,
+        "guide": 790
+      },
+      {
+        "sapt": 8,
+        "date": "2025-11-25",
+        "value": 842.5812,
+        "guide": 920
+      },
+      {
+        "sapt": 9,
+        "date": "2025-12-02",
+        "value": 975.0744,
+        "guide": 1040
+      },
+      {
+        "sapt": 10,
+        "date": "2025-12-09",
+        "value": 1078.0917,
+        "guide": 1150
+      },
+      {
+        "sapt": 11,
+        "date": "2025-12-16",
+        "value": 1190.8518,
+        "guide": 1250
+      },
+      {
+        "sapt": 12,
+        "date": "2025-12-23",
+        "value": 1316.0698,
+        "guide": 1350
+      },
+      {
+        "sapt": 13,
+        "date": "2025-12-30",
+        "value": 1448.539,
+        "guide": 1450
+      },
+      {
+        "sapt": 14,
+        "date": "2026-01-06",
+        "value": 1571.7683,
+        "guide": 1550
+      },
+      {
+        "sapt": 15,
+        "date": "2026-01-13",
+        "value": 1714.0657,
+        "guide": 1650
+      },
+      {
+        "sapt": 16,
+        "date": "2026-01-20",
+        "value": 1837.2414,
+        "guide": 1750
+      },
+      {
+        "sapt": 17,
+        "date": "2026-01-27",
+        "value": 1951.1655,
+        "guide": 1855
+      },
+      {
+        "sapt": 18,
+        "date": "2026-02-03",
+        "value": 2135.5012,
+        "guide": 1975
+      },
+      {
+        "sapt": 19,
+        "date": "2026-02-10",
+        "value": 2277.9761,
+        "guide": 2100
+      },
+      {
+        "sapt": 20,
+        "date": "2026-02-17",
+        "value": 2418.8959,
+        "guide": 2230
+      },
+      {
+        "sapt": 21,
+        "date": "2026-02-24",
+        "value": 2530.7234,
+        "guide": 2370
+      }
+    ]
+  },
+  "stats": [
+    {
+      "id": "alive",
+      "F": 0,
+      "M": 0,
+      "arrivals": {
+        "F": 28080,
+        "M": 3510
+      },
+      "sold": {
+        "F": 0,
+        "M": 0
+      }
+    },
+    {
+      "id": "cumMortality",
+      "F": 2.5071,
+      "M": 6.8091,
+      "guideF": null,
+      "reason": "no_guide",
+      "deaths": {
+        "F": 704,
+        "M": 239
+      }
+    },
+    {
+      "id": "weight",
+      "F": 2553,
+      "M": 3211,
+      "guide": 2370,
+      "status": "abatere",
+      "at": "2026-02-24",
+      "section": "H1"
+    },
+    {
+      "id": "feedToday",
+      "F": null,
+      "M": null,
+      "guideF": 105,
+      "guideM": 107,
+      "note": "H1 goală din 28.02, H2 goală din 28.02, H3 goală din 26.02, H6 goală din 25.02, H5-1 goală din 28.02, H5-2 goală din 28.02"
+    }
+  ],
+  "tiles": [
+    {
+      "hall": "H1",
+      "emptySince": "2026-02-28",
+      "label": "goală din 28.02.2026 · H1"
+    },
+    {
+      "hall": "H2",
+      "emptySince": "2026-02-28",
+      "label": "goală din 28.02.2026 · H2"
+    },
+    {
+      "hall": "H3",
+      "emptySince": "2026-02-26",
+      "label": "goală din 26.02.2026 · H3"
+    },
+    {
+      "hall": "H6",
+      "emptySince": "2026-02-25",
+      "label": "goală din 25.02.2026 · H6"
+    },
+    {
+      "hall": "H5-1",
+      "emptySince": "2026-02-28",
+      "label": "goală din 28.02.2026 · H5-1"
+    },
+    {
+      "hall": "H5-2",
+      "emptySince": "2026-02-28",
+      "label": "goală din 28.02.2026 · H5-2"
+    }
+  ],
+  "alerts": [],
+  "latest": [
+    {
+      "cycleId": "<cycle:telita/2026>",
+      "kind": "cycle",
+      "cycleMark": "end",
+      "at": null,
+      "date": "2026-02-28",
+      "sapt": 21,
+      "author": null,
+      "summary": "Ciclu încheiat · Seria 2026",
+      "figures": {},
+      "sections": [],
+      "corrected": null
+    },
+    {
+      "entryId": "<entry:telita/transfer/2026-02-28>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2026-02-28",
+      "sapt": 21,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · Telița → Hîrbovăț · 1 secțiune",
+      "figures": {
+        "F": -7001
+      },
+      "sections": [
+        "H2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2026-02-27>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2026-02-27",
+      "sapt": 21,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · Telița → Hîrbovăț · 1 secțiune",
+      "figures": {
+        "F": -7027
+      },
+      "sections": [
+        "H1"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2026-02-26>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2026-02-26",
+      "sapt": 21,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · Telița → Hîrbovăț · 1 secțiune",
+      "figures": {
+        "F": -7072
+      },
+      "sections": [
+        "H3"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2026-02-25>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2026-02-25",
+      "sapt": 21,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · Telița → Hîrbovăț · 1 secțiune",
+      "figures": {
+        "F": -5783
+      },
+      "sections": [
+        "H6"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2026-02-24>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2026-02-24",
+      "sapt": 21,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · H5-1 → H5-2",
+      "figures": {
+        "M": 0
+      },
+      "sections": [
+        "H5-1",
+        "H5-2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2026-02-23>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2026-02-23",
+      "sapt": 20,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · H6 → H5-1",
+      "figures": {
+        "F": -277,
+        "M": 277
+      },
+      "sections": [
+        "H6",
+        "H5-1"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2026-02-22>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2026-02-22",
+      "sapt": 20,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · Telița → Hîrbovăț · 2 secțiuni",
+      "figures": {
+        "M": -3024
+      },
+      "sections": [
+        "H5-1",
+        "H5-2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2026-01-13>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2026-01-13",
+      "sapt": 15,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · H3 → H6",
+      "figures": {
+        "F": 0
+      },
+      "sections": [
+        "H3",
+        "H6"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2025-12-25>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2025-12-25",
+      "sapt": 12,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · H1 → H3",
+      "figures": {
+        "F": 0
+      },
+      "sections": [
+        "H1",
+        "H3"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2025-12-24>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2025-12-24",
+      "sapt": 12,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · H2 → H3",
+      "figures": {
+        "F": 0
+      },
+      "sections": [
+        "H2",
+        "H3"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2025-12-23>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2025-12-23",
+      "sapt": 12,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · H2 → H3",
+      "figures": {
+        "F": 0
+      },
+      "sections": [
+        "H2",
+        "H3"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2025-12-18>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2025-12-18",
+      "sapt": 11,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · H3 → H6",
+      "figures": {
+        "F": 0
+      },
+      "sections": [
+        "H3",
+        "H6"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2025-12-17>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2025-12-17",
+      "sapt": 11,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · H2 → H6",
+      "figures": {
+        "F": 0
+      },
+      "sections": [
+        "H2",
+        "H6"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2025-12-16>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2025-12-16",
+      "sapt": 11,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · H1 → H6",
+      "figures": {
+        "F": 0
+      },
+      "sections": [
+        "H1",
+        "H6"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    }
+  ]
+}

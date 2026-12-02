@@ -107,14 +107,21 @@ func (HiddenFarmPanel) panel() {}
 // open one, else the latest), null when it has none ("fără date pentru
 // Seria 2025"); Guide is that cycle's guide (its snapshot, B4), null without
 // a guide or without a cycle; Stats are that cycle's §7.6 stats over the
-// whole cycle (farms.BuildCycleStats), [] without a cycle.
+// whole cycle (farms.BuildCycleStats) followed by its tab Stats over the
+// whole cycle (Q15, panelTabStats), [] without a cycle.
 type FarmPanel struct {
 	Farm   PanelFarm       `json:"farm"`
 	Access bool            `json:"access"` // true
 	Guide  *farms.GuideRef `json:"guide"`
 	Cycle  *PanelCycle     `json:"cycle"`
-	Stats  []farms.Stat    `json:"stats"`
+	Stats  []PanelStat     `json:"stats"`
 }
+
+// PanelStat is one item of FarmPanel.Stats: a farms.Stat (the §7.6 cycle
+// stats: alive, cumMortality, weight, feedToday, feedDaysLeft, layToday) or a
+// periodtable.ChartStat (the tab Stats of Q15: deaths, consumption, eggs,
+// incPct, eggWeight, weighings). Each item encodes as its own type.
+type PanelStat any
 
 // PanelFarm names a farm the caller sees, with its type.
 type PanelFarm struct {

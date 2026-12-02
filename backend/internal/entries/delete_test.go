@@ -147,7 +147,7 @@ func TestDeleteByAuthor(t *testing.T) {
 	}
 	a := f.latestAudit(e)
 	if a.Action != dbq.AuditActionDelete || a.Reason != nil || !a.SameDayAuthor || a.Summary == nil ||
-		*a.Summary != "Mortalitate · 2 secțiuni · Ouă · 1 hală" ||
+		*a.Summary != "Mortalitate · 2 secțiuni · Ouă · H5 · 1\u202f500 de ouă" ||
 		!slices.Equal(a.RecordTypes, []string{"mortalitate", "sacrificare", "oua"}) || a.NewValues != nil {
 		t.Errorf("audit %+v (summary %v)", a, a.Summary)
 	}

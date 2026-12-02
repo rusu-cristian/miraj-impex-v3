@@ -87,8 +87,13 @@ const (
 	// ReasonEmptySince prefixes the day an emptied hall's Consum line is
 	// empty since: "empty_since:2026-11-14" (M3 Q2 (a)), under ReasonAllCells.
 	ReasonEmptySince = "empty_since:"
-	// ReasonAllCells is the reasons key of a row whose every cell is "–".
+	// ReasonAllCells is the reasons key of a row whose every cell is "–"
+	// ("*@H7" for a detail group set), and of a compartment's row whose egg
+	// figures are its hall's (ReasonHallEggs).
 	ReasonAllCells = "*"
+	// ReasonHallEggs: a compartment's egg figures (hens included) are its
+	// hall's, "ouăle se numără pe hală" (§5.6, M6 Q5).
+	ReasonHallEggs = "hall_eggs"
 )
 
 // scopeFarm is Group.Scope of the farm group.

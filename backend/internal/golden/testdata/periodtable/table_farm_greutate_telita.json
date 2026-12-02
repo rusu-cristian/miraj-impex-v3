@@ -1,0 +1,317 @@
+{
+  "asOf": "2026-11-18T12:00:00+02:00",
+  "chips": [
+    "mortalitate",
+    "eroare_sexare",
+    "transfer",
+    "populare",
+    "hrana",
+    "cantarire"
+  ],
+  "groups": [
+    {
+      "id": "cantarire",
+      "label": "Cântărire",
+      "leaves": [
+        {
+          "id": "weight.F",
+          "kind": "level",
+          "label": "♀ medie g"
+        },
+        {
+          "id": "weight.guide.F",
+          "kind": "guide",
+          "label": "♀ ghid"
+        },
+        {
+          "id": "weight.diffPct.F",
+          "kind": "rate",
+          "label": "♀ față de ghid"
+        },
+        {
+          "id": "weight.cv.F",
+          "kind": "rate",
+          "label": "♀ CV %"
+        },
+        {
+          "id": "weight.unif.F",
+          "kind": "rate",
+          "label": "♀ unif. %"
+        },
+        {
+          "id": "weight.M",
+          "kind": "level",
+          "label": "♂ medie g"
+        },
+        {
+          "id": "weight.guide.M",
+          "kind": "guide",
+          "label": "♂ ghid"
+        },
+        {
+          "id": "weight.diffPct.M",
+          "kind": "rate",
+          "label": "♂ față de ghid"
+        },
+        {
+          "id": "weight.cv.M",
+          "kind": "rate",
+          "label": "♂ CV %"
+        },
+        {
+          "id": "weight.unif.M",
+          "kind": "rate",
+          "label": "♂ unif. %"
+        }
+      ],
+      "record": "cantarire",
+      "scope": "farm"
+    }
+  ],
+  "loaded": {
+    "saptFrom": 18,
+    "saptTo": 21,
+    "weeks": 4
+  },
+  "more": {
+    "before": 18,
+    "label": "Încarcă încă 4 săptămâni · SAPT 18–21 · 4 din 21",
+    "remaining": 17
+  },
+  "notes": [],
+  "period": {
+    "from": "2025-10-07",
+    "kind": "cycle",
+    "label": "Tot ciclul",
+    "saptFrom": 1,
+    "saptTo": 21,
+    "to": "2026-02-28",
+    "weeksTotal": 21
+  },
+  "scope": {
+    "cycleId": "<cycle:telita/2026>",
+    "farmId": "<farm:telita>",
+    "label": "Total fermă",
+    "seriesId": "<series:seria2026>",
+    "view": "farm"
+  },
+  "start": null,
+  "totals": {
+    "cells": {
+      "weight.F": null,
+      "weight.M": null,
+      "weight.cv.F": null,
+      "weight.cv.M": null,
+      "weight.diffPct.F": null,
+      "weight.diffPct.M": null,
+      "weight.guide.F": null,
+      "weight.guide.M": null,
+      "weight.unif.F": null,
+      "weight.unif.M": null
+    },
+    "label": "Total SAPT 18–21"
+  },
+  "weeks": [
+    {
+      "cells": {
+        "weight.F": 2530.7234,
+        "weight.M": null,
+        "weight.cv.F": 7.7965,
+        "weight.cv.M": null,
+        "weight.diffPct.F": 6.7816,
+        "weight.diffPct.M": null,
+        "weight.guide.F": 2370,
+        "weight.guide.M": null,
+        "weight.unif.F": 80.0027,
+        "weight.unif.M": null
+      },
+      "days": [
+        {
+          "ageDays": 140,
+          "cells": {
+            "weight.F": 2530.7234,
+            "weight.M": null,
+            "weight.cv.F": 7.7965,
+            "weight.cv.M": null,
+            "weight.diffPct.F": 6.7816,
+            "weight.diffPct.M": null,
+            "weight.guide.F": 2370,
+            "weight.guide.M": null,
+            "weight.unif.F": 80.0027,
+            "weight.unif.M": null
+          },
+          "date": "2026-02-24",
+          "reasons": {
+            "weight.M": "no_weighing",
+            "weight.cv.M": "no_weighing",
+            "weight.diffPct.M": "no_weighing",
+            "weight.guide.M": "no_weighing",
+            "weight.unif.M": "no_weighing"
+          },
+          "sapt": 21,
+          "status": {
+            "weight.diffPct.F": "abatere"
+          },
+          "weekday": "Ma"
+        }
+      ],
+      "daysInRow": 5,
+      "from": "2026-02-24",
+      "label": "SAPT 21 · 24.02–28.02 · 5 din 7 zile",
+      "partial": true,
+      "reasons": {
+        "weight.M": "no_weighing",
+        "weight.cv.M": "no_weighing",
+        "weight.diffPct.M": "no_weighing",
+        "weight.guide.M": "no_weighing",
+        "weight.unif.M": "no_weighing"
+      },
+      "sapt": 21,
+      "status": {
+        "weight.diffPct.F": "abatere"
+      },
+      "to": "2026-02-28"
+    },
+    {
+      "cells": {
+        "weight.F": 2418.8959,
+        "weight.M": 3289.9552,
+        "weight.cv.F": 7.9384,
+        "weight.cv.M": 11.1106,
+        "weight.diffPct.F": 8.4707,
+        "weight.diffPct.M": 13.8393,
+        "weight.guide.F": 2230,
+        "weight.guide.M": 2890,
+        "weight.unif.F": 81.9801,
+        "weight.unif.M": 64.4328
+      },
+      "days": [
+        {
+          "ageDays": 133,
+          "cells": {
+            "weight.F": 2418.8959,
+            "weight.M": 3289.9552,
+            "weight.cv.F": 7.9384,
+            "weight.cv.M": 11.1106,
+            "weight.diffPct.F": 8.4707,
+            "weight.diffPct.M": 13.8393,
+            "weight.guide.F": 2230,
+            "weight.guide.M": 2890,
+            "weight.unif.F": 81.9801,
+            "weight.unif.M": 64.4328
+          },
+          "date": "2026-02-17",
+          "sapt": 20,
+          "status": {
+            "weight.diffPct.F": "abatere",
+            "weight.diffPct.M": "abatere"
+          },
+          "weekday": "Ma"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-02-17",
+      "label": "SAPT 20 · 17.02–23.02",
+      "sapt": 20,
+      "status": {
+        "weight.diffPct.F": "abatere",
+        "weight.diffPct.M": "abatere"
+      },
+      "to": "2026-02-23"
+    },
+    {
+      "cells": {
+        "weight.F": 2277.9761,
+        "weight.M": 3144.0082,
+        "weight.cv.F": 8.2152,
+        "weight.cv.M": 11.4697,
+        "weight.diffPct.F": 8.4751,
+        "weight.diffPct.M": 14.7448,
+        "weight.guide.F": 2100,
+        "weight.guide.M": 2740,
+        "weight.unif.F": 79.905,
+        "weight.unif.M": 63.8686
+      },
+      "days": [
+        {
+          "ageDays": 126,
+          "cells": {
+            "weight.F": 2277.9761,
+            "weight.M": 3144.0082,
+            "weight.cv.F": 8.2152,
+            "weight.cv.M": 11.4697,
+            "weight.diffPct.F": 8.4751,
+            "weight.diffPct.M": 14.7448,
+            "weight.guide.F": 2100,
+            "weight.guide.M": 2740,
+            "weight.unif.F": 79.905,
+            "weight.unif.M": 63.8686
+          },
+          "date": "2026-02-10",
+          "sapt": 19,
+          "status": {
+            "weight.diffPct.F": "abatere",
+            "weight.diffPct.M": "abatere"
+          },
+          "weekday": "Ma"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-02-10",
+      "label": "SAPT 19 · 10.02–16.02",
+      "sapt": 19,
+      "status": {
+        "weight.diffPct.F": "abatere",
+        "weight.diffPct.M": "abatere"
+      },
+      "to": "2026-02-16"
+    },
+    {
+      "cells": {
+        "weight.F": 2135.5012,
+        "weight.M": 3054.0529,
+        "weight.cv.F": 7.7436,
+        "weight.cv.M": 11.7945,
+        "weight.diffPct.F": 8.1266,
+        "weight.diffPct.M": 17.6899,
+        "weight.guide.F": 1975,
+        "weight.guide.M": 2595,
+        "weight.unif.F": 81.0994,
+        "weight.unif.M": 61.9816
+      },
+      "days": [
+        {
+          "ageDays": 119,
+          "cells": {
+            "weight.F": 2135.5012,
+            "weight.M": 3054.0529,
+            "weight.cv.F": 7.7436,
+            "weight.cv.M": 11.7945,
+            "weight.diffPct.F": 8.1266,
+            "weight.diffPct.M": 17.6899,
+            "weight.guide.F": 1975,
+            "weight.guide.M": 2595,
+            "weight.unif.F": 81.0994,
+            "weight.unif.M": 61.9816
+          },
+          "date": "2026-02-03",
+          "sapt": 18,
+          "status": {
+            "weight.diffPct.F": "abatere",
+            "weight.diffPct.M": "abatere"
+          },
+          "weekday": "Ma"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-02-03",
+      "label": "SAPT 18 · 03.02–09.02",
+      "sapt": 18,
+      "status": {
+        "weight.diffPct.F": "abatere",
+        "weight.diffPct.M": "abatere"
+      },
+      "to": "2026-02-09"
+    }
+  ]
+}

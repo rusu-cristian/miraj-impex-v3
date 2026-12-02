@@ -863,19 +863,35 @@ func DailyEggsSaved(halls, eggs int) string {
 	return "Zilnic salvat · " + hallsWord(halls) + " · " + fmtx.Int(int64(eggs)) + " ouă"
 }
 
-// DailySummary is the audit summary and Jurnal name of a Zilnic save:
-// "Mortalitate · 4 secțiuni" (D178), "Ouă · 2 hale" (proposed) or both,
-// "Mortalitate · 4 secțiuni · Ouă · 2 hale" (proposed). A zero count leaves
-// its part out.
-func DailySummary(sections, halls int) string {
+// DailyEggs is the egg part of a Zilnic save's name: the halls with an egg
+// row, in the order given (tree order), and Σ eggs of those rows (D18).
+type DailyEggs struct {
+	Halls []string
+	Eggs  int
+}
+
+// DailySummary is the audit summary of a Zilnic save: "Mortalitate · 4
+// secțiuni" (D178), eggs only "Ouă · H5, H6 · 5 914 ouă" (S4 board, M6 Q11)
+// or both, "Mortalitate · 4 secțiuni · Ouă · H5, H6 · 5 914 ouă" (proposed).
+// A zero section count leaves the bird part out; nil eggs or eggs without a
+// hall leave the egg part out.
+func DailySummary(sections int, eggs *DailyEggs) string {
 	var parts []string
 	if sections > 0 {
 		parts = append(parts, "Mortalitate · "+sectionsWord(sections))
 	}
-	if halls > 0 {
-		parts = append(parts, "Ouă · "+hallsWord(halls))
+	if p := dailyEggsPart(eggs); p != "" {
+		parts = append(parts, p)
 	}
 	return strings.Join(parts, " · ")
+}
+
+// dailyEggsPart is "Ouă · H5, H6 · 5 914 ouă" ("1 ou", "20 de ouă"), or "".
+func dailyEggsPart(eggs *DailyEggs) string {
+	if eggs == nil || len(eggs.Halls) == 0 {
+		return ""
+	}
+	return "Ouă · " + strings.Join(eggs.Halls, ", ") + " · " + countGrouped(eggs.Eggs, "ou", "ouă")
 }
 
 // MortalitySectionSummary is the audit summary of a per-section delete of a
@@ -1425,6 +1441,169 @@ func DeliveryRestored(kg decimal.Decimal, feedType, farm string, stock decimal.D
 	return "Livrare restaurată · " + fmtx.DecUpTo(kg, 1) + " kg " + feedType + " · stoc " + farm + ": " +
 		fmtx.Dec(stock, 0) + " kg"
 }
+
+// PeriodTable tabs, series view and notes (SPEC §7.4; M6 Q2–Q7). Labels are
+// the S3/S4 board heads; the ♀/♂ leaves are LeafHens/LeafRoosters, the
+// per-sex word leaves SexLeaf(sex, …).
+
+// ScopeSeriesTotal is the scope label of the series view: "Total serie".
+func ScopeSeriesTotal() string { return "Total serie" }
+
+// SeriesStartNote replaces the load-more row once the series' first week is
+// loaded: "Începutul seriei · SAPT 1".
+func SeriesStartNote(sapt int) string { return "Începutul seriei · " + fmtx.WeekLabel(sapt) }
+
+// GroupMortality is the Păsări "mortalitate" group (mortality only): "Mortalitate".
+func GroupMortality() string { return "Mortalitate" }
+
+// GroupCumPct is the Păsări "cumPct" group: "% cumulat".
+func GroupCumPct() string { return "% cumulat" }
+
+// GroupCull is the Păsări "sacrificare" group: "Sacrificare".
+func GroupCull() string { return "Sacrificare" }
+
+// GroupSexingError is the Păsări "eroare_sexare" group: "Eroare sexare".
+func GroupSexingError() string { return "Eroare sexare" }
+
+// GroupTransfer is the Păsări "transfer" group: "Transfer".
+func GroupTransfer() string { return "Transfer" }
+
+// GroupPlacement is the Păsări "populare" group: "Populare".
+func GroupPlacement() string { return "Populare" }
+
+// GroupDeliveriesKg is the Hrană "livrari" group (one leaf per feed type):
+// "Livrări kg".
+func GroupDeliveriesKg() string { return "Livrări kg" }
+
+// GroupLei is the Hrană "lei" group (owner and manager only, D200): "Lei".
+func GroupLei() string { return "Lei" }
+
+// GroupStockKg is the Hrană "stoc" group (one leaf per feed type): "Stoc kg".
+func GroupStockKg() string { return "Stoc kg" }
+
+// GroupWeighing is the Greutate "cantarire" group: "Cântărire".
+func GroupWeighing() string { return "Cântărire" }
+
+// GroupHens is the Producție "gaini" group (hens at the start of the day): "Găini".
+func GroupHens() string { return "Găini" }
+
+// GroupHatching is the Producție "incubabile" group: "Incubabile".
+func GroupHatching() string { return "Incubabile" }
+
+// GroupFloor is the Producție "jos" group: "Jos".
+func GroupFloor() string { return "Jos" }
+
+// GroupEggWeight is the Producție "masaOu" group: "Masă ou g".
+func GroupEggWeight() string { return "Masă ou g" }
+
+// LeafCV is the Greutate coefficient-of-variation leaf: "CV %".
+func LeafCV() string { return "CV %" }
+
+// LeafUniformity is the Greutate uniformity leaf: "unif. %".
+func LeafUniformity() string { return "unif. %" }
+
+// LeafPct is the share leaf of the Incubabile and Jos groups: "%".
+func LeafPct() string { return "%" }
+
+// LeafCatPct is a Producție category leaf: "% Cat. 1".
+func LeafCatPct(cat int) string { return "% Cat. " + strconv.Itoa(cat) }
+
+// NotePasari is the Păsări note of the farm and section views. (S4 board)
+func NotePasari() string {
+	return "Mortalitate = doar morți reali. % cumulat = morți din sosire ÷ păsări sosite."
+}
+
+// NotePasariSeries is the Păsări note of the series view. (S3 board)
+func NotePasariSeries() string {
+	return "Mortalitate = doar morți reali. % cumulat = morți din populare ÷ păsări populate."
+}
+
+// NoteCullsSeparate follows the Păsări note when the period has culls. (proposed)
+func NoteCullsSeparate() string { return "Sacrificările sunt separate de mortalitate." }
+
+// NoteHranaG is the Hrană definition note. (S4 board)
+func NoteHranaG() string {
+	return "g/pasăre: zi = g din registru (media pe păsări a secțiunilor hrănite); săptămână și perioadă = " +
+		"kg ÷ zile-pasăre hrănite. Stoc la sfârșitul zilei, al săptămânii."
+}
+
+// NoteLeiUnpriced is the Hrană lei note over the loaded days: one delivery
+// "Lei fără livrarea fără preț din 12.11 (9 000 kg)." (S4 board; date is used
+// only then), several "Lei fără cele 4 livrări fără preț (18 160 kg)."
+// (proposed). kg up to 1 decimal.
+func NoteLeiUnpriced(count int, kg decimal.Decimal, date timex.Day) string {
+	if count == 1 {
+		return "Lei fără livrarea fără preț din " + fmtx.DayMonth(date) + " (" + fmtx.DecUpTo(kg, 1) + " kg)."
+	}
+	return "Lei fără cele " + deliveriesWord(count) + " fără preț (" + fmtx.DecUpTo(kg, 1) + " kg)."
+}
+
+// NoteProductie is the Producție definition note with tolerance.lay_pts.
+// (S4 board)
+func NoteProductie(layPts decimal.Decimal) string {
+	return "% ouat: zi = ouă ÷ găini la început de zi; săptămână și perioadă = ouă ÷ zile-găină. Găini = la " +
+		"început de zi (săptămâna: la începutul ei). Stare: ±" + fmtx.DecUpTo(layPts, 1) + " pct față de ghid. " +
+		"% Cat. 1–3 = ouăle categoriei ÷ ouă."
+}
+
+// NoteHallEggs is the note of a compartment's egg figures, which are its
+// hall's (§5.6): "ouăle se numără pe hală (H5)".
+func NoteHallEggs(hall string) string { return "ouăle se numără pe hală (" + hall + ")" }
+
+// Jurnal names (SPEC §7.5; M6 Q10). A Hrană zilnică save is named by
+// FeedDailySummary, a delivery by DeliverySummary.
+
+// JournalDaily is a Zilnic save's Jurnal name: "Mortalitate · 4 secțiuni"
+// when it has a mortality value (mortalitySections > 0), else "Sacrificare ·
+// H5.2" for culls, else "Eroare sexare · H6.2", then the egg part "Ouă · H5,
+// H6 · 5 914 ouă": "Mortalitate · 4 secțiuni · Ouă · H5, H6 · 5 914 ouă".
+// (proposed)
+func JournalDaily(mortalitySections int, culls, sexing []string, eggs *DailyEggs) string {
+	var parts []string
+	switch {
+	case mortalitySections > 0:
+		parts = append(parts, "Mortalitate · "+sectionsWord(mortalitySections))
+	case len(culls) > 0:
+		parts = append(parts, "Sacrificare · "+strings.Join(culls, ", "))
+	case len(sexing) > 0:
+		parts = append(parts, "Eroare sexare · "+strings.Join(sexing, ", "))
+	}
+	if p := dailyEggsPart(eggs); p != "" {
+		parts = append(parts, p)
+	}
+	return strings.Join(parts, " · ")
+}
+
+// JournalSale is a sale's Jurnal name: "Vânzare · H6.1, H6.2" (S4 board).
+func JournalSale(sections []string) string { return "Vânzare · " + strings.Join(sections, ", ") }
+
+// JournalTransfer is the Jurnal name of a transfer within a farm: "Transfer ·
+// H7.2 → H7.1". (proposed)
+func JournalTransfer(from, to []string) string {
+	return "Transfer · " + strings.Join(from, ", ") + " → " + strings.Join(to, ", ")
+}
+
+// JournalTransferFarms is the Jurnal name of a transfer between farms:
+// "Transfer · Telița → Hîrbovăț · 4 secțiuni". (proposed)
+func JournalTransferFarms(from, to string, sections int) string {
+	return "Transfer · " + from + " → " + to + " · " + sectionsWord(sections)
+}
+
+// JournalPlacement is a placement's Jurnal name: "Populare · 6 secțiuni". (proposed)
+func JournalPlacement(sections int) string { return "Populare · " + sectionsWord(sections) }
+
+// JournalWeighing is a weighing's Jurnal name: "Cântărire · H5.1". (proposed)
+func JournalWeighing(sections []string) string {
+	return "Cântărire · " + strings.Join(sections, ", ")
+}
+
+// JournalCycleStart is the Jurnal row of a cycle's start: "Ciclu început ·
+// Seria 2026". (proposed)
+func JournalCycleStart(series string) string { return "Ciclu început · " + series }
+
+// JournalCycleEnd is the Jurnal row of a cycle's end: "Ciclu încheiat ·
+// Seria 2026". (proposed)
+func JournalCycleEnd(series string) string { return "Ciclu încheiat · " + series }
 
 // Helpers for the M5 copy.
 

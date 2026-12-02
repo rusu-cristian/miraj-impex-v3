@@ -477,7 +477,7 @@ func TestBuildCycleAndErrors(t *testing.T) {
 	if _, err := f.buildErr(TableQuery{Period: Period{Kind: "interval", From: testdb.Today, To: testdb.Today.AddDays(1)}}); !errors.Is(err, calc.ErrIntervalFuture) {
 		t.Errorf("future interval: err = %v", err)
 	}
-	for _, q := range []TableQuery{{Tab: "pasari"}, {Detail: "halls"}, {Grain: "month"}} {
+	for _, q := range []TableQuery{{Tab: "consum"}, {Detail: "halls"}, {Tab: "rezumat", Detail: "sections"}, {Grain: "month"}} {
 		if _, err := f.buildErr(q); !errors.Is(err, ErrUnsupported) {
 			t.Errorf("%+v: err = %v, want ErrUnsupported", q, err)
 		}

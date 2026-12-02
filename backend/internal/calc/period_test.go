@@ -379,3 +379,72 @@ func TestParsePeriod(t *testing.T) {
 		}
 	}
 }
+
+// TestResolveSeriesPeriod (M6 T3 criterion 7): the whole series as the caller
+// sees it, its pages and the series start note.
+func TestResolveSeriesPeriod(t *testing.T) {
+	// Seria 2026 at Telița (closed 28.02) and Hîrbovăț (open): SAPT 1–59,
+	// 07.10.2025–18.11.2026, the last week partial.
+	r := ResolveSeriesPeriod(seria2026, []Cycle{hirbovat2026, telita2026}, "Seria 2026", today18)
+	if r.Kind != PeriodCycle || r.Label != "Seria 2026" || !r.Series || r.Empty {
+		t.Errorf("kind %q, label %q, series %v, empty %v", r.Kind, r.Label, r.Series, r.Empty)
+	}
+	if r.From != telita2026.StartDate || r.To != today18 || r.SaptFrom != 1 || r.SaptTo != 59 ||
+		r.CycleSaptFrom != 1 || r.CycleSaptTo != 59 || r.WeeksTotal() != 59 || r.CycleWeeks() != 59 {
+		t.Errorf("period = %+v", r)
+	}
+	p := paginate(t, r, PageRequest{})
+	if p.More == nil || p.More.Label != "Încarcă încă 4 săptămâni · SAPT 56–59 · 4 din 59" || p.Start != "" {
+		t.Errorf("page 1 more %+v, start %q", p.More, p.Start)
+	}
+	if got := spans(r.WeeksNewestFirst(59, 59)); got[0].Label != "SAPT 59 · 17.11–18.11 · 2 din 7 zile" {
+		t.Errorf("last week = %+v", got)
+	}
+	p = paginate(t, r, PageRequest{Before: intp(56), FromSapt: intp(1)})
+	if p.More != nil || p.Start != "Începutul seriei · SAPT 1" || len(p.Weeks) != 55 || p.TotalsLabel != "Total SAPT 1–59" {
+		t.Errorf("fromSapt=1: %d weeks, more %+v, start %q, totals %q", len(p.Weeks), p.More, p.Start, p.TotalsLabel)
+	}
+
+	// Only Telița's cycle (a Telița manager): it ends the series at 28.02,
+	// SAPT 21 partial (24.02–28.02).
+	rt := ResolveSeriesPeriod(seria2026, []Cycle{telita2026}, "Seria 2026", today18)
+	if rt.To != telitaEnd || rt.SaptTo != 21 || rt.WeeksTotal() != 21 {
+		t.Errorf("Telița only = %+v", rt)
+	}
+	if w, _ := rt.Week(21); w.Label() != "SAPT 21 · 24.02–28.02 · 5 din 7 zile" {
+		t.Errorf("Telița SAPT 21 = %q", w.Label())
+	}
+
+	// A series placed at age 3 whose first cycle starts on the placement day,
+	// mid-week: SAPT 1 runs 28.09–04.10, so its row is 01.10–04.10 (4 din 7);
+	// the cycle ends 20.10, in SAPT 4 (19.10–20.10, 2 din 7).
+	mid := SeriesAge{PlacementDate: day(2026, time.October, 1), AgeAtPlacementDays: 3}
+	end := day(2026, time.October, 20)
+	oct := func(d int) timex.Day { return day(2026, time.October, d) }
+	rm := ResolveSeriesPeriod(mid, []Cycle{{StartDate: mid.PlacementDate, EndDate: &end, Age: mid}}, "Seria M", today18)
+	want := []span{
+		{4, oct(19), oct(20), 2, true, "SAPT 4 · 19.10–20.10 · 2 din 7 zile"},
+		{3, oct(12), oct(18), 7, false, "SAPT 3 · 12.10–18.10"},
+		{2, oct(5), oct(11), 7, false, "SAPT 2 · 05.10–11.10"},
+		{1, oct(1), oct(4), 4, true, "SAPT 1 · 01.10–04.10 · 4 din 7 zile"},
+	}
+	if diff := cmp.Diff(want, spans(rm.WeeksNewestFirst(rm.SaptFrom, rm.SaptTo)), cmp.AllowUnexported(timex.Day{})); diff != "" {
+		t.Errorf("mid-week series weeks (-want +got):\n%s", diff)
+	}
+	p = paginate(t, rm, PageRequest{})
+	if p.Start != "Începutul seriei · SAPT 1" || p.More != nil {
+		t.Errorf("short series: start %q, more %+v", p.Start, p.More)
+	}
+
+	// No cycle, and a series that starts after today: empty.
+	if e := ResolveSeriesPeriod(seria2026, nil, "Seria 2026", today18); !e.Empty || e.WeeksTotal() != 0 {
+		t.Errorf("no cycle = %+v", e)
+	}
+	later := Cycle{StartDate: today18.AddDays(3), Age: seria2026}
+	if e := ResolveSeriesPeriod(seria2026, []Cycle{later}, "Seria 2026", today18); !e.Empty {
+		t.Errorf("a series starting after today = %+v", e)
+	}
+	if pe := paginate(t, ResolveSeriesPeriod(seria2026, nil, "S", today18), PageRequest{}); len(pe.Weeks) != 0 || pe.Loaded != nil {
+		t.Errorf("empty series page = %+v", pe)
+	}
+}

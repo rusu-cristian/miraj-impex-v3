@@ -30,6 +30,7 @@ type farmL struct {
 	d                    *testdb.DB
 	farm, other, noCycle uuid.UUID
 	otherCycle           uuid.UUID
+	series, h1           uuid.UUID
 }
 
 func newFarmL(t *testing.T) *farmL {
@@ -61,6 +62,7 @@ func newFarmL(t *testing.T) *farmL {
 	f.otherCycle = id(`insert into cycle (series_id, farm_id, start_date, started_by) values ($1, $2, $3, 'auto')`,
 		series, f.other, start)
 	h1 := id(`insert into section (farm_id, code, sort_order) values ($1, 'H1', 1)`, f.farm)
+	f.series, f.h1 = series, h1
 
 	e := id(`insert into entry (kind, farm_id, date, series_id) values ('placement', $1, $2, $3)`, f.farm, start, series)
 	exec(`insert into bird_event (entry_id, farm_id, section_id, date, sex, type, qty)
@@ -143,7 +145,7 @@ func TestTableHandler(t *testing.T) {
 			404, "NOT_FOUND", "Adresa cerută nu există.", "", ""},
 		{"unknown parameter", caller(auth.Owner), q + "&page=2", 400, "VALIDATION", "Datele trimise nu sunt valide.", "page", "unknown_field"},
 		{"malformed farm id", caller(auth.Owner), "view=farm&farmId=L", 400, "VALIDATION", "Datele trimise nu sunt valide.", "farmId", "bad_type"},
-		{"tab not served in M2", caller(auth.Owner), q + "&tab=hrana", 400, "VALIDATION", "Datele trimise nu sunt valide.", "tab", "out_of_range"},
+		{"unknown tab", caller(auth.Owner), q + "&tab=consum", 400, "VALIDATION", "Datele trimise nu sunt valide.", "tab", "out_of_range"},
 		{"interval in the future", caller(auth.Viewer, f.farm), q + "&period=interval:2026-11-01,2026-11-20",
 			400, "VALIDATION", "Până la 20.11.2026 e în viitor. Alege o dată până la 18.11.2026.", "period", "out_of_range"},
 		{"before at the period's first week", caller(auth.Viewer, f.farm), q + "&before=48",
@@ -271,4 +273,74 @@ func TestTableHandlerLoadMore(t *testing.T) {
 	}
 	diff(t, "weeks:8 load-more totals", []string{"egg.total=5100", "alive.F=100", "alive.M=10", "deaths.F=0"},
 		cellsOf(res.Totals.Cells, KeyEggs, KeyAliveF, KeyAliveM, KeyDeathsF))
+}
+
+// TestTableHandlerSectionAndSeries (T3 criterion 3): the section view takes
+// the access rules of the section's farm (M2 D4), the series view counts the
+// caller's farms with a cycle of the series.
+func TestTableHandlerSectionAndSeries(t *testing.T) {
+	f := newFarmL(t)
+	if _, ok := tabs[tabPasari]; !ok { // the series view's default tab, before its task lands
+		tabs[tabPasari] = tabDouble{}
+		t.Cleanup(func() { delete(tabs, tabPasari) })
+	}
+	sec := func(id uuid.UUID) string { return "view=section&sectionId=" + id.String() }
+	ser := func(id uuid.UUID) string { return "view=series&seriesId=" + id.String() }
+	for _, tc := range []struct {
+		name    string
+		caller  *auth.Principal
+		query   string
+		status  int
+		code    string
+		message string
+	}{
+		{"section: vet", caller(auth.Vet, f.farm), sec(f.h1), 403, "FORBIDDEN", "Nu ai acces la această pagină."},
+		{"section: viewer of another farm", caller(auth.Viewer, f.other), sec(f.h1), 403, "FARM_FORBIDDEN", "Nu ai acces la această fermă."},
+		{"section: manager, unknown section", caller(auth.Manager, f.farm), sec(uuid.New()), 403, "FARM_FORBIDDEN", "Nu ai acces la această fermă."},
+		{"section: owner, unknown section", caller(auth.Owner), sec(uuid.New()), 404, "NOT_FOUND", "Adresa cerută nu există."},
+		{"section: another farm's cycle", caller(auth.Manager, f.farm, f.other), sec(f.h1) + "&cycleId=" + f.otherCycle.String(),
+			404, "NOT_FOUND", "Adresa cerută nu există."},
+		{"section: viewer of its farm", caller(auth.Viewer, f.farm), sec(f.h1) + "&period=weeks:4", 200, "", ""},
+		{"section: owner", caller(auth.Owner), sec(f.h1), 200, "", ""},
+		{"series: vet", caller(auth.Vet, f.farm), ser(f.series), 403, "FORBIDDEN", "Nu ai acces la această pagină."},
+		{"series: unknown", caller(auth.Owner), ser(uuid.New()), 404, "NOT_FOUND", "Adresa cerută nu există."},
+		{"series: no cycle on the caller's farms", caller(auth.Viewer, f.noCycle), ser(f.series), 404, "NOT_FOUND", "Adresa cerută nu există."},
+		{"series: viewer of one farm", caller(auth.Viewer, f.farm), ser(f.series), 200, "", ""},
+		{"series: owner", caller(auth.Owner), ser(f.series) + "&types=oua", 200, "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rec := getTable(t, f.server(tc.caller), tc.query)
+			if rec.Code != tc.status {
+				t.Fatalf("status = %d, want %d: %s", rec.Code, tc.status, rec.Body)
+			}
+			if tc.status == 200 {
+				var res TableResponse
+				if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+					t.Fatal(err)
+				}
+				if len(res.Weeks) == 0 || (res.Scope.SectionID == nil && res.Scope.SeriesID == nil) {
+					t.Errorf("not a table: %s", rec.Body)
+				}
+				return
+			}
+			var body tableError
+			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+				t.Fatal(err)
+			}
+			if body.Error.Code != tc.code || body.Error.Message != tc.message {
+				t.Errorf("error = %s %q, want %s %q", body.Error.Code, body.Error.Message, tc.code, tc.message)
+			}
+		})
+	}
+
+	// The series as Ferma L's viewer sees it: only Ferma L's cycle counts
+	// (Ferma A has the same series and the same birds' days).
+	rec := getTable(t, f.server(caller(auth.Viewer, f.farm)), ser(f.series)+"&grain=week")
+	var res TableResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+		t.Fatal(err)
+	}
+	if res.Scope.Label != "Total serie" || res.Period.SaptFrom != 48 || res.Period.WeeksTotal != 12 || res.Weeks[0].Farm != "Ferma L" {
+		t.Errorf("series for Ferma L's viewer: scope %+v, period %+v, farm %q", res.Scope, res.Period, res.Weeks[0].Farm)
+	}
 }

@@ -1,0 +1,1280 @@
+{
+  "asOf": "2026-11-18T12:00:00+02:00",
+  "chips": [
+    "mortalitate",
+    "sacrificare",
+    "hrana",
+    "cantarire",
+    "oua"
+  ],
+  "groups": [
+    {
+      "id": "vii",
+      "label": "În viață",
+      "leaves": [
+        {
+          "id": "alive.F",
+          "kind": "level",
+          "label": "♀"
+        },
+        {
+          "id": "alive.M",
+          "kind": "level",
+          "label": "♂"
+        }
+      ],
+      "record": "vii",
+      "scope": "farm"
+    },
+    {
+      "id": "mortalitate",
+      "label": "Mortalitate",
+      "leaves": [
+        {
+          "id": "mortality.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "farm"
+    },
+    {
+      "id": "cumPct",
+      "label": "% cumulat",
+      "leaves": [
+        {
+          "id": "cumPct.F",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "farm"
+    },
+    {
+      "id": "sacrificare",
+      "label": "Sacrificare",
+      "leaves": [
+        {
+          "id": "cull.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "cull.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "sacrificare",
+      "scope": "farm"
+    }
+  ],
+  "loaded": {
+    "saptFrom": 52,
+    "saptTo": 59,
+    "weeks": 8
+  },
+  "more": {
+    "before": 52,
+    "label": "Încarcă încă 8 săptămâni · SAPT 52–59 · 8 din 40",
+    "remaining": 32
+  },
+  "notes": [
+    "Mortalitate = doar morți reali. % cumulat = morți din sosire ÷ păsări sosite.",
+    "Sacrificările sunt separate de mortalitate."
+  ],
+  "period": {
+    "from": "2026-09-29",
+    "kind": "weeks",
+    "label": "8 săpt.",
+    "saptFrom": 52,
+    "saptTo": 59,
+    "to": "2026-11-18",
+    "weeksTotal": 8
+  },
+  "scope": {
+    "cycleId": "<cycle:hirbovat/2026>",
+    "farmId": "<farm:hirbovat>",
+    "label": "H5",
+    "sectionId": "<section:hirbovat/H5>",
+    "seriesId": "<series:seria2026>",
+    "view": "section"
+  },
+  "start": null,
+  "totals": {
+    "cells": {
+      "alive.F": 8544,
+      "alive.M": 665,
+      "cull.F": 0,
+      "cull.M": 1,
+      "cumPct.F": 5.0667,
+      "cumPct.M": 33.2329,
+      "mortality.F": 158,
+      "mortality.M": 33
+    },
+    "label": "Total SAPT 52–59",
+    "status": {
+      "cumPct.F": "in_norma"
+    }
+  },
+  "weeks": [
+    {
+      "cells": {
+        "alive.F": 8544,
+        "alive.M": 665,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 5.0667,
+        "cumPct.M": 33.2329,
+        "mortality.F": 6,
+        "mortality.M": 0
+      },
+      "days": [
+        {
+          "ageDays": 406,
+          "cells": {
+            "alive.F": 8547,
+            "alive.M": 665,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.0333,
+            "cumPct.M": 33.2329,
+            "mortality.F": 3,
+            "mortality.M": 0
+          },
+          "date": "2026-11-17",
+          "sapt": 59,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 407,
+          "cells": {
+            "alive.F": 8544,
+            "alive.M": 665,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.0667,
+            "cumPct.M": 33.2329,
+            "mortality.F": 3,
+            "mortality.M": 0
+          },
+          "date": "2026-11-18",
+          "sapt": 59,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        }
+      ],
+      "daysInRow": 2,
+      "from": "2026-11-17",
+      "label": "SAPT 59 · 17.11–18.11 · 2 din 7 zile",
+      "partial": true,
+      "sapt": 59,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-11-18"
+    },
+    {
+      "cells": {
+        "alive.F": 8550,
+        "alive.M": 665,
+        "cull.F": 0,
+        "cull.M": 1,
+        "cumPct.F": 5,
+        "cumPct.M": 33.2329,
+        "mortality.F": 13,
+        "mortality.M": 1
+      },
+      "days": [
+        {
+          "ageDays": 399,
+          "cells": {
+            "alive.F": 8561,
+            "alive.M": 667,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.8778,
+            "cumPct.M": 33.0321,
+            "mortality.F": 2,
+            "mortality.M": 0
+          },
+          "date": "2026-11-10",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 400,
+          "cells": {
+            "alive.F": 8558,
+            "alive.M": 666,
+            "cull.F": 0,
+            "cull.M": 1,
+            "cumPct.F": 4.9111,
+            "cumPct.M": 33.1325,
+            "mortality.F": 3,
+            "mortality.M": 0
+          },
+          "date": "2026-11-11",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 401,
+          "cells": {
+            "alive.F": 8556,
+            "alive.M": 666,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.9333,
+            "cumPct.M": 33.1325,
+            "mortality.F": 2,
+            "mortality.M": 0
+          },
+          "date": "2026-11-12",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 402,
+          "cells": {
+            "alive.F": 8554,
+            "alive.M": 666,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.9556,
+            "cumPct.M": 33.1325,
+            "mortality.F": 2,
+            "mortality.M": 0
+          },
+          "date": "2026-11-13",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 403,
+          "cells": {
+            "alive.F": 8550,
+            "alive.M": 665,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5,
+            "cumPct.M": 33.2329,
+            "mortality.F": 4,
+            "mortality.M": 1
+          },
+          "date": "2026-11-14",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 404,
+          "cells": {
+            "alive.F": 8550,
+            "alive.M": 665,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5,
+            "cumPct.M": 33.2329,
+            "mortality.F": 0,
+            "mortality.M": 0
+          },
+          "date": "2026-11-15",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 405,
+          "cells": {
+            "alive.F": 8550,
+            "alive.M": 665,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5,
+            "cumPct.M": 33.2329,
+            "mortality.F": 0,
+            "mortality.M": 0
+          },
+          "date": "2026-11-16",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-11-10",
+      "label": "SAPT 58 · 10.11–16.11",
+      "sapt": 58,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-11-16"
+    },
+    {
+      "cells": {
+        "alive.F": 8563,
+        "alive.M": 667,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 4.8556,
+        "cumPct.M": 33.0321,
+        "mortality.F": 47,
+        "mortality.M": 7
+      },
+      "days": [
+        {
+          "ageDays": 392,
+          "cells": {
+            "alive.F": 8591,
+            "alive.M": 672,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.5444,
+            "cumPct.M": 32.5301,
+            "mortality.F": 19,
+            "mortality.M": 2
+          },
+          "date": "2026-11-03",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 393,
+          "cells": {
+            "alive.F": 8577,
+            "alive.M": 671,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.7,
+            "cumPct.M": 32.6305,
+            "mortality.F": 14,
+            "mortality.M": 1
+          },
+          "date": "2026-11-04",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 394,
+          "cells": {
+            "alive.F": 8574,
+            "alive.M": 671,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.7333,
+            "cumPct.M": 32.6305,
+            "mortality.F": 3,
+            "mortality.M": 0
+          },
+          "date": "2026-11-05",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 395,
+          "cells": {
+            "alive.F": 8571,
+            "alive.M": 670,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.7667,
+            "cumPct.M": 32.7309,
+            "mortality.F": 3,
+            "mortality.M": 1
+          },
+          "date": "2026-11-06",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 396,
+          "cells": {
+            "alive.F": 8565,
+            "alive.M": 669,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.8333,
+            "cumPct.M": 32.8313,
+            "mortality.F": 6,
+            "mortality.M": 1
+          },
+          "date": "2026-11-07",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 397,
+          "cells": {
+            "alive.F": 8564,
+            "alive.M": 667,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.8444,
+            "cumPct.M": 33.0321,
+            "mortality.F": 1,
+            "mortality.M": 2
+          },
+          "date": "2026-11-08",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 398,
+          "cells": {
+            "alive.F": 8563,
+            "alive.M": 667,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.8556,
+            "cumPct.M": 33.0321,
+            "mortality.F": 1,
+            "mortality.M": 0
+          },
+          "date": "2026-11-09",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-11-03",
+      "label": "SAPT 57 · 03.11–09.11",
+      "sapt": 57,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-11-09"
+    },
+    {
+      "cells": {
+        "alive.F": 8610,
+        "alive.M": 674,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 4.3333,
+        "cumPct.M": 32.3293,
+        "mortality.F": 51,
+        "mortality.M": 13
+      },
+      "days": [
+        {
+          "ageDays": 385,
+          "cells": {
+            "alive.F": 8657,
+            "alive.M": 685,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.8111,
+            "cumPct.M": 31.2249,
+            "mortality.F": 4,
+            "mortality.M": 2
+          },
+          "date": "2026-10-27",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 386,
+          "cells": {
+            "alive.F": 8656,
+            "alive.M": 685,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.8222,
+            "cumPct.M": 31.2249,
+            "mortality.F": 1,
+            "mortality.M": 0
+          },
+          "date": "2026-10-28",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 387,
+          "cells": {
+            "alive.F": 8653,
+            "alive.M": 683,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.8556,
+            "cumPct.M": 31.4257,
+            "mortality.F": 3,
+            "mortality.M": 2
+          },
+          "date": "2026-10-29",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 388,
+          "cells": {
+            "alive.F": 8649,
+            "alive.M": 682,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.9,
+            "cumPct.M": 31.5261,
+            "mortality.F": 4,
+            "mortality.M": 1
+          },
+          "date": "2026-10-30",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 389,
+          "cells": {
+            "alive.F": 8643,
+            "alive.M": 681,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.9667,
+            "cumPct.M": 31.6265,
+            "mortality.F": 6,
+            "mortality.M": 1
+          },
+          "date": "2026-10-31",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 390,
+          "cells": {
+            "alive.F": 8632,
+            "alive.M": 678,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.0889,
+            "cumPct.M": 31.9277,
+            "mortality.F": 11,
+            "mortality.M": 3
+          },
+          "date": "2026-11-01",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 391,
+          "cells": {
+            "alive.F": 8610,
+            "alive.M": 674,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.3333,
+            "cumPct.M": 32.3293,
+            "mortality.F": 22,
+            "mortality.M": 4
+          },
+          "date": "2026-11-02",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-10-27",
+      "label": "SAPT 56 · 27.10–02.11",
+      "sapt": 56,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-11-02"
+    },
+    {
+      "cells": {
+        "alive.F": 8661,
+        "alive.M": 687,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 3.7667,
+        "cumPct.M": 31.0241,
+        "mortality.F": 9,
+        "mortality.M": 3
+      },
+      "days": [
+        {
+          "ageDays": 378,
+          "cells": {
+            "alive.F": 8670,
+            "alive.M": 690,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.6667,
+            "cumPct.M": 30.7229,
+            "mortality.F": 0,
+            "mortality.M": 0
+          },
+          "date": "2026-10-20",
+          "sapt": 55,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 379,
+          "cells": {
+            "alive.F": 8669,
+            "alive.M": 690,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.6778,
+            "cumPct.M": 30.7229,
+            "mortality.F": 1,
+            "mortality.M": 0
+          },
+          "date": "2026-10-21",
+          "sapt": 55,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 380,
+          "cells": {
+            "alive.F": 8666,
+            "alive.M": 689,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.7111,
+            "cumPct.M": 30.8233,
+            "mortality.F": 3,
+            "mortality.M": 1
+          },
+          "date": "2026-10-22",
+          "sapt": 55,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 381,
+          "cells": {
+            "alive.F": 8665,
+            "alive.M": 689,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.7222,
+            "cumPct.M": 30.8233,
+            "mortality.F": 1,
+            "mortality.M": 0
+          },
+          "date": "2026-10-23",
+          "sapt": 55,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 382,
+          "cells": {
+            "alive.F": 8664,
+            "alive.M": 687,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.7333,
+            "cumPct.M": 31.0241,
+            "mortality.F": 1,
+            "mortality.M": 2
+          },
+          "date": "2026-10-24",
+          "sapt": 55,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 383,
+          "cells": {
+            "alive.F": 8664,
+            "alive.M": 687,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.7333,
+            "cumPct.M": 31.0241,
+            "mortality.F": 0,
+            "mortality.M": 0
+          },
+          "date": "2026-10-25",
+          "sapt": 55,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 384,
+          "cells": {
+            "alive.F": 8661,
+            "alive.M": 687,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.7667,
+            "cumPct.M": 31.0241,
+            "mortality.F": 3,
+            "mortality.M": 0
+          },
+          "date": "2026-10-26",
+          "sapt": 55,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-10-20",
+      "label": "SAPT 55 · 20.10–26.10",
+      "sapt": 55,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-10-26"
+    },
+    {
+      "cells": {
+        "alive.F": 8670,
+        "alive.M": 690,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 3.6667,
+        "cumPct.M": 30.7229,
+        "mortality.F": 10,
+        "mortality.M": 2
+      },
+      "days": [
+        {
+          "ageDays": 371,
+          "cells": {
+            "alive.F": 8677,
+            "alive.M": 691,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.5889,
+            "cumPct.M": 30.6225,
+            "mortality.F": 3,
+            "mortality.M": 1
+          },
+          "date": "2026-10-13",
+          "sapt": 54,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 372,
+          "cells": {
+            "alive.F": 8676,
+            "alive.M": 690,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.6,
+            "cumPct.M": 30.7229,
+            "mortality.F": 1,
+            "mortality.M": 1
+          },
+          "date": "2026-10-14",
+          "sapt": 54,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 373,
+          "cells": {
+            "alive.F": 8674,
+            "alive.M": 690,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.6222,
+            "cumPct.M": 30.7229,
+            "mortality.F": 2,
+            "mortality.M": 0
+          },
+          "date": "2026-10-15",
+          "sapt": 54,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 374,
+          "cells": {
+            "alive.F": 8674,
+            "alive.M": 690,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.6222,
+            "cumPct.M": 30.7229,
+            "mortality.F": 0,
+            "mortality.M": 0
+          },
+          "date": "2026-10-16",
+          "sapt": 54,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 375,
+          "cells": {
+            "alive.F": 8673,
+            "alive.M": 690,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.6333,
+            "cumPct.M": 30.7229,
+            "mortality.F": 1,
+            "mortality.M": 0
+          },
+          "date": "2026-10-17",
+          "sapt": 54,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 376,
+          "cells": {
+            "alive.F": 8672,
+            "alive.M": 690,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.6444,
+            "cumPct.M": 30.7229,
+            "mortality.F": 1,
+            "mortality.M": 0
+          },
+          "date": "2026-10-18",
+          "sapt": 54,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 377,
+          "cells": {
+            "alive.F": 8670,
+            "alive.M": 690,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.6667,
+            "cumPct.M": 30.7229,
+            "mortality.F": 2,
+            "mortality.M": 0
+          },
+          "date": "2026-10-19",
+          "sapt": 54,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-10-13",
+      "label": "SAPT 54 · 13.10–19.10",
+      "sapt": 54,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-10-19"
+    },
+    {
+      "cells": {
+        "alive.F": 8680,
+        "alive.M": 692,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 3.5556,
+        "cumPct.M": 30.5221,
+        "mortality.F": 10,
+        "mortality.M": 5
+      },
+      "days": [
+        {
+          "ageDays": 364,
+          "cells": {
+            "alive.F": 8688,
+            "alive.M": 697,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.4667,
+            "cumPct.M": 30.0201,
+            "mortality.F": 2,
+            "mortality.M": 0
+          },
+          "date": "2026-10-06",
+          "sapt": 53,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 365,
+          "cells": {
+            "alive.F": 8688,
+            "alive.M": 696,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.4667,
+            "cumPct.M": 30.1205,
+            "mortality.F": 0,
+            "mortality.M": 1
+          },
+          "date": "2026-10-07",
+          "sapt": 53,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 366,
+          "cells": {
+            "alive.F": 8687,
+            "alive.M": 696,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.4778,
+            "cumPct.M": 30.1205,
+            "mortality.F": 1,
+            "mortality.M": 0
+          },
+          "date": "2026-10-08",
+          "sapt": 53,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 367,
+          "cells": {
+            "alive.F": 8684,
+            "alive.M": 696,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.5111,
+            "cumPct.M": 30.1205,
+            "mortality.F": 3,
+            "mortality.M": 0
+          },
+          "date": "2026-10-09",
+          "sapt": 53,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 368,
+          "cells": {
+            "alive.F": 8682,
+            "alive.M": 695,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.5333,
+            "cumPct.M": 30.2209,
+            "mortality.F": 2,
+            "mortality.M": 1
+          },
+          "date": "2026-10-10",
+          "sapt": 53,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 369,
+          "cells": {
+            "alive.F": 8680,
+            "alive.M": 694,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.5556,
+            "cumPct.M": 30.3213,
+            "mortality.F": 2,
+            "mortality.M": 1
+          },
+          "date": "2026-10-11",
+          "sapt": 53,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 370,
+          "cells": {
+            "alive.F": 8680,
+            "alive.M": 692,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.5556,
+            "cumPct.M": 30.5221,
+            "mortality.F": 0,
+            "mortality.M": 2
+          },
+          "date": "2026-10-12",
+          "sapt": 53,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-10-06",
+      "label": "SAPT 53 · 06.10–12.10",
+      "sapt": 53,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-10-12"
+    },
+    {
+      "cells": {
+        "alive.F": 8690,
+        "alive.M": 697,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 3.4444,
+        "cumPct.M": 30.0201,
+        "mortality.F": 12,
+        "mortality.M": 2
+      },
+      "days": [
+        {
+          "ageDays": 357,
+          "cells": {
+            "alive.F": 8700,
+            "alive.M": 699,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.3333,
+            "cumPct.M": 29.8193,
+            "mortality.F": 2,
+            "mortality.M": 0
+          },
+          "date": "2026-09-29",
+          "sapt": 52,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 358,
+          "cells": {
+            "alive.F": 8696,
+            "alive.M": 698,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.3778,
+            "cumPct.M": 29.9197,
+            "mortality.F": 4,
+            "mortality.M": 1
+          },
+          "date": "2026-09-30",
+          "sapt": 52,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 359,
+          "cells": {
+            "alive.F": 8694,
+            "alive.M": 698,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.4,
+            "cumPct.M": 29.9197,
+            "mortality.F": 2,
+            "mortality.M": 0
+          },
+          "date": "2026-10-01",
+          "sapt": 52,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 360,
+          "cells": {
+            "alive.F": 8693,
+            "alive.M": 697,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.4111,
+            "cumPct.M": 30.0201,
+            "mortality.F": 1,
+            "mortality.M": 1
+          },
+          "date": "2026-10-02",
+          "sapt": 52,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 361,
+          "cells": {
+            "alive.F": 8692,
+            "alive.M": 697,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.4222,
+            "cumPct.M": 30.0201,
+            "mortality.F": 1,
+            "mortality.M": 0
+          },
+          "date": "2026-10-03",
+          "sapt": 52,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 362,
+          "cells": {
+            "alive.F": 8691,
+            "alive.M": 697,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.4333,
+            "cumPct.M": 30.0201,
+            "mortality.F": 1,
+            "mortality.M": 0
+          },
+          "date": "2026-10-04",
+          "sapt": 52,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 363,
+          "cells": {
+            "alive.F": 8690,
+            "alive.M": 697,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.4444,
+            "cumPct.M": 30.0201,
+            "mortality.F": 1,
+            "mortality.M": 0
+          },
+          "date": "2026-10-05",
+          "sapt": 52,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-09-29",
+      "label": "SAPT 52 · 29.09–05.10",
+      "sapt": 52,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-10-05"
+    }
+  ]
+}

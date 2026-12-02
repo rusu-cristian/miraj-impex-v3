@@ -61,14 +61,27 @@ func (s seeded) page(t *testing.T, p auth.Principal, id uuid.UUID) series.PageRe
 }
 
 // summaryStats is the stats of the farm's Rezumat summary for cycle (nil:
-// the default one) over the whole cycle, as JSON.
-func (s seeded) summaryStats(t *testing.T, farm uuid.UUID, cycle *uuid.UUID) string {
+// the default one) over the whole cycle, as JSON, and their number.
+func (s seeded) summaryStats(t *testing.T, farm uuid.UUID, cycle *uuid.UUID) (string, int) {
 	t.Helper()
 	res, err := farms.BuildSummary(t.Context(), s.d.App, farms.Input{FarmID: farm, CycleID: cycle, Today: testdb.Today, Now: testdb.Now()})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return jsonOf(t, res.Stats)
+	return jsonOf(t, res.Stats), len(res.Stats)
+}
+
+// cycleStatsMatch fails unless the panel's stats start with the farm
+// summary's stats for cycle (the §7.6 stats, unchanged by Q15).
+func (s seeded) cycleStatsMatch(t *testing.T, name string, p series.FarmPanel, farm uuid.UUID, cycle *uuid.UUID) {
+	t.Helper()
+	want, n := s.summaryStats(t, farm, cycle)
+	if len(p.Stats) < n {
+		t.Fatalf("%s stats = %s, want the summary's %s first", name, jsonOf(t, p.Stats), want)
+	}
+	if got := jsonOf(t, p.Stats[:n]); got != want {
+		t.Errorf("%s stats = %s\nwant the summary's %s", name, got, want)
+	}
 }
 
 func jsonOf(t *testing.T, v any) string {
@@ -97,8 +110,8 @@ func day(s string) timex.Day {
 	return d
 }
 
-// statOf is the stat with id in stats, nil when absent.
-func statOf(stats []farms.Stat, id string) farms.Stat {
+// statOf is the §7.6 stat with id in stats, nil when absent.
+func statOf(stats []series.PanelStat, id string) any {
 	for _, st := range stats {
 		switch st := st.(type) {
 		case farms.AliveStat:
@@ -211,18 +224,14 @@ func TestBuildPageSeria2026Owner(t *testing.T) {
 		t.Errorf("Telița stats = %s, want cumMortality and no feedDaysLeft", jsonOf(t, telita.Stats))
 	}
 	telitaCycle := telita.Cycle.ID
-	if got, want := jsonOf(t, telita.Stats), s.summaryStats(t, s.telita, &telitaCycle); got != want {
-		t.Errorf("Telița stats = %s\nwant the summary's %s", got, want)
-	}
+	s.cycleStatsMatch(t, "Telița", telita, s.telita, &telitaCycle)
 
 	if c := hirbovat.Cycle; c == nil || !c.Open || c.StartDate != day("2026-02-22") || c.EndDate != nil || c.SaptSpan != [2]int{20, 59} {
 		t.Errorf("Hîrbovăț cycle = %+v", c)
 	}
 	// Equal to the farm summary of the open cycle: alive, cumMortality
 	// 5.66 / 34.66, feedToday, feedDaysLeft 13.2 / 10.4, layToday 41.08.
-	if got, want := jsonOf(t, hirbovat.Stats), s.summaryStats(t, s.hirbovat, nil); got != want {
-		t.Errorf("Hîrbovăț stats = %s\nwant the summary's %s", got, want)
-	}
+	s.cycleStatsMatch(t, "Hîrbovăț", hirbovat, s.hirbovat, nil)
 	cm, _ := statOf(hirbovat.Stats, farms.StatCumMortality).(farms.CumMortalityStat)
 	lay, _ := statOf(hirbovat.Stats, farms.StatLayToday).(farms.LayTodayStat)
 	left, _ := statOf(hirbovat.Stats, farms.StatFeedDaysLeft).(farms.FeedDaysLeftStat)
@@ -296,9 +305,7 @@ func TestBuildPageSeria2025Owner(t *testing.T) {
 		t.Fatalf("Hîrbovăț panel = %+v", res.Farms[1])
 	}
 	cycle := h.Cycle.ID
-	if got, want := jsonOf(t, h.Stats), s.summaryStats(t, s.hirbovat, &cycle); got != want {
-		t.Errorf("Hîrbovăț stats = %s\nwant the summary's %s", got, want)
-	}
+	s.cycleStatsMatch(t, "Hîrbovăț", h, s.hirbovat, &cycle)
 }
 
 // TestPageRouteSeeded: the route's access rules (M4 Q4) and that it serves

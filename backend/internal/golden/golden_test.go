@@ -44,12 +44,15 @@ var m4Rows = []int{29, 30, 31, 35}
 // m5Rows are the goldens of M5: SPEC §12.6 "33, 37" (plan M5-D11).
 var m5Rows = []int{33, 37}
 
+// m6Rows are the goldens of M6: golden 32, moved from M9 (plan M6 Q14).
+var m6Rows = []int{32}
+
 // implementedMilestones are the milestones done so far: each of their rows
 // must have Got, except the deferred ones.
-var implementedMilestones = map[string]bool{"M1": true, "M2": true, "M3": true, "M4": true, "M5": true}
+var implementedMilestones = map[string]bool{"M1": true, "M2": true, "M3": true, "M4": true, "M5": true, "M6": true}
 
 // deferredRows are rows of an implemented milestone that may still lack Got,
-// with the reason. None at M5.
+// with the reason. None at M6.
 var deferredRows = map[int]string{}
 
 // TestGolden runs every implemented row of §11.7 against the dev seed
@@ -83,7 +86,7 @@ func seededDB(t *testing.T) *testdb.DB {
 
 // checkRegistry lists what is wrong with a registry: ids not exactly 1–38
 // once each, a row without a name or a valid milestone, a row of an
-// implemented milestone (M1–M5) without Got (deferredRows excepted), or a Got
+// implemented milestone (M1–M6) without Got (deferredRows excepted), or a Got
 // without a Want.
 func checkRegistry(rows []golden.Row) []string {
 	var problems []string
@@ -123,7 +126,7 @@ func TestRegistry(t *testing.T) {
 	if problems := checkRegistry(rows); len(problems) > 0 {
 		t.Fatalf("registry problems:\n%s", strings.Join(problems, "\n"))
 	}
-	var m1, m2, m3, m4, m5, implemented []int
+	var m1, m2, m3, m4, m5, m6, implemented []int
 	for i, r := range rows {
 		if r.ID != i+1 {
 			t.Errorf("row %d has id %d: rows are in id order", i, r.ID)
@@ -141,6 +144,8 @@ func TestRegistry(t *testing.T) {
 			}
 		case "M5":
 			m5 = append(m5, r.ID)
+		case "M6":
+			m6 = append(m6, r.ID)
 		}
 		if r.Got != nil {
 			implemented = append(implemented, r.ID)
@@ -161,11 +166,14 @@ func TestRegistry(t *testing.T) {
 	if diff := cmp.Diff(m5Rows, m5); diff != "" {
 		t.Errorf("M5 rows differ from SPEC §12.6 (-want +got):\n%s", diff)
 	}
-	// Rows 1–31, 33, 35, 37 and 38 (M5): 35 goldens; 32, 34 and 36 are
-	// skipped (M9, M8, M10).
-	want := slices.Sorted(slices.Values(slices.Concat(m1Rows, m2Rows, m3Rows, m4Rows, m5Rows)))
-	if diff := cmp.Diff(want, implemented); diff != "" || len(implemented) != 35 {
-		t.Errorf("implemented rows at M5 (%d, want 35; -want +got):\n%s", len(implemented), diff)
+	if diff := cmp.Diff(m6Rows, m6); diff != "" {
+		t.Errorf("M6 rows differ from SPEC §12.6 (-want +got):\n%s", diff)
+	}
+	// Rows 1–33, 35, 37 and 38 (M6): 36 goldens; 34 and 36 are skipped
+	// (M8, M10).
+	want := slices.Sorted(slices.Values(slices.Concat(m1Rows, m2Rows, m3Rows, m4Rows, m5Rows, m6Rows)))
+	if diff := cmp.Diff(want, implemented); diff != "" || len(implemented) != 36 {
+		t.Errorf("implemented rows at M6 (%d, want 36; -want +got):\n%s", len(implemented), diff)
 	}
 }
 
@@ -208,6 +216,11 @@ func TestCheckRegistryCatchesProblems(t *testing.T) {
 			rows[36].Got = nil
 			return rows
 		}(), "golden 37 is M5 but has no Got"},
+		{"M6 row without Got", func() []golden.Row {
+			rows := golden.Rows()
+			rows[31].Got = nil
+			return rows
+		}(), "golden 32 is M6 but has no Got"},
 		{"bad milestone", func() []golden.Row {
 			rows := golden.Rows()
 			rows[20].Milestone = "M13"
@@ -359,6 +372,7 @@ func TestCheck(t *testing.T) {
 //
 //	33: H5.1 ♀ 1 death; its deaths 10–16.11 are the 12.11 zero → mean 0,0, and a 0 mean warns on any death (D53)
 //	37: H5.2 has no mortality saved on 17.11: an error (TestCorrectionRowOnHandBuiltLedger adds one)
+//	32: Telița H1 has no weighing: an error (the seeded TestGolden checks the value)
 type ledger struct {
 	t    *testing.T
 	d    *testdb.DB
@@ -576,6 +590,11 @@ func TestGoldenRowsOnHandBuiltLedger(t *testing.T) {
 	wantErr := map[int]string{
 		37: "golden 37 correction 17.11 H5.2: H5.2 ♀ has no mortality saved on 2026-11-17",
 	}
+	// Rows that must fail on the miniature ledger, by the start of their
+	// error: golden 32 (the ledger's Telița H1 has no weighing).
+	wantErrPrefix := map[int]string{
+		32: "golden 32 weighing Telița H1 vs guide: ",
+	}
 	for _, r := range golden.Rows() {
 		if r.Got == nil {
 			continue
@@ -591,6 +610,12 @@ func TestGoldenRowsOnHandBuiltLedger(t *testing.T) {
 			if msg, ok := wantErr[r.ID]; ok {
 				if err := r.Check(ctx, env); err == nil || err.Error() != msg {
 					t.Errorf("Check = %v, want the error %q", err, msg)
+				}
+				return
+			}
+			if prefix, ok := wantErrPrefix[r.ID]; ok {
+				if err := r.Check(ctx, env); err == nil || !strings.HasPrefix(err.Error(), prefix) {
+					t.Errorf("Check = %v, want an error starting %q", err, prefix)
 				}
 				return
 			}

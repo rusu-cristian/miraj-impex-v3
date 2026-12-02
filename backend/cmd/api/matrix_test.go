@@ -89,6 +89,9 @@ type matrixCase struct {
 // telEntry a priced delivery of Telița without an audit row; deleted a
 // Zilnic entry of 16.11 Dr. Autor deleted today (his create and delete in
 // audit_log).
+//
+// M6: telSection and cojSection are a section of Telița and of Cojușna, for
+// the section routes (birds is Hîrbovăț's).
 type matrixFarms struct {
 	hirb, tel, cojusna       uuid.UUID
 	section, feedType        uuid.UUID
@@ -96,6 +99,7 @@ type matrixFarms struct {
 	birds                    uuid.UUID
 	entry, telEntry, deleted uuid.UUID
 	entryVersion             string
+	telSection, cojSection   uuid.UUID
 }
 
 // unknownFarm is a farm id that no farm has.
@@ -136,13 +140,39 @@ var authMatrix = []matrixRow{
 	// is anyone but the owner on an unknown id, which the owner gets as 404.
 	// GET /api/table carries every view's cases in its one row: Rezumat
 	// (view=farm) and, from M3, Consum (view=report-feed), with the same
-	// statuses (M3 T8).
-	withCases(farmRow("GET /api/table", func(id uuid.UUID) string { return "/api/table?view=farm&farmId=" + id.String() }),
+	// statuses (M3 T8); from M6 the other tabs, the section view (the same
+	// rules on the section's farm) and the series view (as the series page).
+	// GET /api/charts (M6, §7.4b) has the table's access.
+	withCases(withCases(withCases(withCases(
+		farmRow("GET /api/table", func(id uuid.UUID) string { return "/api/table?view=farm&farmId=" + id.String() }),
 		"report-feed", farmRow("GET /api/table", func(id uuid.UUID) string {
 			return "/api/table?view=report-feed&farmId=" + id.String()
 		})),
+		"hrana halls", farmRow("GET /api/table", func(id uuid.UUID) string {
+			return "/api/table?view=farm&tab=hrana&detail=halls&farmId=" + id.String()
+		})),
+		"section", sectionRow("GET /api/table", func(id uuid.UUID) string {
+			return "/api/table?view=section&tab=pasari&sectionId=" + id.String()
+		})),
+		"series", seriesRow("GET /api/table", func(id uuid.UUID) string {
+			return "/api/table?view=series&seriesId=" + id.String()
+		})),
+	withCases(withCases(
+		farmRow("GET /api/charts", func(id uuid.UUID) string { return "/api/charts?view=farm&tab=pasari&farmId=" + id.String() }),
+		"section", sectionRow("GET /api/charts", func(id uuid.UUID) string {
+			return "/api/charts?view=section&tab=hrana&sectionId=" + id.String()
+		})),
+		"series", seriesRow("GET /api/charts", func(id uuid.UUID) string {
+			return "/api/charts?view=series&tab=greutate&seriesId=" + id.String()
+		})),
 	farmRow("GET /api/farms/{id}/page", func(id uuid.UUID) string { return "/api/farms/" + id.String() + "/page" }),
 	farmRow("GET /api/farms/{id}/summary", func(id uuid.UUID) string { return "/api/farms/" + id.String() + "/summary" }),
+	// M6: the Jurnal (§7.5) as the farm pages; the section page and summary
+	// (§7.3, §7.6) with the same rules on the section's farm (an unknown
+	// section is 404 for the owner, 403 FARM_FORBIDDEN for anyone else).
+	farmRow("GET /api/farms/{id}/journal", func(id uuid.UUID) string { return "/api/farms/" + id.String() + "/journal" }),
+	sectionRow("GET /api/sections/{id}/page", func(id uuid.UUID) string { return "/api/sections/" + id.String() + "/page" }),
+	sectionRow("GET /api/sections/{id}/summary", func(id uuid.UUID) string { return "/api/sections/" + id.String() + "/summary" }),
 
 	// The shell bootstrap (M2 D7): every active session, scoped to its farms.
 	{route: "GET /api/bootstrap", want: map[caller]int{
@@ -177,28 +207,7 @@ var authMatrix = []matrixRow{
 	// series with a cycle on one of their farms; vets never reach it (403
 	// FORBIDDEN). A series without a cycle on the caller's farms, or an
 	// unknown one, is 404 NOT_FOUND for every other role (no existence leak).
-	{route: "GET /api/series/{id}/page",
-		path: func(f matrixFarms) string { return seriesPagePath(f.series) },
-		want: map[caller]int{
-			anonymous: 401, vet: 403, viewer: 200, manager: 200, owner: 200,
-			revoked: 401, expired: 401, deactivated: 401,
-		},
-		code: map[caller]string{vet: httpx.CodeForbidden},
-		also: []matrixCase{
-			{name: "Cojușna's series", path: func(f matrixFarms) string { return seriesPagePath(f.cojusnaSeries) },
-				want: map[caller]int{
-					anonymous: 401, vet: 403, viewer: 404, manager: 404, owner: 200,
-					revoked: 401, expired: 401, deactivated: 401,
-				},
-				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeNotFound, manager: httpx.CodeNotFound}},
-			{name: "unknown series", path: func(matrixFarms) string { return seriesPagePath(unknownFarm) },
-				want: map[caller]int{
-					anonymous: 401, vet: 403, viewer: 404, manager: 404, owner: 404,
-					revoked: 401, expired: 401, deactivated: 401,
-				},
-				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeNotFound,
-					manager: httpx.CodeNotFound, owner: httpx.CodeNotFound}},
-		}},
+	seriesRow("GET /api/series/{id}/page", seriesPagePath),
 
 	// Livrare hrană (§6.7, §7.8, M4 D5, Q14): manager and owner on their
 	// farms; vets and viewers never (403 FORBIDDEN). The save is a dry run
@@ -361,6 +370,33 @@ func correctionDryRun(f matrixFarms, ifVersion string) string {
 
 func seriesPagePath(id uuid.UUID) string { return "/api/series/" + id.String() + "/page" }
 
+// seriesRow is the row of a series-scoped read (the series page, the series
+// view of the table and charts; M4 Q4, M6 Q7): viewer, manager and owner on
+// a series with a cycle on one of their farms (Telița's, main); vets never
+// (403 FORBIDDEN). A series without a cycle on the caller's farms
+// (Cojușna's), or an unknown one, is 404 NOT_FOUND for every other role (no
+// existence leak).
+func seriesRow(route string, path func(uuid.UUID) string) matrixRow {
+	scoped := func(viewerStatus, managerStatus, ownerStatus int) map[caller]int {
+		return withSessions(map[caller]int{vet: 403, viewer: viewerStatus, manager: managerStatus, owner: ownerStatus})
+	}
+	return matrixRow{
+		route: route,
+		path:  func(f matrixFarms) string { return path(f.series) },
+		want:  scoped(200, 200, 200),
+		code:  map[caller]string{vet: httpx.CodeForbidden},
+		also: []matrixCase{
+			{name: "Cojușna's series", path: func(f matrixFarms) string { return path(f.cojusnaSeries) },
+				want: scoped(404, 404, 200),
+				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeNotFound, manager: httpx.CodeNotFound}},
+			{name: "unknown series", path: func(matrixFarms) string { return path(unknownFarm) },
+				want: scoped(404, 404, 404),
+				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeNotFound,
+					manager: httpx.CodeNotFound, owner: httpx.CodeNotFound}},
+		},
+	}
+}
+
 // deliveryRow is the row of a Livrare hrană route (form state or dry-run
 // save): path and body build the request for a farm id. Managers and the
 // owner reach the service on their farms: Hîrbovăț (main) for both, Cojușna
@@ -444,10 +480,11 @@ func priceWriteRow(route, path, body string, ownerStatus int, ownerCode string) 
 	}
 }
 
-// withCases adds other's targets (its main one and its also) to row's also,
-// their names prefixed: one route, several query shapes, one row.
+// withCases adds other's targets (its main one, named prefix, and its also)
+// to row's also, their names prefixed: one route, several query shapes, one
+// row.
 func withCases(row matrixRow, prefix string, other matrixRow) matrixRow {
-	row.also = append(row.also, matrixCase{name: prefix + " Hîrbovăț", path: other.path, body: other.body, want: other.want, code: other.code})
+	row.also = append(row.also, matrixCase{name: prefix, path: other.path, body: other.body, want: other.want, code: other.code})
 	for _, a := range other.also {
 		a.name = prefix + " " + a.name
 		row.also = append(row.also, a)
@@ -513,6 +550,27 @@ func feedDailyBody(f matrixFarms, farm uuid.UUID) string {
 // farm id. The main target is Hîrbovăț (the viewer's other farm); also are
 // Telița (the viewer's farm), Cojușna (the owner's only) and an unknown id.
 func farmRow(route string, path func(uuid.UUID) string) matrixRow {
+	return scopedRow(route, path,
+		func(f matrixFarms) uuid.UUID { return f.hirb },
+		func(f matrixFarms) uuid.UUID { return f.tel },
+		func(f matrixFarms) uuid.UUID { return f.cojusna })
+}
+
+// sectionRow is farmRow for a section-scoped read (M6: the section page,
+// summary, table and charts): path builds the request for a section id, the
+// targets are a section of each farm, and the farm check is the section's
+// farm's.
+func sectionRow(route string, path func(uuid.UUID) string) matrixRow {
+	return scopedRow(route, path,
+		func(f matrixFarms) uuid.UUID { return f.birds },
+		func(f matrixFarms) uuid.UUID { return f.telSection },
+		func(f matrixFarms) uuid.UUID { return f.cojSection })
+}
+
+// scopedRow is the row of a read scoped to one farm's target (the farm, or
+// one of its sections), picked by hirb (main), tel and coj; an unknown id
+// is the fourth target.
+func scopedRow(route string, path func(uuid.UUID) string, hirb, tel, coj func(matrixFarms) uuid.UUID) matrixRow {
 	at := func(pick func(matrixFarms) uuid.UUID) func(matrixFarms) string {
 		return func(f matrixFarms) string { return path(pick(f)) }
 	}
@@ -526,17 +584,17 @@ func farmRow(route string, path func(uuid.UUID) string) matrixRow {
 	}
 	return matrixRow{
 		route: route,
-		path:  at(func(f matrixFarms) uuid.UUID { return f.hirb }),
+		path:  at(hirb),
 		want:  scoped(403, 200, 200),
 		code:  map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeFarmForbidden},
 		also: []matrixCase{
-			{name: "Telița", path: at(func(f matrixFarms) uuid.UUID { return f.tel }),
+			{name: "Telița", path: at(tel),
 				want: scoped(200, 200, 200),
 				code: map[caller]string{vet: httpx.CodeForbidden}},
-			{name: "Cojușna", path: at(func(f matrixFarms) uuid.UUID { return f.cojusna }),
+			{name: "Cojușna", path: at(coj),
 				want: scoped(403, 403, 200),
 				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeFarmForbidden, manager: httpx.CodeFarmForbidden}},
-			{name: "unknown farm", path: func(matrixFarms) string { return path(unknownFarm) },
+			{name: "unknown id", path: func(matrixFarms) string { return path(unknownFarm) },
 				want: scoped(403, 403, 404),
 				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeFarmForbidden,
 					manager: httpx.CodeFarmForbidden, owner: httpx.CodeNotFound}},
@@ -636,6 +694,15 @@ func TestAuthMatrix(t *testing.T) {
 	}
 	ids.series = cycleSeries("Seria M", 2026, tel, "2026-01-05", "2026-02-28")
 	ids.cojusnaSeries = cycleSeries("Seria C", 2027, ids.cojusna, "2026-03-02", "2026-04-30")
+	for _, sec := range []struct {
+		farm uuid.UUID
+		id   *uuid.UUID
+	}{{tel, &ids.telSection}, {ids.cojusna, &ids.cojSection}} {
+		if err := s.d.App.QueryRow(t.Context(), `insert into section (farm_id, code) values ($1, 'H1') returning id`, sec.farm).
+			Scan(sec.id); err != nil {
+			t.Fatal(err)
+		}
+	}
 	m5MatrixFixture(t, s, &ids)
 	accounts := map[caller]account{}
 	add := func(c caller, login, name string, role dbq.UserRole, active bool, farms []uuid.UUID, names ...string) {

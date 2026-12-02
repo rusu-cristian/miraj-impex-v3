@@ -14,6 +14,7 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/calc"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db/dbq"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/farms"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/periodtable"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/httpx"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/timex"
 )
@@ -36,9 +37,10 @@ type Input struct {
 // in.Principal: the owner sees every farm, anyone else the user_farm farms
 // (the role check is the route's). Run it in one snapshot (InReadTx): it reads
 // the series, its farms and cycles, the transfer links, each visible farm's
-// count today (active series) and each panel's cycle stats
-// (farms.BuildCycleStats). ErrSeriesNotFound names an unknown series or one
-// without a cycle on the caller's farms.
+// count today (active series), each panel's cycle stats
+// (farms.BuildCycleStats) and its tab Stats (Q15: one leaf query over the
+// cycle, periodtable.BuildLeafStats). ErrSeriesNotFound names an
+// unknown series or one without a cycle on the caller's farms.
 func BuildPage(ctx context.Context, db dbq.DBTX, in Input) (PageResponse, error) {
 	q := dbq.New(db)
 	s, err := q.SeriesGet(ctx, in.SeriesID)
@@ -153,7 +155,7 @@ func panel(ctx context.Context, db dbq.DBTX, in Input, f dbq.SeriesFarmsRow, cyc
 	p := FarmPanel{
 		Farm:   PanelFarm{ID: f.ID, Name: f.Name, Type: auth.FarmType(f.Type)},
 		Access: true,
-		Stats:  []farms.Stat{},
+		Stats:  []PanelStat{},
 	}
 	c, ok := shownCycle(cycles)
 	if !ok {
@@ -172,8 +174,78 @@ func panel(ctx context.Context, db dbq.DBTX, in Input, f dbq.SeriesFarmsRow, cyc
 	if err != nil {
 		return FarmPanel{}, fmt.Errorf("series: panel %s: %w", f.Name, err)
 	}
-	p.Stats = stats
+	for _, st := range stats {
+		p.Stats = append(p.Stats, st)
+	}
+	tabStats, err := panelTabStats(ctx, db, in, f.ID, c.ID, cycleType(c, f.Type), noFlockCount(stats))
+	if err != nil {
+		return FarmPanel{}, fmt.Errorf("series: panel %s: %w", f.Name, err)
+	}
+	p.Stats = append(p.Stats, tabStats...)
 	return p, nil
+}
+
+// panelStatIDs are the tab Stats a panel shows after its §7.6 stats (Q15),
+// in tab order, for a cycle of type t (noFlock: a past cycle without a flock
+// count):
+//   - Păsări's deaths, only without a flock count, whose §7.6 cumMortality
+//     has no deaths (the S3 closed-series board's "Mortalitate cumulată ♀
+//     6 948 · ♂ …", without the emptying);
+//   - Hrană's consumption, on every cycle with feed rows (panelTabStats
+//     drops it without one);
+//   - Producție's eggs, incPct and eggWeight on a laying cycle, Greutate's
+//     weighings on a growth one.
+func panelStatIDs(t dbq.FarmType, noFlock bool) []string {
+	var ids []string
+	if noFlock {
+		ids = append(ids, periodtable.StatDeaths)
+	}
+	ids = append(ids, periodtable.StatConsumption)
+	if t == dbq.FarmTypeGrowth {
+		return append(ids, periodtable.StatWeighings)
+	}
+	return append(ids, periodtable.StatEggs, periodtable.StatIncPct, periodtable.StatEggWeight)
+}
+
+// panelTabStats are the panelStatIDs Stats of the farm's cycle of type t
+// with period=cycle as of in.Today, from one leaf query
+// (periodtable.BuildLeafStats, ARC-4); noFlock is true for a cycle without a
+// flock count. The farm view doesn't check the caller's farms: the series
+// page shows only the farms it may see. Prices is the caller's price right
+// (D200), though none of these Stats has a price. consumption is left out
+// when the cycle has no feed row (its kg is null: Seria 2025).
+func panelTabStats(ctx context.Context, db dbq.DBTX, in Input, farmID, cycleID uuid.UUID, t dbq.FarmType, noFlock bool) ([]PanelStat, error) {
+	stats, err := periodtable.BuildLeafStats(ctx, db, periodtable.Input{
+		Query: periodtable.TableQuery{
+			View: "farm", FarmID: &farmID, CycleID: &cycleID,
+			Period: periodtable.Period{Kind: calc.PeriodCycle},
+		},
+		Today:  in.Today,
+		Now:    in.Now,
+		Prices: in.Principal.Role.In(auth.Manager, auth.Owner),
+	}, panelStatIDs(t, noFlock))
+	if err != nil {
+		return nil, fmt.Errorf("tab stats: %w", err)
+	}
+	out := make([]PanelStat, 0, len(stats))
+	for _, st := range stats {
+		if cs, ok := st.(periodtable.ConsumptionStat); ok && cs.Kg.F == nil && cs.Kg.M == nil {
+			continue
+		}
+		out = append(out, st)
+	}
+	return out, nil
+}
+
+// noFlockCount reports whether stats (a cycle's §7.6 stats) are a cycle's
+// without a flock count: its cumMortality has no deaths (M3 Q10).
+func noFlockCount(stats []farms.Stat) bool {
+	for _, st := range stats {
+		if cm, ok := st.(farms.CumMortalityStat); ok {
+			return cm.Deaths.F == nil && cm.Deaths.M == nil
+		}
+	}
+	return false
 }
 
 // lane is f's track lane: its cycles of the series, oldest first, and the

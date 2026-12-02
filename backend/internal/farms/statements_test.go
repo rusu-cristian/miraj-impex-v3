@@ -79,7 +79,8 @@ func tracedPool(t *testing.T, f *fixture) (*pgxpool.Pool, *statements) {
 // TestBuildSummaryStatements: the summary reads each figure once (ARC-3):
 // one guide read for the weighings and the readout series, one farm day
 // query whose last row is the stats' day, one hall day query, one removals
-// read for the deaths and the sales, and no chips CTE (Build's only).
+// read for the deaths and the sales, no chips CTE (Build's only), and one
+// Jurnal read for the latest records (M6 Q10).
 func TestBuildSummaryStatements(t *testing.T) {
 	f := newFixture(t)
 	f.summaryData()
@@ -101,30 +102,67 @@ func TestBuildSummaryStatements(t *testing.T) {
 	head := []string{"FarmsGetFarm", "CalcFarmCycles"}
 	// The open cycle up to today adds the stock and days left (M3 D10).
 	stock := []string{"CalcStockEnd", "CalcFeedDayComplete", "CalcConsumption"}
+	latest := []string{"JournalPage"}
 	t.Run("laying, whole cycle", func(t *testing.T) {
-		run(t, f.input(owner(), f.hirbovat, nil), slices.Concat(head, reads, stock)...)
+		run(t, f.input(owner(), f.hirbovat, nil), slices.Concat(head, reads, stock, latest)...)
 	})
 	t.Run("laying, weeks:4", func(t *testing.T) {
 		in := f.input(owner(), f.hirbovat, nil)
 		in.Period = calc.Period{Kind: calc.PeriodWeeks, Weeks: 4}
-		run(t, in, slices.Concat(head, reads, stock)...)
+		run(t, in, slices.Concat(head, reads, stock, latest)...)
 	})
 	t.Run("laying, interval ending yesterday", func(t *testing.T) {
 		in := f.input(owner(), f.hirbovat, nil)
 		in.Period = calc.Period{Kind: calc.PeriodInterval, From: day(2026, time.November, 1), To: day(2026, time.November, 17)}
-		run(t, in, append(head, reads...)...)
+		run(t, in, slices.Concat(head, reads, latest)...)
 	})
 	t.Run("growth", func(t *testing.T) {
-		run(t, f.input(owner(), f.telita, nil), append(head, reads...)...)
+		run(t, f.input(owner(), f.telita, nil), slices.Concat(head, reads, latest)...)
 	})
 	t.Run("past cycle without a flock count", func(t *testing.T) {
 		// Its first register day moves the period's start (M2 Q7); no guide.
 		withoutGuide := slices.DeleteFunc(slices.Clone(reads), func(n string) bool { return n == "CalcGuideWeeks" })
-		run(t, f.input(owner(), f.hirbovat, &f.cycleH25), append(append(head, "PeriodTableRegisterStart"), withoutGuide...)...)
+		run(t, f.input(owner(), f.hirbovat, &f.cycleH25), slices.Concat(head, []string{"PeriodTableRegisterStart"}, withoutGuide, latest)...)
 	})
 	t.Run("empty period", func(t *testing.T) {
 		in := f.input(owner(), f.hirbovat, nil)
 		in.Period = calc.Period{Kind: calc.PeriodInterval, From: day(2025, time.January, 1), To: day(2025, time.January, 31)}
 		run(t, in, head...)
+	})
+}
+
+// TestBuildSectionSummaryStatements: the section summary reads the section
+// once, the farm summary's head, one leaf day query rolled up to the scope,
+// the scope readers (base, removals, latest weighings), empty_since and the
+// Jurnal's latest rows; no tile, stock or chips read (plan M6-D6, D10).
+func TestBuildSectionSummaryStatements(t *testing.T) {
+	f := newFixture(t)
+	f.summaryData()
+	pool, st := tracedPool(t, f)
+	run := func(t *testing.T, in SectionInput, want ...string) {
+		t.Helper()
+		if _, err := BuildSectionSummary(t.Context(), pool, in); err != nil {
+			t.Fatal(err)
+		}
+		if got := st.take(); !slices.Equal(got, want) {
+			t.Errorf("statements %q,\nwant %q", got, want)
+		}
+	}
+	head := []string{"SectionsGet", "FarmsGetFarm", "CalcFarmCycles"}
+	reads := []string{
+		"CalcSettings", "CalcGuideWeeks", "PeriodTableDays",
+		"SectionsScopeBase", "SectionsScopeRemovals", "SectionsScopeLatestWeighings", "CalcEmptySince", "JournalPage",
+	}
+	t.Run("hall", func(t *testing.T) { run(t, f.sectionInput(owner(), "H5", nil), slices.Concat(head, reads)...) })
+	t.Run("compartment", func(t *testing.T) { run(t, f.sectionInput(owner(), "H5.1", nil), slices.Concat(head, reads)...) })
+	t.Run("unknown section", func(t *testing.T) {
+		in := f.sectionInput(owner(), "H5", nil)
+		in.SectionID = f.cycT
+		if _, err := BuildSectionSummary(t.Context(), pool, in); err == nil {
+			t.Fatal("no error")
+		}
+		if got := st.take(); !slices.Equal(got, []string{"SectionsGet"}) {
+			t.Errorf("statements %q, want SectionsGet only", got)
+		}
 	})
 }

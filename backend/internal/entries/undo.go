@@ -140,7 +140,7 @@ func planUndoUpdate(ctx context.Context, tx *ChangeTx, before updateSnapshot) (S
 		d := diffs[0]
 		toast = messages.CorrectionUndone(diffLabel(d), shownValue(d.Change.Old, d.Change.Field), shownValue(d.Change.New, d.Change.Field))
 	}
-	summary := messages.DailySummary(len(rowSections(before.BirdEvents)), len(before.EggProduction))
+	summary := messages.DailySummary(len(rowSections(before.BirdEvents)), dailyEggsOf(before.EggProduction))
 	types := diffChips(diffs)
 	at := timex.At(tx.Now)
 	events := []live.Event{live.EntryUpdated(live.EntryPayload{

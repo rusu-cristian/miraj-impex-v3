@@ -1,0 +1,248 @@
+{
+  "rows": [
+    {
+      "entryId": "<entry:hirbovat/sale/2026-11-18>",
+      "kind": "sale",
+      "at": "2026-11-18T13:16:00+02:00",
+      "date": "2026-11-18",
+      "sapt": 59,
+      "author": "Ion Rusu",
+      "source": "manual",
+      "summary": "Vânzare · H6.1, H6.2",
+      "figures": {
+        "F": -1831,
+        "M": -289
+      },
+      "sections": [
+        "H6.1",
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": false,
+        "delete": false
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-11-18/08:15>",
+      "kind": "daily",
+      "at": "2026-11-18T08:15:00+02:00",
+      "date": "2026-11-18",
+      "sapt": 59,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Mortalitate · 4 secțiuni",
+      "figures": {
+        "F": -3,
+        "M": 0
+      },
+      "sections": [
+        "H5.1",
+        "H5.2",
+        "H6.1",
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": false,
+        "delete": false
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/sale/2026-11-17>",
+      "kind": "sale",
+      "at": "2026-11-17T11:42:00+02:00",
+      "date": "2026-11-17",
+      "sapt": 59,
+      "author": "Ion Rusu",
+      "source": "manual",
+      "summary": "Vânzare · H6.2",
+      "figures": {
+        "F": -424,
+        "M": -144
+      },
+      "sections": [
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": false,
+        "delete": false
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-11-17/08:07>",
+      "kind": "daily",
+      "at": "2026-11-17T08:07:00+02:00",
+      "date": "2026-11-17",
+      "sapt": 59,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Mortalitate · 4 secțiuni",
+      "figures": {
+        "F": -7,
+        "M": 0
+      },
+      "sections": [
+        "H5.1",
+        "H5.2",
+        "H6.1",
+        "H6.2"
+      ],
+      "corrected": {
+        "by": "Ion Rusu",
+        "at": "2026-11-18T10:12:00+02:00"
+      },
+      "actions": {
+        "edit": false,
+        "correct": false,
+        "delete": false
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/sale/2026-11-16>",
+      "kind": "sale",
+      "at": "2026-11-16T13:25:00+02:00",
+      "date": "2026-11-16",
+      "sapt": 58,
+      "author": "Ion Rusu",
+      "source": "manual",
+      "summary": "Vânzare · H6.2",
+      "figures": {
+        "F": -807,
+        "M": -57
+      },
+      "sections": [
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": false,
+        "delete": false
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-11-16/08:12>",
+      "kind": "daily",
+      "at": "2026-11-16T08:12:00+02:00",
+      "date": "2026-11-16",
+      "sapt": 58,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Mortalitate · 4 secțiuni",
+      "figures": {
+        "F": 0,
+        "M": 0
+      },
+      "sections": [
+        "H5.1",
+        "H5.2",
+        "H6.1",
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": false,
+        "delete": false
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/sale/2026-11-15>",
+      "kind": "sale",
+      "at": "2026-11-15T12:08:00+02:00",
+      "date": "2026-11-15",
+      "sapt": 58,
+      "author": "Ion Rusu",
+      "source": "manual",
+      "summary": "Vânzare · H6.2",
+      "figures": {
+        "F": -1077
+      },
+      "sections": [
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": false,
+        "delete": false
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/sale/2026-11-14/13:34>",
+      "kind": "sale",
+      "at": "2026-11-14T13:34:00+02:00",
+      "date": "2026-11-14",
+      "sapt": 58,
+      "author": "Ion Rusu",
+      "source": "manual",
+      "summary": "Vânzare · H7.1, H7.2",
+      "figures": {
+        "F": -6915,
+        "M": -639
+      },
+      "sections": [
+        "H7.1",
+        "H7.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": false,
+        "delete": false
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/sale/2026-11-14/12:17>",
+      "kind": "sale",
+      "at": "2026-11-14T12:17:00+02:00",
+      "date": "2026-11-14",
+      "sapt": 58,
+      "author": "Ion Rusu",
+      "source": "manual",
+      "summary": "Vânzare · H6.2",
+      "figures": {
+        "F": -305,
+        "M": -53
+      },
+      "sections": [
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": false,
+        "delete": false
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/sale/2026-11-12>",
+      "kind": "sale",
+      "at": "2026-11-12T11:00:00+02:00",
+      "date": "2026-11-12",
+      "sapt": 58,
+      "author": "Ion Rusu",
+      "source": "manual",
+      "summary": "Vânzare · H7.2",
+      "figures": {
+        "F": -1442
+      },
+      "sections": [
+        "H7.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": false,
+        "delete": false
+      }
+    }
+  ],
+  "nextCursor": "<journalCursor:2026-11-12/2026-11-12T09:00:00Z/<entry:hirbovat/sale/2026-11-12>>",
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

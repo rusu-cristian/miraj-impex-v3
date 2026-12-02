@@ -26,11 +26,16 @@ func NewHandler(svc *Service) *Handler { return &Handler{svc: svc} }
 //   - GET /api/farms/{id}/page and GET /api/farms/{id}/summary: viewer,
 //     manager, owner (vets never reach the scope pages, §3.3); the farm
 //     check is the service's (M2 D4);
+//   - GET /api/farms/{id}/journal (journalRoutes, §7.5) and the section
+//     page and summary (sectionRoutes, §7.3, §7.6): the same roles, the
+//     farm check on the section's farm;
 //   - GET /api/bootstrap: every role (M2 D7).
 func (h *Handler) Routes(mux httpx.Router, authed httpx.Chain) {
 	pages := authed.Append(auth.RequireRole(auth.Viewer, auth.Manager, auth.Owner))
 	mux.Handle("GET /api/farms/{id}/page", pages.ThenFunc(h.page))
 	mux.Handle("GET /api/farms/{id}/summary", pages.ThenFunc(h.summary))
+	h.journalRoutes(mux, authed)
+	h.sectionRoutes(mux, authed)
 	mux.Handle("GET /api/bootstrap", authed.ThenFunc(h.bootstrap))
 }
 

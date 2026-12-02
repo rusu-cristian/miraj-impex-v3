@@ -109,6 +109,9 @@ type ResolvedPeriod struct {
 	// (§7.4 States: weeks [], empty.next).
 	Empty bool
 	Age   SeriesAge
+	// Series is true for the whole series (ResolveSeriesPeriod): its first
+	// week's note is "Începutul seriei · SAPT 1".
+	Series bool
 }
 
 // WeeksTotal is the number of weeks the period covers, 0 when Empty.
@@ -224,6 +227,47 @@ func ResolvePeriod(c Cycle, p Period, today timex.Day) (ResolvedPeriod, error) {
 	return r, nil
 }
 
+// ResolveSeriesPeriod is the period of the series view (§7.4, M6 Q7): the
+// whole series as the caller sees it, from the first start of cycles to today
+// when one of them is open, else to the latest end (clipped to today). Each
+// cycle's StartDate is the first day its table counts (TableCycle). Kind is
+// PeriodCycle (the view takes no `period`: its one period is the whole
+// span), Label is label (the series name), and the cycle's weeks are the
+// series' (CycleSaptFrom = SaptFrom, CycleSaptTo = SaptTo), so load-more
+// reaches back to the series' first week and "din N" counts its weeks. Weeks
+// are age weeks of age. No cycle, or a first start after today, is Empty.
+func ResolveSeriesPeriod(age SeriesAge, cycles []Cycle, label string, today timex.Day) ResolvedPeriod {
+	r := ResolvedPeriod{Kind: PeriodCycle, Label: label, Age: age, Series: true}
+	if len(cycles) == 0 {
+		r.From, r.To, r.Empty = today, today, true
+		r.SaptFrom, r.SaptTo = SAPT(age, today), SAPT(age, today)
+		r.CycleSaptFrom, r.CycleSaptTo = r.SaptFrom, r.SaptTo
+		return r
+	}
+	from, open := cycles[0].StartDate, false
+	var last timex.Day
+	for _, c := range cycles {
+		from = earlierDay(from, c.StartDate)
+		if c.EndDate == nil {
+			open = true
+			continue
+		}
+		if last.IsZero() || c.EndDate.After(last) {
+			last = *c.EndDate
+		}
+	}
+	if open || last.IsZero() || last.After(today) {
+		last = today
+	}
+	r.From, r.To = from, last
+	if from.After(last) {
+		r.Empty = true
+	}
+	r.SaptFrom, r.SaptTo = SAPT(age, r.From), SAPT(age, r.To)
+	r.CycleSaptFrom, r.CycleSaptTo = r.SaptFrom, r.SaptTo
+	return r
+}
+
 func laterDay(a, b timex.Day) timex.Day {
 	if a.After(b) {
 		return a
@@ -265,7 +309,7 @@ type Page struct {
 	// client widens a weeks:n or interval period as it loads (§7.4).
 	More *PageMore
 	// Start is "Începutul ciclului · SAPT 20" once the cycle's first week is
-	// loaded, "" before.
+	// loaded ("Începutul seriei · SAPT 1" for the series), "" before.
 	Start string
 	// TotalsLabel is "Total SAPT 56–59" over Loaded ("" when Loaded is nil).
 	TotalsLabel string
@@ -348,6 +392,8 @@ func Paginate(r ResolvedPeriod, req PageRequest) (Page, error) {
 			Remaining: remaining,
 			Label:     messages.LoadMore(min(count, remaining), lower, r.SaptTo, p.Loaded.Weeks, r.CycleWeeks()),
 		}
+	} else if r.Series {
+		p.Start = messages.SeriesStartNote(r.CycleSaptFrom)
 	} else {
 		p.Start = messages.CycleStartNote(r.CycleSaptFrom)
 	}

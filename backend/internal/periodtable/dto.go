@@ -83,18 +83,20 @@ type PeriodInfo struct {
 
 // Group is a column group.
 type Group struct {
-	ID     string `json:"id"`
-	Record string `json:"record"`
-	Label  string `json:"label"`
-	Scope  string `json:"scope"` // "farm" or a section id for detail groups
-	Leaves []Leaf `json:"leaves"`
+	ID         string     `json:"id"`
+	Record     string     `json:"record"`
+	Label      string     `json:"label"`
+	Scope      string     `json:"scope"`               // "farm" or a section id for detail groups
+	EmptySince *timex.Day `json:"emptySince,omitzero"` // detail group: the day its scope emptied (M6 D7, proposed)
+	Leaves     []Leaf     `json:"leaves"`
 }
 
 // Leaf is one column of a group.
 type Leaf struct {
-	ID    string `json:"id"` // "alive.F", "egg.layPct", …
-	Label string `json:"label,omitzero"`
-	Kind  string `json:"kind,omitzero"` // count | level | rate | guide | status | text
+	ID    string  `json:"id"` // "alive.F", "egg.layPct", …
+	Label string  `json:"label,omitzero"`
+	Kind  string  `json:"kind,omitzero"` // count | level | rate | guide | status | text
+	Sex   dbq.Sex `json:"sex,omitzero"`  // Hrană per-type leaves: the feed type's for_sex (M6 Q3, proposed)
 }
 
 // Cells are a row's values by leaf key.
@@ -109,6 +111,7 @@ type WeekRow struct {
 	DaysInRow int               `json:"daysInRow"`
 	Partial   bool              `json:"partial,omitzero"`
 	Label     string            `json:"label"`
+	Farm      string            `json:"farm,omitzero"` // series view text column: "Telița · Hîrbovăț" (M6 Q7)
 	Cells     Cells             `json:"cells"`
 	Status    map[string]string `json:"status,omitzero"`   // key → in_norma | abatere
 	Reasons   map[string]string `json:"reasons,omitzero"`  // key → missing | empty_since:2026-11-14 | no_guide | …
@@ -153,6 +156,7 @@ type StartNote struct {
 // Totals is the foot row over the loaded weeks.
 type Totals struct {
 	Label   string            `json:"label"`
+	Farm    string            `json:"farm,omitzero"` // series view text column (M6 Q7)
 	Cells   Cells             `json:"cells"`
 	Status  map[string]string `json:"status,omitzero"`
 	Reasons map[string]string `json:"reasons,omitzero"`

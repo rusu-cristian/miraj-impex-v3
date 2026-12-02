@@ -1,0 +1,649 @@
+{
+  "asOf": "2026-11-18T12:00:00+02:00",
+  "chips": [
+    "mortalitate",
+    "oua"
+  ],
+  "groups": [
+    {
+      "id": "mortalitate",
+      "label": "Mortalitate",
+      "leaves": [
+        {
+          "id": "mortality.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "farm"
+    },
+    {
+      "id": "cumPct",
+      "label": "% cumulat",
+      "leaves": [
+        {
+          "id": "cumPct.F",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "farm"
+    }
+  ],
+  "loaded": {
+    "saptFrom": 62,
+    "saptTo": 65,
+    "weeks": 4
+  },
+  "more": {
+    "before": 62,
+    "label": "Încarcă încă 4 săptămâni · SAPT 62–65 · 4 din 43",
+    "remaining": 39
+  },
+  "notes": [
+    "Mortalitate = doar morți reali. % cumulat = morți din populare ÷ păsări populate."
+  ],
+  "period": {
+    "from": "2025-04-04",
+    "kind": "cycle",
+    "label": "Seria 2025",
+    "saptFrom": 23,
+    "saptTo": 65,
+    "to": "2026-01-28",
+    "weeksTotal": 43
+  },
+  "scope": {
+    "label": "Total serie",
+    "seriesId": "<series:seria2025>",
+    "view": "series"
+  },
+  "start": null,
+  "totals": {
+    "cells": {
+      "cumPct.F": null,
+      "cumPct.M": null,
+      "mortality.F": 384,
+      "mortality.M": 12
+    },
+    "farm": "Hîrbovăț",
+    "label": "Total SAPT 62–65",
+    "reasons": {
+      "cumPct.F": "no_flock_count",
+      "cumPct.M": "no_flock_count"
+    }
+  },
+  "weeks": [
+    {
+      "cells": {
+        "cumPct.F": null,
+        "cumPct.M": null,
+        "mortality.F": null,
+        "mortality.M": null
+      },
+      "days": [
+        {
+          "ageDays": 448,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": null,
+            "mortality.M": null
+          },
+          "date": "2026-01-23",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count",
+            "mortality.F": "emptying",
+            "mortality.M": "emptying"
+          },
+          "sapt": 65,
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 449,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": null,
+            "mortality.M": null
+          },
+          "date": "2026-01-24",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count",
+            "mortality.F": "emptying",
+            "mortality.M": "emptying"
+          },
+          "sapt": 65,
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 450,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": null,
+            "mortality.M": null
+          },
+          "date": "2026-01-25",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count",
+            "mortality.F": "emptying",
+            "mortality.M": "emptying"
+          },
+          "sapt": 65,
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 451,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": null,
+            "mortality.M": null
+          },
+          "date": "2026-01-26",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count",
+            "mortality.F": "emptying",
+            "mortality.M": "emptying"
+          },
+          "sapt": 65,
+          "weekday": "Lu"
+        },
+        {
+          "ageDays": 452,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": null,
+            "mortality.M": null
+          },
+          "date": "2026-01-27",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count",
+            "mortality.F": "emptying",
+            "mortality.M": "emptying"
+          },
+          "sapt": 65,
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 453,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": null,
+            "mortality.M": null
+          },
+          "date": "2026-01-28",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count",
+            "mortality.F": "emptying",
+            "mortality.M": "emptying"
+          },
+          "sapt": 65,
+          "weekday": "Mi"
+        }
+      ],
+      "daysInRow": 6,
+      "farm": "Hîrbovăț",
+      "from": "2026-01-23",
+      "label": "SAPT 65 · 23.01–28.01 · 6 din 7 zile",
+      "partial": true,
+      "reasons": {
+        "cumPct.F": "no_flock_count",
+        "cumPct.M": "no_flock_count",
+        "mortality.F": "emptying",
+        "mortality.M": "emptying"
+      },
+      "sapt": 65,
+      "to": "2026-01-28"
+    },
+    {
+      "cells": {
+        "cumPct.F": null,
+        "cumPct.M": null,
+        "mortality.F": 19,
+        "mortality.M": 2
+      },
+      "days": [
+        {
+          "ageDays": 441,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 2,
+            "mortality.M": 0
+          },
+          "date": "2026-01-16",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 64,
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 442,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 5,
+            "mortality.M": 0
+          },
+          "date": "2026-01-17",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 64,
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 443,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 4,
+            "mortality.M": 2
+          },
+          "date": "2026-01-18",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 64,
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 444,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 8,
+            "mortality.M": 0
+          },
+          "date": "2026-01-19",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 64,
+          "weekday": "Lu"
+        },
+        {
+          "ageDays": 445,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": null,
+            "mortality.M": null
+          },
+          "date": "2026-01-20",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count",
+            "mortality.F": "emptying",
+            "mortality.M": "emptying"
+          },
+          "sapt": 64,
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 446,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": null,
+            "mortality.M": null
+          },
+          "date": "2026-01-21",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count",
+            "mortality.F": "emptying",
+            "mortality.M": "emptying"
+          },
+          "sapt": 64,
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 447,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": null,
+            "mortality.M": null
+          },
+          "date": "2026-01-22",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count",
+            "mortality.F": "emptying",
+            "mortality.M": "emptying"
+          },
+          "sapt": 64,
+          "weekday": "Jo"
+        }
+      ],
+      "daysInRow": 7,
+      "farm": "Hîrbovăț",
+      "from": "2026-01-16",
+      "label": "SAPT 64 · 16.01–22.01",
+      "reasons": {
+        "cumPct.F": "no_flock_count",
+        "cumPct.M": "no_flock_count"
+      },
+      "sapt": 64,
+      "to": "2026-01-22"
+    },
+    {
+      "cells": {
+        "cumPct.F": null,
+        "cumPct.M": null,
+        "mortality.F": 211,
+        "mortality.M": 4
+      },
+      "days": [
+        {
+          "ageDays": 434,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 12,
+            "mortality.M": 1
+          },
+          "date": "2026-01-09",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 63,
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 435,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 123,
+            "mortality.M": 1
+          },
+          "date": "2026-01-10",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 63,
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 436,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 14,
+            "mortality.M": 0
+          },
+          "date": "2026-01-11",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 63,
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 437,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 23,
+            "mortality.M": 1
+          },
+          "date": "2026-01-12",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 63,
+          "weekday": "Lu"
+        },
+        {
+          "ageDays": 438,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 16,
+            "mortality.M": 1
+          },
+          "date": "2026-01-13",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 63,
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 439,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 13,
+            "mortality.M": 0
+          },
+          "date": "2026-01-14",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 63,
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 440,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 10,
+            "mortality.M": 0
+          },
+          "date": "2026-01-15",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 63,
+          "weekday": "Jo"
+        }
+      ],
+      "daysInRow": 7,
+      "farm": "Hîrbovăț",
+      "from": "2026-01-09",
+      "label": "SAPT 63 · 09.01–15.01",
+      "reasons": {
+        "cumPct.F": "no_flock_count",
+        "cumPct.M": "no_flock_count"
+      },
+      "sapt": 63,
+      "to": "2026-01-15"
+    },
+    {
+      "cells": {
+        "cumPct.F": null,
+        "cumPct.M": null,
+        "mortality.F": 154,
+        "mortality.M": 6
+      },
+      "days": [
+        {
+          "ageDays": 427,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 24,
+            "mortality.M": 0
+          },
+          "date": "2026-01-02",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 62,
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 428,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 17,
+            "mortality.M": 1
+          },
+          "date": "2026-01-03",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 62,
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 429,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 23,
+            "mortality.M": 0
+          },
+          "date": "2026-01-04",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 62,
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 430,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 11,
+            "mortality.M": 1
+          },
+          "date": "2026-01-05",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 62,
+          "weekday": "Lu"
+        },
+        {
+          "ageDays": 431,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 21,
+            "mortality.M": 1
+          },
+          "date": "2026-01-06",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 62,
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 432,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 30,
+            "mortality.M": 1
+          },
+          "date": "2026-01-07",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 62,
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 433,
+          "cells": {
+            "cumPct.F": null,
+            "cumPct.M": null,
+            "mortality.F": 28,
+            "mortality.M": 2
+          },
+          "date": "2026-01-08",
+          "farm": "Hîrbovăț",
+          "reasons": {
+            "cumPct.F": "no_flock_count",
+            "cumPct.M": "no_flock_count"
+          },
+          "sapt": 62,
+          "weekday": "Jo"
+        }
+      ],
+      "daysInRow": 7,
+      "farm": "Hîrbovăț",
+      "from": "2026-01-02",
+      "label": "SAPT 62 · 02.01–08.01",
+      "reasons": {
+        "cumPct.F": "no_flock_count",
+        "cumPct.M": "no_flock_count"
+      },
+      "sapt": 62,
+      "to": "2026-01-08"
+    }
+  ]
+}

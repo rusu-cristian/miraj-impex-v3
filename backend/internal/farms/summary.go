@@ -29,17 +29,24 @@ import (
 // without a flock count runs from its first register day (M2 Q7), and its
 // alive and cumulative mortality figures are null (M2 D5, M3 Q10). The feed
 // days left (§5.8) are the stock as of in.Today, shown only for the open
-// cycle with a period that ends on in.Today (M3 D10).
+// cycle with a period that ends on in.Today (M3 D10). The latest records are
+// the Jurnal's LatestRows newest rows of the cycle up to day (Latest, Q10).
 //
 // A farm without a cycle, or a period with no day in the cycle, gives a
-// summary with no readout and empty lists. Alerts and the latest records are
-// [] (M8, M6). It does not check the caller's access (the service does, M2
-// D4). ErrFarmNotFound and ErrCycleNotFound name a missing farm or cycle; a
-// period that doesn't apply is calc's error (calc.ErrPeriod,
-// calc.ErrIntervalFuture).
+// summary with no readout and empty lists. Alerts are [] (M8). It does not
+// check the caller's access (the service does, M2 D4); the principal only
+// decides the latest records' actions. ErrFarmNotFound and ErrCycleNotFound
+// name a missing farm or cycle; a period that doesn't apply is calc's error
+// (calc.ErrPeriod, calc.ErrIntervalFuture).
 func BuildSummary(ctx context.Context, db dbq.DBTX, in Input) (SummaryResponse, error) {
-	res := SummaryResponse{Stats: []Stat{}, Tiles: []Tile{}, Alerts: []any{}, Latest: []any{}}
-	s, rp, ok, err := loadSummary(ctx, db, in, true)
+	return buildSummary(ctx, db, in, nil)
+}
+
+// buildSummary is BuildSummary on the farm (sec nil) or on a section's
+// scope (BuildSectionSummary).
+func buildSummary(ctx context.Context, db dbq.DBTX, in Input, sec *section) (SummaryResponse, error) {
+	res := SummaryResponse{Stats: []Stat{}, Tiles: []Tile{}, Alerts: []any{}, Latest: []JournalRow{}}
+	s, rp, ok, err := loadSummary(ctx, db, in, sec, true)
 	if err != nil || !ok {
 		return res, err
 	}
@@ -50,6 +57,13 @@ func BuildSummary(ctx context.Context, db dbq.DBTX, in Input) (SummaryResponse, 
 	}
 	res.Stats = s.stats()
 	res.Tiles = s.tiles()
+	var sectionID *uuid.UUID
+	if sec != nil {
+		sectionID = &sec.id
+	}
+	if res.Latest, err = Latest(ctx, db, in.Principal, in.FarmID, sectionID, s.cycle.Cycle, s.day, in.Today); err != nil {
+		return SummaryResponse{}, err
+	}
 	return res, nil
 }
 
@@ -60,7 +74,7 @@ func BuildSummary(ctx context.Context, db dbq.DBTX, in Input) (SummaryResponse, 
 // series is not built). Its errors are BuildSummary's; a farm without a
 // cycle, or a period with no day in the cycle, gives [].
 func BuildCycleStats(ctx context.Context, db dbq.DBTX, in Input) ([]Stat, error) {
-	s, _, ok, err := loadSummary(ctx, db, in, false)
+	s, _, ok, err := loadSummary(ctx, db, in, nil, false)
 	if err != nil || !ok {
 		return []Stat{}, err
 	}
@@ -68,11 +82,12 @@ func BuildCycleStats(ctx context.Context, db dbq.DBTX, in Input) ([]Stat, error)
 }
 
 // loadSummary reads what BuildSummary and BuildCycleStats show: the cycle
-// and period of in, resolved as BuildSummary documents. ok is false for a
-// farm without a cycle or a period with no day in the cycle. readout reads
-// the farm's days of the whole period for a laying cycle's readout series;
-// without it only the last day is read.
-func loadSummary(ctx context.Context, db dbq.DBTX, in Input, readout bool) (summary, calc.ResolvedPeriod, bool, error) {
+// and period of in, resolved as BuildSummary documents, on the farm (sec
+// nil) or on sec's scope. ok is false for a farm without a cycle or a
+// period with no day in the cycle. readout reads the scope's days of the
+// whole period for the readout series; without it only the last day is
+// read.
+func loadSummary(ctx context.Context, db dbq.DBTX, in Input, sec *section, readout bool) (summary, calc.ResolvedPeriod, bool, error) {
 	farm, err := dbq.New(db).FarmsGetFarm(ctx, in.FarmID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return summary{}, calc.ResolvedPeriod{}, false, ErrFarmNotFound
@@ -107,7 +122,7 @@ func loadSummary(ctx context.Context, db dbq.DBTX, in Input, readout bool) (summ
 	}
 
 	laying := cycle.Type(farm.Type) == dbq.FarmTypeLaying
-	s, err := readSummary(ctx, db, *cycle, rp, laying, readout && laying, in)
+	s, err := readSummary(ctx, db, *cycle, rp, laying, readout, sec, in)
 	if err != nil {
 		return summary{}, rp, false, err
 	}
@@ -124,8 +139,13 @@ type summary struct {
 	noFlockCount bool // a past cycle without a flock count (Seria 2025, D52, D54)
 	settings     calc.AppSettings
 	guide        calc.GuideWeeks // nil for a cycle without a guide
-	// farmDays are the farm's days of the readout series (the whole period
-	// for a laying cycle, the last day for a growth one); farmDay is the last.
+	// scope is the section of a section summary, nil for the farm's: then
+	// farmDays, farmDay, arrivals, deaths, sold, weighed are the scope's, and
+	// hallDays, sections, week and stock are left empty (no tiles, no feed
+	// days left, plan M6-D10).
+	scope *section
+	// farmDays are the scope's days of the readout series (the whole period,
+	// or the last day only for BuildCycleStats); farmDay is the last.
 	farmDays []periodtable.ScopeDay
 	farmDay  periodtable.ScopeDay
 	hallDays map[uuid.UUID]periodtable.ScopeDay // by egg unit
@@ -142,15 +162,16 @@ type summary struct {
 	stock *calc.StockDays
 }
 
-// readSummary reads what the summary shows on the period's last day. Each
-// figure is read once: the guide weeks cover both the weighings (from the
-// week before the cycle's first, §5.10) and the readout series, and the
-// farm's last day is the last row of the series' day query. series reads the
-// farm's days of the whole period (a laying cycle's readout series); without
+// readSummary reads what the summary shows on the period's last day, on the
+// farm (sec nil) or on sec's scope. Each figure is read once: the guide
+// weeks cover both the weighings (from the week before the cycle's first,
+// §5.10) and the readout series, and the scope's last day is the last row
+// of the series' day query. series reads the scope's days of the whole
+// period (the readout series: weekly lay %, or the weighing days); without
 // it only the last day is read.
-func readSummary(ctx context.Context, db dbq.DBTX, c calc.CycleInfo, rp calc.ResolvedPeriod, laying, series bool, in Input) (summary, error) {
+func readSummary(ctx context.Context, db dbq.DBTX, c calc.CycleInfo, rp calc.ResolvedPeriod, laying, series bool, sec *section, in Input) (summary, error) {
 	day := rp.To
-	s := summary{cycle: c, day: day, sapt: calc.SAPT(c.Age, day), laying: laying}
+	s := summary{cycle: c, day: day, sapt: calc.SAPT(c.Age, day), laying: laying, scope: sec}
 	var err error
 	if s.settings, err = calc.ReadAppSettings(ctx, db); err != nil {
 		return s, err
@@ -163,59 +184,23 @@ func readSummary(ctx context.Context, db dbq.DBTX, c calc.CycleInfo, rp calc.Res
 			return s, err
 		}
 	}
-	from := day // growth: no readout series in M2, so the last day only
+	from := day
 	if series {
 		from = rp.From
 	}
-	farmDays, err := periodtable.ReadDays(ctx, db, periodtable.DaysQuery{FarmID: c.FarmID, Scope: periodtable.ScopeFarm, From: from, To: day})
+	if sec != nil {
+		err = s.readScope(ctx, db, *sec, from)
+	} else {
+		err = s.readFarm(ctx, db, from)
+	}
 	if err != nil {
 		return s, err
 	}
-	s.farmDays = farmDays.Rows
 	if n := len(s.farmDays); n > 0 {
 		s.farmDay = s.farmDays[n-1]
 	}
-	hallDays, err := periodtable.ReadDays(ctx, db, periodtable.DaysQuery{FarmID: c.FarmID, Scope: periodtable.ScopeHall, From: day, To: day})
-	if err != nil {
-		return s, err
-	}
-	s.hallDays = make(map[uuid.UUID]periodtable.ScopeDay, len(hallDays.Rows))
-	for _, r := range hallDays.Rows {
-		s.hallDays[r.ScopeID] = r
-	}
-	if s.arrivals, err = calc.FarmBase(ctx, db, c.FarmID, c.StartDate, day); err != nil {
-		return s, err
-	}
-	removals, err := calc.FarmRemovals(ctx, db, c.FarmID, c.StartDate, day)
-	if err != nil {
-		return s, err
-	}
-	s.deaths, s.sold = removals.Deaths, removals.Sold
-	if s.weighed, err = calc.ReadLatestWeighings(ctx, db, c.FarmID, c.StartDate, day); err != nil {
-		return s, err
-	}
-	if s.sections, err = calc.SectionsOnDay(ctx, db, c.FarmID, day); err != nil {
-		return s, err
-	}
-	weekFrom := calc.WeekFirstDay(c.Age, s.sapt)
-	if weekFrom.Before(c.StartDate) {
-		weekFrom = c.StartDate
-	}
-	sectionRemovals, err := calc.SectionsRemovals(ctx, db, c.FarmID, weekFrom, day)
-	if err != nil {
-		return s, err
-	}
-	s.week = make(map[uuid.UUID]calc.PerSex[int], len(sectionRemovals))
-	for _, r := range sectionRemovals {
-		s.week[r.SectionID] = r.Deaths()
-	}
-	empties, err := calc.EmptySince(ctx, db, c.FarmID, day)
-	if err != nil {
-		return s, err
-	}
-	s.empty = make(map[uuid.UUID]calc.SectionEmpty, len(empties))
-	for _, e := range empties {
-		s.empty[e.SectionID] = e
+	if sec != nil {
+		return s, nil
 	}
 	s.missing = day == in.Today && in.Now.In(timex.Chisinau).Hour() >= s.settings.MissingFromHour
 	if c.EndDate == nil && day == in.Today {
@@ -226,6 +211,95 @@ func readSummary(ctx context.Context, db dbq.DBTX, c calc.CycleInfo, rp calc.Res
 		s.stock = &stock
 	}
 	return s, nil
+}
+
+// readFarm reads the farm's figures of the summary: its days from from to
+// the summary's day, its egg units' last day, the §5.5 base, the removals
+// and the latest weighings from the cycle start, the sections of the tiles
+// and their deaths this week, and empty_since.
+func (s *summary) readFarm(ctx context.Context, db dbq.DBTX, from timex.Day) error {
+	c, day := s.cycle, s.day
+	farmDays, err := periodtable.ReadDays(ctx, db, periodtable.DaysQuery{FarmID: c.FarmID, Scope: periodtable.ScopeFarm, From: from, To: day})
+	if err != nil {
+		return err
+	}
+	s.farmDays = farmDays.Rows
+	hallDays, err := periodtable.ReadDays(ctx, db, periodtable.DaysQuery{FarmID: c.FarmID, Scope: periodtable.ScopeHall, From: day, To: day})
+	if err != nil {
+		return err
+	}
+	s.hallDays = make(map[uuid.UUID]periodtable.ScopeDay, len(hallDays.Rows))
+	for _, r := range hallDays.Rows {
+		s.hallDays[r.ScopeID] = r
+	}
+	if s.arrivals, err = calc.FarmBase(ctx, db, c.FarmID, c.StartDate, day); err != nil {
+		return err
+	}
+	removals, err := calc.FarmRemovals(ctx, db, c.FarmID, c.StartDate, day)
+	if err != nil {
+		return err
+	}
+	s.deaths, s.sold = removals.Deaths, removals.Sold
+	if s.weighed, err = calc.ReadLatestWeighings(ctx, db, c.FarmID, c.StartDate, day); err != nil {
+		return err
+	}
+	if s.sections, err = calc.SectionsOnDay(ctx, db, c.FarmID, day); err != nil {
+		return err
+	}
+	weekFrom := calc.WeekFirstDay(c.Age, s.sapt)
+	if weekFrom.Before(c.StartDate) {
+		weekFrom = c.StartDate
+	}
+	sectionRemovals, err := calc.SectionsRemovals(ctx, db, c.FarmID, weekFrom, day)
+	if err != nil {
+		return err
+	}
+	s.week = make(map[uuid.UUID]calc.PerSex[int], len(sectionRemovals))
+	for _, r := range sectionRemovals {
+		s.week[r.SectionID] = r.Deaths()
+	}
+	return s.readEmpty(ctx, db)
+}
+
+// readScope reads sec's figures of the summary (plan M6-D10): its days
+// from from to the summary's day (one leaf query, rolled up to the scope; a
+// compartment's eggs are its hall's, Q5), the scope's §5.5 base, removals
+// and latest weighings from the cycle start, and empty_since.
+func (s *summary) readScope(ctx context.Context, db dbq.DBTX, sec section, from timex.Day) error {
+	c, day := s.cycle, s.day
+	ld, err := periodtable.ReadLeafDays(ctx, db, periodtable.LeafQuery{
+		Windows: []periodtable.FarmWindow{{FarmID: c.FarmID, From: from, To: day}},
+	})
+	if err != nil {
+		return err
+	}
+	s.farmDays = periodtable.Rollup(ld, sec.leafScope())
+	scope := sec.calcScope()
+	if s.arrivals, err = calc.ScopeBase(ctx, db, scope, c.StartDate, day); err != nil {
+		return err
+	}
+	removals, err := calc.ScopeRemovals(ctx, db, scope, c.StartDate, day)
+	if err != nil {
+		return err
+	}
+	s.deaths, s.sold = removals.Deaths, removals.Sold
+	if s.weighed, err = calc.ReadScopeLatestWeighings(ctx, db, scope, c.StartDate, day); err != nil {
+		return err
+	}
+	return s.readEmpty(ctx, db)
+}
+
+// readEmpty reads every section's empty_since at the end of the day.
+func (s *summary) readEmpty(ctx context.Context, db dbq.DBTX) error {
+	empties, err := calc.EmptySince(ctx, db, s.cycle.FarmID, s.day)
+	if err != nil {
+		return err
+	}
+	s.empty = make(map[uuid.UUID]calc.SectionEmpty, len(empties))
+	for _, e := range empties {
+		s.empty[e.SectionID] = e
+	}
+	return nil
 }
 
 // guideWeight is the body weight of the guide for sex at the end of the
@@ -240,7 +314,8 @@ func (s summary) guideFeed(k int) calc.PerSex[*decimal.Decimal] {
 }
 
 // layReadout is the latest week of the series with a lay % (§5.13), with the
-// whole series; nil when no week has one.
+// whole series; nil when no week has one. A compartment's is its hall's,
+// named by hall (Q5, Q12).
 func (s summary) layReadout(series []periodtable.SeriesPoint) *Readout {
 	points := make([]ReadoutPoint, 0, len(series))
 	var last *periodtable.SeriesPoint
@@ -253,7 +328,7 @@ func (s summary) layReadout(series []periodtable.SeriesPoint) *Readout {
 	if last == nil {
 		return nil
 	}
-	r := &Readout{Kind: ReadoutKindLay, Value: num.Of(*last.Lay), Guide: numPtr(last.Guide), Series: points}
+	r := &Readout{Kind: ReadoutKindLay, Value: num.Of(*last.Lay), Guide: numPtr(last.Guide), Series: points, Hall: s.eggHall()}
 	diff := calc.DiffPts(last.Lay, last.Guide)
 	if diff == nil {
 		r.Label = messages.ReadoutLayNoGuide(last.Sapt, *last.Lay, s.cycle.Guide != nil)
@@ -264,23 +339,40 @@ func (s summary) layReadout(series []periodtable.SeriesPoint) *Readout {
 	return r
 }
 
-// growthReadout is the farm's latest ♀ weighing vs the guide of SAPT − 1
-// (§5.13, M2 Q6 c); nil without a ♀ weighing. Its series is [] in M2: the
-// weekly weights are the Greutate tab's (M6).
+// growthReadout is the latest ♀ weighing day of the period vs the guide of
+// SAPT − 1 (§5.13, §5.10, Q13), with the series: one point per weighing day
+// of the period, the scope's bird-weighted ♀ weight (Σ weight × birds at the
+// end of the day over the day's weighings, §5.10 farm rule) vs the guide.
+// nil without a ♀ weighing (with birds) in the period.
 func (s summary) growthReadout() *Readout {
-	w := s.weighed.Farm.F
-	if w == nil {
+	points := []ReadoutPoint{}
+	var (
+		lastSapt  int
+		lastValue decimal.Decimal
+		lastGuide *decimal.Decimal
+	)
+	for _, d := range s.farmDays {
+		var w calc.Ratio
+		w.Add(d.WeightGrams.F, decimal.NewFromInt(int64(d.WeighedBirds.F)))
+		value := w.Value()
+		if d.Weighings.F == 0 || value == nil {
+			continue
+		}
+		date, sapt := d.Date, calc.SAPT(s.cycle.Age, d.Date)
+		guide := s.guideWeight(date, dbq.SexF)
+		points = append(points, ReadoutPoint{Sapt: sapt, Date: &date, Value: numPtr(value), Guide: numPtr(guide)})
+		lastSapt, lastValue, lastGuide = sapt, *value, guide
+	}
+	if len(points) == 0 {
 		return nil
 	}
-	sapt := calc.SAPT(s.cycle.Age, w.Date)
-	guide := s.guideWeight(w.Date, dbq.SexF)
-	r := &Readout{Kind: ReadoutKindWeight, Value: num.Of(w.AvgWeightG), Guide: numPtr(guide), Series: []ReadoutPoint{}}
-	diff := calc.DeviationPct(&w.AvgWeightG, guide)
+	r := &Readout{Kind: ReadoutKindWeight, Value: num.Of(lastValue), Guide: numPtr(lastGuide), Series: points}
+	diff := calc.DeviationPct(&lastValue, lastGuide)
 	if diff == nil {
-		r.Label = messages.ReadoutGrowthNoGuide(sapt, w.AvgWeightG, s.cycle.Guide != nil)
+		r.Label = messages.ReadoutGrowthNoGuide(lastSapt, lastValue, s.cycle.Guide != nil)
 		return r
 	}
-	r.Label = messages.ReadoutGrowth(sapt, w.AvgWeightG, *guide, *diff)
+	r.Label = messages.ReadoutGrowth(lastSapt, lastValue, *lastGuide, *diff)
 	r.Status = status(calc.StatusOf(diff, s.settings.ToleranceWeightPct))
 	return r
 }
@@ -370,7 +462,7 @@ func (s summary) feedTodayStat() FeedTodayStat {
 	guide := s.guideFeed(s.sapt)
 	st := FeedTodayStat{
 		ID: StatFeedToday, F: numPtr(g.F), M: numPtr(g.M), GuideF: numPtr(guide.F), GuideM: numPtr(guide.M),
-		Note: s.emptyHallsNote(),
+		Note: s.emptyNote(),
 	}
 	if guide.F == nil || guide.M == nil {
 		st.Reason = ReasonNoGuide
@@ -398,7 +490,7 @@ func (s summary) feedDaysLeftStat() FeedDaysLeftStat {
 func (s summary) layTodayStat() LayTodayStat {
 	var r calc.Rollup
 	r.Add(s.farmDay.DayFigures)
-	st := LayTodayStat{ID: StatLayToday, Eggs: r.Eggs}
+	st := LayTodayStat{ID: StatLayToday, Eggs: r.Eggs, Hall: s.eggHall()}
 	var lay *decimal.Decimal
 	if s.farmDay.EggRows > 0 {
 		lay = r.LayPct()
@@ -415,7 +507,19 @@ func (s summary) layTodayStat() LayTodayStat {
 			st.Halls++
 		}
 	}
+	if s.scope != nil && s.farmDay.EggRows > 0 { // a scope has one egg unit
+		st.Halls = 1
+	}
 	return st
+}
+
+// eggHall is the hall named on a compartment's egg figures (Q12), "" for
+// the farm and any other scope.
+func (s summary) eggHall() string {
+	if s.scope == nil {
+		return ""
+	}
+	return s.scope.eggHall()
 }
 
 // emptyHalls are the halls (egg units) with no bird at the end of the day
@@ -430,7 +534,19 @@ func (s summary) emptyHalls() []EmptyHallTile {
 	return out
 }
 
-func (s summary) emptyHallsNote() string {
+// emptyNote is feedToday's note: the farm's halls emptied in the cycle, or
+// the scope itself when it is empty and was emptied in the cycle.
+func (s summary) emptyNote() string {
+	if s.scope != nil {
+		e, ok := s.empty[s.scope.id]
+		if !ok {
+			return ""
+		}
+		if since := emptiedSince(e, s.cycle.StartDate); since != nil {
+			return messages.HallEmptySince(s.scope.code, *since)
+		}
+		return ""
+	}
 	var notes []string
 	for _, e := range s.emptyHalls() {
 		notes = append(notes, messages.HallEmptySince(e.Hall, e.EmptySince))
@@ -475,8 +591,12 @@ func (s summary) emptiedInCycle(h hall) (EmptyHallTile, bool) {
 // tiles are the section tiles (D41, M2 D6): per hall in tree order its
 // sections that hold birds at the start or end of the day, or one empty-hall
 // line. A hall without birds that wasn't emptied in this cycle is left out.
+// A section summary has none.
 func (s summary) tiles() []Tile {
 	out := []Tile{}
+	if s.scope != nil { // a section summary has no tiles (plan M6-D10)
+		return out
+	}
 	feedGuide := s.guideFeed(s.sapt)
 	layGuide := s.guide.LayPct(s.sapt)
 	for _, h := range s.halls() {

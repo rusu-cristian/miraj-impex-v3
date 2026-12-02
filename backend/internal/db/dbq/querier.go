@@ -385,6 +385,24 @@ type Querier interface {
 	InsertReplay(ctx context.Context, arg InsertReplayParams) error
 	InsertSession(ctx context.Context, arg InsertSessionParams) (uuid.UUID, error)
 	InsertUser(ctx context.Context, arg InsertUserParams) (InsertUserRow, error)
+	// The Jurnal of a farm (§7.5, plan M6-D9, Q10): one row per live entry with a live child row on the farm (a transfer
+	// shows on both farms, each with its own side), never a `migration` entry, plus the farm's cycle marks (start on
+	// start_date, end on end_date; not under a section filter, shown whatever the types). Keyset order: date desc, then
+	// k desc, then id desc, where k is the entry's created_at, a fixed low instant for a start mark (the oldest row of its
+	// day) and a fixed high one for an end mark (the newest). Filters: rows dated in [lo, hi] (lo null = no bound),
+	// strictly before the cursor (c_date, c_k, c_id) when given, the types (§7.4 chips; `hrana` matches feed rows and
+	// deliveries; null = every type) and the section (rows with a child on it or, for a hall, on its compartments).
+	// The child rows of each page row are aggregated here: signed Σ qty per sex and the section codes per bird row
+	// type, the egg units and eggs, the feed rows with their kg (kg_recorded, else g × birds at the start of the day,
+	// the consumption rule, read from the live bird rows with no dense view, ARC-6) and the save's "{n} din {m}" count,
+	// the delivery kg and type (never a price), the weighing means. Codes come in tree order (hall, then compartment).
+	// `corrected` is the entry's latest correction as the entry read names it (EntryReadHead, M5 COR-1): an update audit
+	// row not by the author in the creation-day window and not undone, with its user and instant, null when none. That
+	// is the only audit_log read: no audit row or price is ever returned (plan M6-D9). No row = nothing to show.
+	// SAPT: the series of the farm's cycle holding the row's day (a mark's own cycle); a farm's cycles never overlap.
+	JournalPage(ctx context.Context, arg JournalPageParams) ([]JournalPageRow, error)
+	// Whether a section (retired or not) belongs to the farm: the Jurnal's sectionId check (§7.5, Q10; 404 otherwise).
+	JournalSectionOnFarm(ctx context.Context, arg JournalSectionOnFarmParams) (bool, error)
 	ListFarms(ctx context.Context) ([]ListFarmsRow, error)
 	// The farms of a vet, viewer or manager (owners have no user_farm rows: use ListFarms).
 	ListUserFarms(ctx context.Context, userID uuid.UUID) ([]ListUserFarmsRow, error)
@@ -465,6 +483,27 @@ type Querier interface {
 	RevokeSession(ctx context.Context, arg RevokeSessionParams) (int64, error)
 	// Password reset, deactivation, any role or farm change: the user signs in again everywhere (§4.3).
 	RevokeUserSessions(ctx context.Context, arg RevokeUserSessionsParams) (int64, error)
+	// The compartments of a hall, retired ones included (the hall's figures sum them), in tree order.
+	SectionsCompartments(ctx context.Context, hallID uuid.UUID) ([]SectionsCompartmentsRow, error)
+	// One section (§7.3 section page, plan M6-D10, Q12) with its farm, its hall (the parent; null for a hall or a section
+	// without parent), whether it is a hall (it has compartments) and whether it is retired (a retired section is still
+	// served). No row for an unknown id.
+	SectionsGet(ctx context.Context, sectionID uuid.UUID) (SectionsGetRow, error)
+	// The base of §5.5 at a scope over [from_day, to_day] (plan M6-D10): placements plus transfers in from outside the
+	// scope. The scope is the farm's bird-holding sections (a section without children; retired ones included) when
+	// section_id is null, else those of the section: a hall's compartments, or the section itself. A transfer's peer is
+	// inside the scope when it is a section of the farm and, for a section scope, that section or one of its
+	// compartments. A transfer row without a peer section (migration rows may have none) is inside only at farm scope,
+	// when the source farm of its transfer entry is this farm, as CalcFarmBase (and outside any hall, as the leaf query's
+	// hall scope). At farm scope this is CalcFarmBase (TestScopeReadersMatchFarm checks they agree).
+	SectionsScopeBase(ctx context.Context, arg SectionsScopeBaseParams) (SectionsScopeBaseRow, error)
+	// CalcLatestWeighings over a scope (the scope as SectionsScopeBase): the latest live weighing per section × sex in
+	// [from_day, to_day], with the birds of the section × sex at the end of the weighing day, ordered by sex, then newest
+	// first, then the farm's tree (hall, then compartment).
+	SectionsScopeLatestWeighings(ctx context.Context, arg SectionsScopeLatestWeighingsParams) ([]SectionsScopeLatestWeighingsRow, error)
+	// A scope's mortality, culls and sales over [from_day, to_day] (§5.4; the scope as SectionsScopeBase). Sales are
+	// never deaths (D155). At farm scope this is CalcFarmRemovals.
+	SectionsScopeRemovals(ctx context.Context, arg SectionsScopeRemovalsParams) (SectionsScopeRemovalsRow, error)
 	// Every cycle of a series on any farm, oldest first, with its guide snapshot (B4).
 	SeriesCycles(ctx context.Context, seriesID uuid.UUID) ([]SeriesCyclesRow, error)
 	// The farms of a series page (M4 Q5): every farm the caller sees (all of them when all_farms, else the listed ids),
@@ -481,6 +520,13 @@ type Querier interface {
 	SetLastLogin(ctx context.Context, arg SetLastLoginParams) error
 	// Moves expires_at forward at most once per `seen_before` window (§11.4: hourly); 1 row = slid (Q2: resend the cookie).
 	SlideSession(ctx context.Context, arg SlideSessionParams) (int64, error)
+	// The Hrană tab's farm figures (§7.4, plan M6 T5, Q3): one row per feed type of the farm with a movement (a live
+	// delivery, a live allocation or a stock adjustment, as CalcStockEnd counts them) on or before period_to, with
+	// delivered_in_period (a live delivery in [period_from, period_to]: the type has a Livrări column), then that type's
+	// live deliveries per day of [from_day, to_day] (the loaded days): Σ kg, Σ total_lei of the priced ones (0 when
+	// none is), and the count and Σ kg of the unpriced ones. A type without a delivery on the loaded days has one row
+	// with a null date. Ordered by type name_key, id, then date.
+	TablesFeedDeliveries(ctx context.Context, arg TablesFeedDeliveriesParams) ([]TablesFeedDeliveriesRow, error)
 	// Moves an entry's version (plan M5-D3): updated_at = the injected clock's instant, but always at least 1 µs after
 	// the current version, so two changes at the same frozen instant still give two versions and ifVersion keeps
 	// guarding. The row changes only while its version is if_version: no row back = the version moved (409 STALE).

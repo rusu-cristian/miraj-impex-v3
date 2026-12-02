@@ -143,6 +143,26 @@
           "reason": "no_guide",
           "eggs": 485,
           "halls": 1
+        },
+        {
+          "id": "deaths",
+          "F": 6948,
+          "M": 1596
+        },
+        {
+          "id": "eggs",
+          "total": 4606935,
+          "days": 300
+        },
+        {
+          "id": "incPct",
+          "pct": 94.8861,
+          "eggs": 4371341
+        },
+        {
+          "id": "eggWeight",
+          "g": 69.8636,
+          "sapt": 65
         }
       ]
     }

@@ -1,0 +1,1600 @@
+{
+  "asOf": "2026-11-18T12:00:00+02:00",
+  "charts": [
+    {
+      "axis": "sapt",
+      "band": {
+        "kind": "pts",
+        "value": 3
+      },
+      "id": "lay",
+      "noGuide": false,
+      "partialGuide": true,
+      "series": [
+        {
+          "id": "F",
+          "points": [
+            {
+              "guide": null,
+              "sapt": 20,
+              "value": null
+            },
+            {
+              "guide": null,
+              "sapt": 21,
+              "value": null
+            },
+            {
+              "guide": null,
+              "sapt": 22,
+              "value": null
+            },
+            {
+              "guide": 5.4,
+              "sapt": 23,
+              "value": 6.8373
+            },
+            {
+              "guide": 22.9,
+              "sapt": 24,
+              "value": 43.1997
+            },
+            {
+              "guide": 53,
+              "sapt": 25,
+              "value": 75.1728
+            },
+            {
+              "guide": 74.2,
+              "sapt": 26,
+              "value": 85.4622
+            },
+            {
+              "guide": 83.3,
+              "sapt": 27,
+              "value": 87.0202
+            },
+            {
+              "guide": 87.5,
+              "sapt": 28,
+              "value": 88.852
+            },
+            {
+              "guide": 88.9,
+              "sapt": 29,
+              "value": 89.9841
+            },
+            {
+              "guide": 88.1,
+              "sapt": 30,
+              "value": 90.3454
+            },
+            {
+              "guide": 87.3,
+              "sapt": 31,
+              "value": 89.9682
+            },
+            {
+              "guide": 86.5,
+              "sapt": 32,
+              "value": 89.6406
+            },
+            {
+              "guide": 85.6,
+              "sapt": 33,
+              "value": 89.3046
+            },
+            {
+              "guide": 84.7,
+              "sapt": 34,
+              "value": 88.4982
+            },
+            {
+              "guide": 83.7,
+              "sapt": 35,
+              "value": 88.5386
+            },
+            {
+              "guide": 82.8,
+              "sapt": 36,
+              "value": 87.9354
+            },
+            {
+              "guide": 81.8,
+              "sapt": 37,
+              "value": 87.0822
+            },
+            {
+              "guide": 80.8,
+              "sapt": 38,
+              "value": 85.8
+            },
+            {
+              "guide": 79.9,
+              "sapt": 39,
+              "value": 85.4904
+            },
+            {
+              "guide": 78.9,
+              "sapt": 40,
+              "value": 84.9883
+            },
+            {
+              "guide": 77.9,
+              "sapt": 41,
+              "value": 84.4098
+            },
+            {
+              "guide": 76.8,
+              "sapt": 42,
+              "value": 83.804
+            },
+            {
+              "guide": 75.7,
+              "sapt": 43,
+              "value": 83.3028
+            },
+            {
+              "guide": 74.6,
+              "sapt": 44,
+              "value": 82.5726
+            },
+            {
+              "guide": 73.5,
+              "sapt": 45,
+              "value": 80.9789
+            },
+            {
+              "guide": 72.4,
+              "sapt": 46,
+              "value": 80.6853
+            },
+            {
+              "guide": 71.3,
+              "sapt": 47,
+              "value": 80.3914
+            },
+            {
+              "guide": 70.2,
+              "sapt": 48,
+              "value": 78.038
+            },
+            {
+              "guide": 69.1,
+              "sapt": 49,
+              "value": 74.7438
+            },
+            {
+              "guide": 67.9,
+              "sapt": 50,
+              "value": 78.157
+            },
+            {
+              "guide": 66.8,
+              "sapt": 51,
+              "value": 77.2495
+            },
+            {
+              "guide": 65.7,
+              "sapt": 52,
+              "value": 76.4728
+            },
+            {
+              "guide": 64.5,
+              "sapt": 53,
+              "value": 75.2173
+            },
+            {
+              "guide": 63.4,
+              "sapt": 54,
+              "value": 73.9265
+            },
+            {
+              "guide": 62.2,
+              "sapt": 55,
+              "value": 73.5219
+            },
+            {
+              "guide": 61.1,
+              "sapt": 56,
+              "value": 65.1559
+            },
+            {
+              "guide": 59.9,
+              "sapt": 57,
+              "value": 27.5919
+            },
+            {
+              "guide": 58.8,
+              "sapt": 58,
+              "value": 30.375
+            },
+            {
+              "guide": 57.6,
+              "sapt": 59,
+              "value": 40.4025
+            }
+          ]
+        }
+      ],
+      "table": [
+        {
+          "cells": {
+            "F": null,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 20
+        },
+        {
+          "cells": {
+            "F": null,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 21
+        },
+        {
+          "cells": {
+            "F": null,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 22
+        },
+        {
+          "cells": {
+            "F": 6.8373,
+            "F.guide": 5.4
+          },
+          "sapt": 23
+        },
+        {
+          "cells": {
+            "F": 43.1997,
+            "F.guide": 22.9
+          },
+          "sapt": 24
+        },
+        {
+          "cells": {
+            "F": 75.1728,
+            "F.guide": 53
+          },
+          "sapt": 25
+        },
+        {
+          "cells": {
+            "F": 85.4622,
+            "F.guide": 74.2
+          },
+          "sapt": 26
+        },
+        {
+          "cells": {
+            "F": 87.0202,
+            "F.guide": 83.3
+          },
+          "sapt": 27
+        },
+        {
+          "cells": {
+            "F": 88.852,
+            "F.guide": 87.5
+          },
+          "sapt": 28
+        },
+        {
+          "cells": {
+            "F": 89.9841,
+            "F.guide": 88.9
+          },
+          "sapt": 29
+        },
+        {
+          "cells": {
+            "F": 90.3454,
+            "F.guide": 88.1
+          },
+          "sapt": 30
+        },
+        {
+          "cells": {
+            "F": 89.9682,
+            "F.guide": 87.3
+          },
+          "sapt": 31
+        },
+        {
+          "cells": {
+            "F": 89.6406,
+            "F.guide": 86.5
+          },
+          "sapt": 32
+        },
+        {
+          "cells": {
+            "F": 89.3046,
+            "F.guide": 85.6
+          },
+          "sapt": 33
+        },
+        {
+          "cells": {
+            "F": 88.4982,
+            "F.guide": 84.7
+          },
+          "sapt": 34
+        },
+        {
+          "cells": {
+            "F": 88.5386,
+            "F.guide": 83.7
+          },
+          "sapt": 35
+        },
+        {
+          "cells": {
+            "F": 87.9354,
+            "F.guide": 82.8
+          },
+          "sapt": 36
+        },
+        {
+          "cells": {
+            "F": 87.0822,
+            "F.guide": 81.8
+          },
+          "sapt": 37
+        },
+        {
+          "cells": {
+            "F": 85.8,
+            "F.guide": 80.8
+          },
+          "sapt": 38
+        },
+        {
+          "cells": {
+            "F": 85.4904,
+            "F.guide": 79.9
+          },
+          "sapt": 39
+        },
+        {
+          "cells": {
+            "F": 84.9883,
+            "F.guide": 78.9
+          },
+          "sapt": 40
+        },
+        {
+          "cells": {
+            "F": 84.4098,
+            "F.guide": 77.9
+          },
+          "sapt": 41
+        },
+        {
+          "cells": {
+            "F": 83.804,
+            "F.guide": 76.8
+          },
+          "sapt": 42
+        },
+        {
+          "cells": {
+            "F": 83.3028,
+            "F.guide": 75.7
+          },
+          "sapt": 43
+        },
+        {
+          "cells": {
+            "F": 82.5726,
+            "F.guide": 74.6
+          },
+          "sapt": 44
+        },
+        {
+          "cells": {
+            "F": 80.9789,
+            "F.guide": 73.5
+          },
+          "sapt": 45
+        },
+        {
+          "cells": {
+            "F": 80.6853,
+            "F.guide": 72.4
+          },
+          "sapt": 46
+        },
+        {
+          "cells": {
+            "F": 80.3914,
+            "F.guide": 71.3
+          },
+          "sapt": 47
+        },
+        {
+          "cells": {
+            "F": 78.038,
+            "F.guide": 70.2
+          },
+          "sapt": 48
+        },
+        {
+          "cells": {
+            "F": 74.7438,
+            "F.guide": 69.1
+          },
+          "sapt": 49
+        },
+        {
+          "cells": {
+            "F": 78.157,
+            "F.guide": 67.9
+          },
+          "sapt": 50
+        },
+        {
+          "cells": {
+            "F": 77.2495,
+            "F.guide": 66.8
+          },
+          "sapt": 51
+        },
+        {
+          "cells": {
+            "F": 76.4728,
+            "F.guide": 65.7
+          },
+          "sapt": 52
+        },
+        {
+          "cells": {
+            "F": 75.2173,
+            "F.guide": 64.5
+          },
+          "sapt": 53
+        },
+        {
+          "cells": {
+            "F": 73.9265,
+            "F.guide": 63.4
+          },
+          "sapt": 54
+        },
+        {
+          "cells": {
+            "F": 73.5219,
+            "F.guide": 62.2
+          },
+          "sapt": 55
+        },
+        {
+          "cells": {
+            "F": 65.1559,
+            "F.guide": 61.1
+          },
+          "sapt": 56
+        },
+        {
+          "cells": {
+            "F": 27.5919,
+            "F.guide": 59.9
+          },
+          "sapt": 57
+        },
+        {
+          "cells": {
+            "F": 30.375,
+            "F.guide": 58.8
+          },
+          "sapt": 58
+        },
+        {
+          "cells": {
+            "F": 40.4025,
+            "F.guide": 57.6
+          },
+          "sapt": 59
+        }
+      ],
+      "unit": "pct"
+    },
+    {
+      "axis": "sapt",
+      "band": null,
+      "id": "eggWeight",
+      "noGuide": false,
+      "partialGuide": true,
+      "series": [
+        {
+          "id": "F",
+          "points": [
+            {
+              "guide": null,
+              "sapt": 20,
+              "value": null
+            },
+            {
+              "guide": null,
+              "sapt": 21,
+              "value": null
+            },
+            {
+              "guide": null,
+              "sapt": 22,
+              "value": null
+            },
+            {
+              "guide": null,
+              "sapt": 23,
+              "value": 48.4723
+            },
+            {
+              "guide": null,
+              "sapt": 24,
+              "value": 49.0749
+            },
+            {
+              "guide": null,
+              "sapt": 25,
+              "value": 50.1606
+            },
+            {
+              "guide": null,
+              "sapt": 26,
+              "value": 51.9188
+            },
+            {
+              "guide": null,
+              "sapt": 27,
+              "value": 52.6219
+            },
+            {
+              "guide": null,
+              "sapt": 28,
+              "value": 53.9778
+            },
+            {
+              "guide": null,
+              "sapt": 29,
+              "value": 55.7979
+            },
+            {
+              "guide": null,
+              "sapt": 30,
+              "value": 57.2484
+            },
+            {
+              "guide": null,
+              "sapt": 31,
+              "value": 58.2291
+            },
+            {
+              "guide": null,
+              "sapt": 32,
+              "value": 59.1839
+            },
+            {
+              "guide": null,
+              "sapt": 33,
+              "value": 60.0576
+            },
+            {
+              "guide": null,
+              "sapt": 34,
+              "value": 60.7807
+            },
+            {
+              "guide": null,
+              "sapt": 35,
+              "value": 61.5824
+            },
+            {
+              "guide": null,
+              "sapt": 36,
+              "value": 61.9949
+            },
+            {
+              "guide": null,
+              "sapt": 37,
+              "value": 62.3412
+            },
+            {
+              "guide": null,
+              "sapt": 38,
+              "value": 62.7533
+            },
+            {
+              "guide": null,
+              "sapt": 39,
+              "value": 63.4299
+            },
+            {
+              "guide": null,
+              "sapt": 40,
+              "value": 64.2667
+            },
+            {
+              "guide": null,
+              "sapt": 41,
+              "value": 64.2848
+            },
+            {
+              "guide": null,
+              "sapt": 42,
+              "value": 64.6781
+            },
+            {
+              "guide": null,
+              "sapt": 43,
+              "value": 65.1153
+            },
+            {
+              "guide": null,
+              "sapt": 44,
+              "value": 65.3762
+            },
+            {
+              "guide": null,
+              "sapt": 45,
+              "value": 65.9355
+            },
+            {
+              "guide": null,
+              "sapt": 46,
+              "value": 65.9607
+            },
+            {
+              "guide": null,
+              "sapt": 47,
+              "value": 66.3386
+            },
+            {
+              "guide": null,
+              "sapt": 48,
+              "value": 65.6326
+            },
+            {
+              "guide": null,
+              "sapt": 49,
+              "value": 66.5648
+            },
+            {
+              "guide": null,
+              "sapt": 50,
+              "value": 66.8468
+            },
+            {
+              "guide": null,
+              "sapt": 51,
+              "value": 66.5124
+            },
+            {
+              "guide": null,
+              "sapt": 52,
+              "value": 67.2931
+            },
+            {
+              "guide": null,
+              "sapt": 53,
+              "value": 67.8046
+            },
+            {
+              "guide": null,
+              "sapt": 54,
+              "value": 68.2406
+            },
+            {
+              "guide": null,
+              "sapt": 55,
+              "value": 68.1847
+            },
+            {
+              "guide": null,
+              "sapt": 56,
+              "value": 67.4764
+            },
+            {
+              "guide": null,
+              "sapt": 57,
+              "value": 67.0782
+            },
+            {
+              "guide": null,
+              "sapt": 58,
+              "value": 66.6067
+            },
+            {
+              "guide": null,
+              "sapt": 59,
+              "value": 66.0755
+            }
+          ]
+        }
+      ],
+      "table": [
+        {
+          "cells": {
+            "F": null,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 20
+        },
+        {
+          "cells": {
+            "F": null,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 21
+        },
+        {
+          "cells": {
+            "F": null,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 22
+        },
+        {
+          "cells": {
+            "F": 48.4723,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 23
+        },
+        {
+          "cells": {
+            "F": 49.0749,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 24
+        },
+        {
+          "cells": {
+            "F": 50.1606,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 25
+        },
+        {
+          "cells": {
+            "F": 51.9188,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 26
+        },
+        {
+          "cells": {
+            "F": 52.6219,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 27
+        },
+        {
+          "cells": {
+            "F": 53.9778,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 28
+        },
+        {
+          "cells": {
+            "F": 55.7979,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 29
+        },
+        {
+          "cells": {
+            "F": 57.2484,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 30
+        },
+        {
+          "cells": {
+            "F": 58.2291,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 31
+        },
+        {
+          "cells": {
+            "F": 59.1839,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 32
+        },
+        {
+          "cells": {
+            "F": 60.0576,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 33
+        },
+        {
+          "cells": {
+            "F": 60.7807,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 34
+        },
+        {
+          "cells": {
+            "F": 61.5824,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 35
+        },
+        {
+          "cells": {
+            "F": 61.9949,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 36
+        },
+        {
+          "cells": {
+            "F": 62.3412,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 37
+        },
+        {
+          "cells": {
+            "F": 62.7533,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 38
+        },
+        {
+          "cells": {
+            "F": 63.4299,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 39
+        },
+        {
+          "cells": {
+            "F": 64.2667,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 40
+        },
+        {
+          "cells": {
+            "F": 64.2848,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 41
+        },
+        {
+          "cells": {
+            "F": 64.6781,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 42
+        },
+        {
+          "cells": {
+            "F": 65.1153,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 43
+        },
+        {
+          "cells": {
+            "F": 65.3762,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 44
+        },
+        {
+          "cells": {
+            "F": 65.9355,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 45
+        },
+        {
+          "cells": {
+            "F": 65.9607,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 46
+        },
+        {
+          "cells": {
+            "F": 66.3386,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 47
+        },
+        {
+          "cells": {
+            "F": 65.6326,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 48
+        },
+        {
+          "cells": {
+            "F": 66.5648,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 49
+        },
+        {
+          "cells": {
+            "F": 66.8468,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 50
+        },
+        {
+          "cells": {
+            "F": 66.5124,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 51
+        },
+        {
+          "cells": {
+            "F": 67.2931,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 52
+        },
+        {
+          "cells": {
+            "F": 67.8046,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 53
+        },
+        {
+          "cells": {
+            "F": 68.2406,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 54
+        },
+        {
+          "cells": {
+            "F": 68.1847,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 55
+        },
+        {
+          "cells": {
+            "F": 67.4764,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 56
+        },
+        {
+          "cells": {
+            "F": 67.0782,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 57
+        },
+        {
+          "cells": {
+            "F": 66.6067,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 58
+        },
+        {
+          "cells": {
+            "F": 66.0755,
+            "F.guide": null
+          },
+          "reasons": {
+            "F.guide": "no_guide"
+          },
+          "sapt": 59
+        }
+      ],
+      "unit": "g"
+    },
+    {
+      "axis": "sapt",
+      "band": null,
+      "id": "incPct",
+      "noGuide": false,
+      "partialGuide": false,
+      "series": [
+        {
+          "id": "F",
+          "points": [
+            {
+              "sapt": 20,
+              "value": null
+            },
+            {
+              "sapt": 21,
+              "value": null
+            },
+            {
+              "sapt": 22,
+              "value": null
+            },
+            {
+              "sapt": 23,
+              "value": 39.5034
+            },
+            {
+              "sapt": 24,
+              "value": 74.4947
+            },
+            {
+              "sapt": 25,
+              "value": 87.6008
+            },
+            {
+              "sapt": 26,
+              "value": 91.592
+            },
+            {
+              "sapt": 27,
+              "value": 92.5648
+            },
+            {
+              "sapt": 28,
+              "value": 94.0996
+            },
+            {
+              "sapt": 29,
+              "value": 94.8894
+            },
+            {
+              "sapt": 30,
+              "value": 95.4587
+            },
+            {
+              "sapt": 31,
+              "value": 96.1771
+            },
+            {
+              "sapt": 32,
+              "value": 96.8681
+            },
+            {
+              "sapt": 33,
+              "value": 97.1987
+            },
+            {
+              "sapt": 34,
+              "value": 97.7137
+            },
+            {
+              "sapt": 35,
+              "value": 97.853
+            },
+            {
+              "sapt": 36,
+              "value": 97.9326
+            },
+            {
+              "sapt": 37,
+              "value": 98.0963
+            },
+            {
+              "sapt": 38,
+              "value": 98.2118
+            },
+            {
+              "sapt": 39,
+              "value": 98.349
+            },
+            {
+              "sapt": 40,
+              "value": 98.3605
+            },
+            {
+              "sapt": 41,
+              "value": 98.2875
+            },
+            {
+              "sapt": 42,
+              "value": 98.5295
+            },
+            {
+              "sapt": 43,
+              "value": 98.3539
+            },
+            {
+              "sapt": 44,
+              "value": 98.5813
+            },
+            {
+              "sapt": 45,
+              "value": 98.7098
+            },
+            {
+              "sapt": 46,
+              "value": 98.735
+            },
+            {
+              "sapt": 47,
+              "value": 98.7633
+            },
+            {
+              "sapt": 48,
+              "value": 98.8201
+            },
+            {
+              "sapt": 49,
+              "value": 98.8987
+            },
+            {
+              "sapt": 50,
+              "value": 98.5709
+            },
+            {
+              "sapt": 51,
+              "value": 98.5518
+            },
+            {
+              "sapt": 52,
+              "value": 98.6494
+            },
+            {
+              "sapt": 53,
+              "value": 98.6623
+            },
+            {
+              "sapt": 54,
+              "value": 98.6907
+            },
+            {
+              "sapt": 55,
+              "value": 98.5342
+            },
+            {
+              "sapt": 56,
+              "value": 98.2964
+            },
+            {
+              "sapt": 57,
+              "value": 98.7425
+            },
+            {
+              "sapt": 58,
+              "value": 96.2809
+            },
+            {
+              "sapt": 59,
+              "value": 92.4784
+            }
+          ]
+        }
+      ],
+      "table": [
+        {
+          "cells": {
+            "F": null
+          },
+          "sapt": 20
+        },
+        {
+          "cells": {
+            "F": null
+          },
+          "sapt": 21
+        },
+        {
+          "cells": {
+            "F": null
+          },
+          "sapt": 22
+        },
+        {
+          "cells": {
+            "F": 39.5034
+          },
+          "sapt": 23
+        },
+        {
+          "cells": {
+            "F": 74.4947
+          },
+          "sapt": 24
+        },
+        {
+          "cells": {
+            "F": 87.6008
+          },
+          "sapt": 25
+        },
+        {
+          "cells": {
+            "F": 91.592
+          },
+          "sapt": 26
+        },
+        {
+          "cells": {
+            "F": 92.5648
+          },
+          "sapt": 27
+        },
+        {
+          "cells": {
+            "F": 94.0996
+          },
+          "sapt": 28
+        },
+        {
+          "cells": {
+            "F": 94.8894
+          },
+          "sapt": 29
+        },
+        {
+          "cells": {
+            "F": 95.4587
+          },
+          "sapt": 30
+        },
+        {
+          "cells": {
+            "F": 96.1771
+          },
+          "sapt": 31
+        },
+        {
+          "cells": {
+            "F": 96.8681
+          },
+          "sapt": 32
+        },
+        {
+          "cells": {
+            "F": 97.1987
+          },
+          "sapt": 33
+        },
+        {
+          "cells": {
+            "F": 97.7137
+          },
+          "sapt": 34
+        },
+        {
+          "cells": {
+            "F": 97.853
+          },
+          "sapt": 35
+        },
+        {
+          "cells": {
+            "F": 97.9326
+          },
+          "sapt": 36
+        },
+        {
+          "cells": {
+            "F": 98.0963
+          },
+          "sapt": 37
+        },
+        {
+          "cells": {
+            "F": 98.2118
+          },
+          "sapt": 38
+        },
+        {
+          "cells": {
+            "F": 98.349
+          },
+          "sapt": 39
+        },
+        {
+          "cells": {
+            "F": 98.3605
+          },
+          "sapt": 40
+        },
+        {
+          "cells": {
+            "F": 98.2875
+          },
+          "sapt": 41
+        },
+        {
+          "cells": {
+            "F": 98.5295
+          },
+          "sapt": 42
+        },
+        {
+          "cells": {
+            "F": 98.3539
+          },
+          "sapt": 43
+        },
+        {
+          "cells": {
+            "F": 98.5813
+          },
+          "sapt": 44
+        },
+        {
+          "cells": {
+            "F": 98.7098
+          },
+          "sapt": 45
+        },
+        {
+          "cells": {
+            "F": 98.735
+          },
+          "sapt": 46
+        },
+        {
+          "cells": {
+            "F": 98.7633
+          },
+          "sapt": 47
+        },
+        {
+          "cells": {
+            "F": 98.8201
+          },
+          "sapt": 48
+        },
+        {
+          "cells": {
+            "F": 98.8987
+          },
+          "sapt": 49
+        },
+        {
+          "cells": {
+            "F": 98.5709
+          },
+          "sapt": 50
+        },
+        {
+          "cells": {
+            "F": 98.5518
+          },
+          "sapt": 51
+        },
+        {
+          "cells": {
+            "F": 98.6494
+          },
+          "sapt": 52
+        },
+        {
+          "cells": {
+            "F": 98.6623
+          },
+          "sapt": 53
+        },
+        {
+          "cells": {
+            "F": 98.6907
+          },
+          "sapt": 54
+        },
+        {
+          "cells": {
+            "F": 98.5342
+          },
+          "sapt": 55
+        },
+        {
+          "cells": {
+            "F": 98.2964
+          },
+          "sapt": 56
+        },
+        {
+          "cells": {
+            "F": 98.7425
+          },
+          "sapt": 57
+        },
+        {
+          "cells": {
+            "F": 96.2809
+          },
+          "sapt": 58
+        },
+        {
+          "cells": {
+            "F": 92.4784
+          },
+          "sapt": 59
+        }
+      ],
+      "unit": "pct"
+    }
+  ],
+  "noGuide": false,
+  "period": {
+    "from": "2026-02-22",
+    "kind": "cycle",
+    "label": "Ciclul curent",
+    "saptFrom": 20,
+    "saptTo": 59,
+    "to": "2026-11-18",
+    "weeksTotal": 40
+  },
+  "scope": {
+    "cycleId": "<cycle:hirbovat/2026>",
+    "farmId": "<farm:hirbovat>",
+    "label": "Total fermă",
+    "seriesId": "<series:seria2026>",
+    "view": "farm"
+  },
+  "stats": [
+    {
+      "days": 254,
+      "id": "eggs",
+      "total": 5073155
+    },
+    {
+      "diffPts": 5.1745,
+      "guide": 71.2941,
+      "id": "lay",
+      "pct": 76.4686,
+      "status": "abatere"
+    },
+    {
+      "id": "peak",
+      "pct": 90.3454,
+      "sapt": 30
+    },
+    {
+      "g": 66.0755,
+      "id": "eggWeight",
+      "sapt": 59
+    },
+    {
+      "eggs": 4902522,
+      "id": "incPct",
+      "pct": 96.6366
+    },
+    {
+      "cat1": 1.062,
+      "cat2": 1.6946,
+      "cat3": 0.6068,
+      "id": "catPct"
+    }
+  ]
+}

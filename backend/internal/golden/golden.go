@@ -10,9 +10,10 @@
 // Got functions call the services (calc; periodtable and farms from M2; the
 // Consum table and the stock readers from M3; the deliveries, price and
 // cost readers, reports.BuildCost and series.BuildPage from M4; the Zilnic
-// warning, diff and §6.1 check from M5) and round once, at the
-// precision §11.7 states, into plain values (ints and fixed-point strings),
-// so Want and Got compare exactly. They never copy a formula into SQL.
+// warning, diff and §6.1 check from M5, the Greutate section table from M6)
+// and round once, at the precision §11.7 states, into plain values (ints and
+// fixed-point strings), so Want and Got compare exactly. They never copy a
+// formula into SQL.
 package golden
 
 import (
@@ -298,7 +299,9 @@ func Rows() []Row {
 				Total: CostTotal{Lei: "11594205", PerBird: "367.02", PerEgg: "2.29", ExcludedKg: "18160"},
 			},
 			Got: cost},
-		{ID: 32, Name: "weighing Telița H1 vs guide", Milestone: "M9"},
+		{ID: 32, Name: "weighing Telița H1 vs guide", Milestone: "M6",
+			Want: Weighing{Section: "H1", Sex: "F", Date: "2026-02-24", AvgG: "2553", GuideG: "2370", DiffPct: "7.7", Status: calc.Abatere},
+			Got:  weighing},
 		{ID: 33, Name: "3× warning H6.1", Milestone: "M5",
 			Want: []Spike{{Section: "H6.1", Sex: "F", Deaths: 4, Mean7: "0.9",
 				Message: "H6.1: 4 găini moarte, de peste 3 ori media pe 7 zile (0,9). Verifică numărătoarea; poți salva."}},

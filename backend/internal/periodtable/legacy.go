@@ -5,6 +5,7 @@ import (
 
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/calc"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db/dbq"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/num"
 )
 
 // A past cycle without a flock count (Seria 2025 at Hîrbovăț, D52, D54): the
@@ -34,27 +35,37 @@ func TableCycle(ctx context.Context, db dbq.DBTX, c calc.CycleInfo) (cycle calc.
 	return cycle, true, nil
 }
 
-// legacyDeathCells writes Morți from the register (§5.5): Σ deaths of the
-// rows that are not emptying. A row with only emptying rows for a sex is null
-// with the reason "emptying" ("– golire, nu mortalitate"): removals when the
-// halls were emptied are never mortality (D52, D54, D92). A row with no
-// register row at all is null.
-func legacyDeathCells(w *cellWriter, a acc) {
+// legacyDeathCells writes a register death count of a past cycle without a
+// flock count (§5.5) under keyF and keyM: Rezumat's Morți (deaths.*) and
+// Păsări's Mortalitate (mortality.*) are the same figure, Σ deaths of the
+// rows that are not emptying (legacyCount).
+func legacyDeathCells(w *cellWriter, a acc, keyF, keyM string) {
 	for _, s := range []struct {
 		key                   string
 		deaths, rows, emptied int
 	}{
-		{KeyDeathsF, a.legacyDeaths.F, a.legacyRows.F, a.emptyingRows.F},
-		{KeyDeathsM, a.legacyDeaths.M, a.legacyRows.M, a.emptyingRows.M},
+		{keyF, a.legacyDeaths.F, a.legacyRows.F, a.emptyingRows.F},
+		{keyM, a.legacyDeaths.M, a.legacyRows.M, a.emptyingRows.M},
 	} {
-		switch {
-		case s.rows > 0:
-			w.set(s.key, numInt(s.deaths))
-		case s.emptied > 0:
-			w.set(s.key, nil)
-			w.reason(s.key, ReasonEmptying)
-		default:
-			w.set(s.key, nil)
+		v, reason := legacyCount(s.deaths, s.rows, s.emptied)
+		w.set(s.key, v)
+		if reason != "" {
+			w.reason(s.key, reason)
 		}
 	}
+}
+
+// legacyCount is one sex's register deaths of a past cycle without a flock
+// count: the deaths of its rows that are not emptying; null with the reason
+// "emptying" ("– golire, nu mortalitate") with only emptying rows, since
+// removals when the halls were emptied are never mortality (D52, D54, D92);
+// null without a register row.
+func legacyCount(deaths, rows, emptying int) (*num.Num, string) {
+	switch {
+	case rows > 0:
+		return numInt(deaths), ""
+	case emptying > 0:
+		return nil, ReasonEmptying
+	}
+	return nil, ""
 }

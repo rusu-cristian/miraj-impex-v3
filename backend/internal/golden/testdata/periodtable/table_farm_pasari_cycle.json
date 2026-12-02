@@ -1,0 +1,809 @@
+{
+  "asOf": "2026-11-18T12:00:00+02:00",
+  "chips": [
+    "mortalitate",
+    "sacrificare",
+    "transfer",
+    "vanzare",
+    "hrana",
+    "cantarire",
+    "oua"
+  ],
+  "groups": [
+    {
+      "id": "vii",
+      "label": "În viață",
+      "leaves": [
+        {
+          "id": "alive.F",
+          "kind": "level",
+          "label": "♀"
+        },
+        {
+          "id": "alive.M",
+          "kind": "level",
+          "label": "♂"
+        }
+      ],
+      "record": "vii",
+      "scope": "farm"
+    },
+    {
+      "id": "mortalitate",
+      "label": "Mortalitate",
+      "leaves": [
+        {
+          "id": "mortality.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "farm"
+    },
+    {
+      "id": "cumPct",
+      "label": "% cumulat",
+      "leaves": [
+        {
+          "id": "cumPct.F",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "farm"
+    },
+    {
+      "id": "sacrificare",
+      "label": "Sacrificare",
+      "leaves": [
+        {
+          "id": "cull.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "cull.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "sacrificare",
+      "scope": "farm"
+    },
+    {
+      "id": "transfer",
+      "label": "Transfer",
+      "leaves": [
+        {
+          "id": "transfer.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "transfer.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "transfer",
+      "scope": "farm"
+    },
+    {
+      "id": "vanzare",
+      "label": "Vânzare",
+      "leaves": [
+        {
+          "id": "sold.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "sold.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "vanzare",
+      "scope": "farm"
+    }
+  ],
+  "loaded": {
+    "saptFrom": 56,
+    "saptTo": 59,
+    "weeks": 4
+  },
+  "more": {
+    "before": 56,
+    "label": "Încarcă încă 4 săptămâni · SAPT 56–59 · 4 din 40",
+    "remaining": 36
+  },
+  "notes": [
+    "Mortalitate = doar morți reali. % cumulat = morți din sosire ÷ păsări sosite.",
+    "Sacrificările sunt separate de mortalitate."
+  ],
+  "period": {
+    "from": "2026-02-22",
+    "kind": "cycle",
+    "label": "Ciclul curent",
+    "saptFrom": 20,
+    "saptTo": 59,
+    "to": "2026-11-18",
+    "weeksTotal": 40
+  },
+  "scope": {
+    "cycleId": "<cycle:hirbovat/2026>",
+    "farmId": "<farm:hirbovat>",
+    "label": "Total fermă",
+    "seriesId": "<series:seria2026>",
+    "view": "farm"
+  },
+  "start": null,
+  "totals": {
+    "cells": {
+      "alive.F": 12561,
+      "alive.M": 794,
+      "cull.F": 0,
+      "cull.M": 1,
+      "cumPct.F": 5.6579,
+      "cumPct.M": 34.6561,
+      "mortality.F": 534,
+      "mortality.M": 76,
+      "sold.F": 12801,
+      "sold.M": 1182,
+      "transfer.F": 0,
+      "transfer.M": 0
+    },
+    "label": "Total SAPT 56–59",
+    "status": {
+      "cumPct.F": "in_norma"
+    }
+  },
+  "weeks": [
+    {
+      "cells": {
+        "alive.F": 12561,
+        "alive.M": 794,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 5.6579,
+        "cumPct.M": 34.6561,
+        "mortality.F": 10,
+        "mortality.M": 0,
+        "sold.F": 2255,
+        "sold.M": 433,
+        "transfer.F": 0,
+        "transfer.M": 0
+      },
+      "days": [
+        {
+          "ageDays": 406,
+          "cells": {
+            "alive.F": 14395,
+            "alive.M": 1083,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.6467,
+            "cumPct.M": 34.6561,
+            "mortality.F": 7,
+            "mortality.M": 0,
+            "sold.F": 424,
+            "sold.M": 144,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-17",
+          "sapt": 59,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 407,
+          "cells": {
+            "alive.F": 12561,
+            "alive.M": 794,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.6579,
+            "cumPct.M": 34.6561,
+            "mortality.F": 3,
+            "mortality.M": 0,
+            "sold.F": 1831,
+            "sold.M": 289,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-18",
+          "sapt": 59,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        }
+      ],
+      "daysInRow": 2,
+      "from": "2026-11-17",
+      "label": "SAPT 59 · 17.11–18.11 · 2 din 7 zile",
+      "partial": true,
+      "sapt": 59,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-11-18"
+    },
+    {
+      "cells": {
+        "alive.F": 14826,
+        "alive.M": 1227,
+        "cull.F": 0,
+        "cull.M": 1,
+        "cumPct.F": 5.6207,
+        "cumPct.M": 34.6561,
+        "mortality.F": 36,
+        "mortality.M": 7,
+        "sold.F": 10546,
+        "sold.M": 749,
+        "transfer.F": 0,
+        "transfer.M": 0
+      },
+      "days": [
+        {
+          "ageDays": 399,
+          "cells": {
+            "alive.F": 25403,
+            "alive.M": 1982,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.5053,
+            "cumPct.M": 34.4577,
+            "mortality.F": 5,
+            "mortality.M": 2,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-10",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 400,
+          "cells": {
+            "alive.F": 25389,
+            "alive.M": 1981,
+            "cull.F": 0,
+            "cull.M": 1,
+            "cumPct.F": 5.5574,
+            "cumPct.M": 34.4907,
+            "mortality.F": 14,
+            "mortality.M": 0,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-11",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 401,
+          "cells": {
+            "alive.F": 23941,
+            "alive.M": 1979,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.5797,
+            "cumPct.M": 34.5569,
+            "mortality.F": 6,
+            "mortality.M": 2,
+            "sold.F": 1442,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-12",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 402,
+          "cells": {
+            "alive.F": 23934,
+            "alive.M": 1978,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.6058,
+            "cumPct.M": 34.5899,
+            "mortality.F": 7,
+            "mortality.M": 1,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-13",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 403,
+          "cells": {
+            "alive.F": 16710,
+            "alive.M": 1285,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.6207,
+            "cumPct.M": 34.623,
+            "mortality.F": 4,
+            "mortality.M": 1,
+            "sold.F": 7220,
+            "sold.M": 692,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-14",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 404,
+          "cells": {
+            "alive.F": 15633,
+            "alive.M": 1284,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.6207,
+            "cumPct.M": 34.6561,
+            "mortality.F": 0,
+            "mortality.M": 1,
+            "sold.F": 1077,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-15",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 405,
+          "cells": {
+            "alive.F": 14826,
+            "alive.M": 1227,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.6207,
+            "cumPct.M": 34.6561,
+            "mortality.F": 0,
+            "mortality.M": 0,
+            "sold.F": 807,
+            "sold.M": 57,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-16",
+          "sapt": 58,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-11-10",
+      "label": "SAPT 58 · 10.11–16.11",
+      "sapt": 58,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-11-16"
+    },
+    {
+      "cells": {
+        "alive.F": 25408,
+        "alive.M": 1984,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 5.4867,
+        "cumPct.M": 34.3915,
+        "mortality.F": 260,
+        "mortality.M": 34,
+        "sold.F": 0,
+        "sold.M": 0,
+        "transfer.F": 0,
+        "transfer.M": 0
+      },
+      "days": [
+        {
+          "ageDays": 392,
+          "cells": {
+            "alive.F": 25547,
+            "alive.M": 2008,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.9697,
+            "cumPct.M": 33.5979,
+            "mortality.F": 121,
+            "mortality.M": 10,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-03",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 393,
+          "cells": {
+            "alive.F": 25477,
+            "alive.M": 2002,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.2301,
+            "cumPct.M": 33.7963,
+            "mortality.F": 70,
+            "mortality.M": 6,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-04",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 394,
+          "cells": {
+            "alive.F": 25446,
+            "alive.M": 1998,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.3454,
+            "cumPct.M": 33.9286,
+            "mortality.F": 31,
+            "mortality.M": 4,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-05",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 395,
+          "cells": {
+            "alive.F": 25434,
+            "alive.M": 1995,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.39,
+            "cumPct.M": 34.0278,
+            "mortality.F": 12,
+            "mortality.M": 3,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-06",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 396,
+          "cells": {
+            "alive.F": 25419,
+            "alive.M": 1989,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.4458,
+            "cumPct.M": 34.2262,
+            "mortality.F": 15,
+            "mortality.M": 6,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-07",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 397,
+          "cells": {
+            "alive.F": 25413,
+            "alive.M": 1984,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.4681,
+            "cumPct.M": 34.3915,
+            "mortality.F": 6,
+            "mortality.M": 5,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-08",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 398,
+          "cells": {
+            "alive.F": 25408,
+            "alive.M": 1984,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 5.4867,
+            "cumPct.M": 34.3915,
+            "mortality.F": 5,
+            "mortality.M": 0,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-09",
+          "sapt": 57,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-11-03",
+      "label": "SAPT 57 · 03.11–09.11",
+      "sapt": 57,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-11-09"
+    },
+    {
+      "cells": {
+        "alive.F": 25668,
+        "alive.M": 2018,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 4.5196,
+        "cumPct.M": 33.2672,
+        "mortality.F": 228,
+        "mortality.M": 35,
+        "sold.F": 0,
+        "sold.M": 0,
+        "transfer.F": 0,
+        "transfer.M": 0
+      },
+      "days": [
+        {
+          "ageDays": 385,
+          "cells": {
+            "alive.F": 25890,
+            "alive.M": 2049,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.6938,
+            "cumPct.M": 32.2421,
+            "mortality.F": 6,
+            "mortality.M": 4,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-10-27",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 386,
+          "cells": {
+            "alive.F": 25885,
+            "alive.M": 2047,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.7124,
+            "cumPct.M": 32.3082,
+            "mortality.F": 5,
+            "mortality.M": 2,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-10-28",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 387,
+          "cells": {
+            "alive.F": 25877,
+            "alive.M": 2044,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.7421,
+            "cumPct.M": 32.4074,
+            "mortality.F": 8,
+            "mortality.M": 3,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-10-29",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 388,
+          "cells": {
+            "alive.F": 25855,
+            "alive.M": 2040,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.824,
+            "cumPct.M": 32.5397,
+            "mortality.F": 22,
+            "mortality.M": 4,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-10-30",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 389,
+          "cells": {
+            "alive.F": 25827,
+            "alive.M": 2035,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 3.9281,
+            "cumPct.M": 32.705,
+            "mortality.F": 28,
+            "mortality.M": 5,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-10-31",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 390,
+          "cells": {
+            "alive.F": 25765,
+            "alive.M": 2027,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.1588,
+            "cumPct.M": 32.9696,
+            "mortality.F": 62,
+            "mortality.M": 8,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-01",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 391,
+          "cells": {
+            "alive.F": 25668,
+            "alive.M": 2018,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 4.5196,
+            "cumPct.M": 33.2672,
+            "mortality.F": 97,
+            "mortality.M": 9,
+            "sold.F": 0,
+            "sold.M": 0,
+            "transfer.F": 0,
+            "transfer.M": 0
+          },
+          "date": "2026-11-02",
+          "sapt": 56,
+          "status": {
+            "cumPct.F": "in_norma"
+          },
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "from": "2026-10-27",
+      "label": "SAPT 56 · 27.10–02.11",
+      "sapt": 56,
+      "status": {
+        "cumPct.F": "in_norma"
+      },
+      "to": "2026-11-02"
+    }
+  ]
+}

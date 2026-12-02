@@ -218,7 +218,7 @@ func planDailyUpdate(ctx context.Context, tx *ChangeTx, req DailyUpdateRequest) 
 	}
 
 	birdCodes := rowSections(newRows.BirdEvents)
-	summary := messages.DailySummary(len(birdCodes), len(newRows.EggProduction))
+	summary := messages.DailySummary(len(birdCodes), dailyEggsOf(newRows.EggProduction))
 	var toast string
 	switch {
 	case !correction && len(newRows.BirdEvents) > 0: // an author edit: the form's create Toast (Q15)
@@ -692,6 +692,16 @@ func rowSections(rows []SnapshotBird) []string {
 		}
 	}
 	return out
+}
+
+// dailyEggsOf is the egg part of a Zilnic summary: the halls of the egg rows,
+// in row order, and their eggs.
+func dailyEggsOf(rows []SnapshotEggs) *messages.DailyEggs {
+	e := &messages.DailyEggs{Eggs: eggsTotal(rows)}
+	for _, g := range rows {
+		e.Halls = append(e.Halls, g.Section)
+	}
+	return e
 }
 
 // eggsTotal is Σ Cat. 1–3 + Incubabile of egg rows (D18).

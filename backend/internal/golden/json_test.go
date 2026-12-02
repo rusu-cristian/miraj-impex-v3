@@ -193,6 +193,9 @@ func normalise(t *testing.T, v any, tokens map[uuid.UUID]string) []byte {
 	var bad []string
 	text := cursorText.ReplaceAllStringFunc(out.String(), func(s string) string {
 		raw := cursorText.FindStringSubmatch(s)[1]
+		if strings.HasPrefix(raw, "<journalCursor:") {
+			return s // a Jurnal cursor, already written stable by journalPage
+		}
 		c, err := reports.ParseCursor(raw)
 		if err != nil {
 			bad = append(bad, "cursor "+raw)

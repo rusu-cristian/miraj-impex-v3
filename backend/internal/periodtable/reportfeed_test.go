@@ -336,7 +336,7 @@ func TestConsumGrainPagingAndStates(t *testing.T) {
 // Consum day query and the guide and settings reads.
 func TestConsumStatements(t *testing.T) {
 	f := newFeedFarm(t)
-	pool, st := tracedPool(t, f)
+	pool, st := tracedPool(t, f.d)
 	run := func(t *testing.T, q TableQuery, want ...string) {
 		t.Helper()
 		q.View, q.FarmID = "report-feed", &f.farm

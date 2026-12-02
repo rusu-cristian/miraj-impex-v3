@@ -172,6 +172,58 @@
           "guideF": 105,
           "guideM": 107,
           "note": "H1 goală din 28.02, H2 goală din 28.02, H3 goală din 26.02, H6 goală din 25.02, H5-1 goală din 28.02, H5-2 goală din 28.02"
+        },
+        {
+          "id": "consumption",
+          "kg": {
+            "F": 231420,
+            "M": 33036
+          },
+          "g": {
+            "F": 8413.8534,
+            "M": 10154.4379
+          },
+          "guide": {
+            "F": 8937,
+            "M": 10800
+          },
+          "diffPct": {
+            "F": -5.8537,
+            "M": -5.9774
+          },
+          "status": "in_norma",
+          "days": 143
+        },
+        {
+          "id": "weighings",
+          "days": 20,
+          "latest": {
+            "date": "2026-02-24",
+            "sapt": 21,
+            "F": 2530.7234,
+            "M": null,
+            "guideF": 2370,
+            "guideM": 3040,
+            "diffPctF": 6.7816,
+            "diffPctM": null,
+            "status": "abatere"
+          },
+          "cv": {
+            "F": 7.7965,
+            "M": null
+          },
+          "unif": {
+            "F": 80.0027,
+            "M": null
+          },
+          "sample": {
+            "F": null,
+            "M": null
+          },
+          "sampleShare": {
+            "F": null,
+            "M": null
+          }
         }
       ]
     },
@@ -269,6 +321,42 @@
           "status": "abatere",
           "eggs": 5914,
           "halls": 2
+        },
+        {
+          "id": "consumption",
+          "kg": {
+            "F": 1079145.1,
+            "M": 79749
+          },
+          "g": {
+            "F": 41678.309,
+            "M": 33465.5558
+          },
+          "guide": {
+            "F": 42370,
+            "M": 36902
+          },
+          "diffPct": {
+            "F": -1.6325,
+            "M": -9.3124
+          },
+          "status": "in_norma",
+          "days": 269
+        },
+        {
+          "id": "eggs",
+          "total": 5073155,
+          "days": 254
+        },
+        {
+          "id": "incPct",
+          "pct": 96.6366,
+          "eggs": 4902522
+        },
+        {
+          "id": "eggWeight",
+          "g": 66.0755,
+          "sapt": 59
         }
       ]
     }

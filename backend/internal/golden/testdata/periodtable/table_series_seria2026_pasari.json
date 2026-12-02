@@ -1,0 +1,827 @@
+{
+  "asOf": "2026-11-18T12:00:00+02:00",
+  "chips": [
+    "mortalitate",
+    "sacrificare",
+    "eroare_sexare",
+    "transfer",
+    "populare",
+    "vanzare",
+    "hrana",
+    "cantarire",
+    "oua"
+  ],
+  "groups": [
+    {
+      "id": "vii",
+      "label": "În viață",
+      "leaves": [
+        {
+          "id": "alive.F",
+          "kind": "level",
+          "label": "♀"
+        },
+        {
+          "id": "alive.M",
+          "kind": "level",
+          "label": "♂"
+        }
+      ],
+      "record": "vii",
+      "scope": "farm"
+    },
+    {
+      "id": "mortalitate",
+      "label": "Mortalitate",
+      "leaves": [
+        {
+          "id": "mortality.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "farm"
+    },
+    {
+      "id": "cumPct",
+      "label": "% cumulat",
+      "leaves": [
+        {
+          "id": "cumPct.F",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "farm"
+    },
+    {
+      "id": "sacrificare",
+      "label": "Sacrificare",
+      "leaves": [
+        {
+          "id": "cull.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "cull.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "sacrificare",
+      "scope": "farm"
+    },
+    {
+      "id": "eroare_sexare",
+      "label": "Eroare sexare",
+      "leaves": [
+        {
+          "id": "sexing.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "sexing.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "eroare_sexare",
+      "scope": "farm"
+    },
+    {
+      "id": "populare",
+      "label": "Populare",
+      "leaves": [
+        {
+          "id": "placed.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "placed.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "populare",
+      "scope": "farm"
+    },
+    {
+      "id": "vanzare",
+      "label": "Vânzare",
+      "leaves": [
+        {
+          "id": "sold.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "sold.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "vanzare",
+      "scope": "farm"
+    }
+  ],
+  "loaded": {
+    "saptFrom": 56,
+    "saptTo": 59,
+    "weeks": 4
+  },
+  "more": {
+    "before": 56,
+    "label": "Încarcă încă 4 săptămâni · SAPT 56–59 · 4 din 59",
+    "remaining": 55
+  },
+  "notes": [
+    "Mortalitate = doar morți reali. % cumulat = morți din populare ÷ păsări populate.",
+    "Sacrificările sunt separate de mortalitate."
+  ],
+  "period": {
+    "from": "2025-10-07",
+    "kind": "cycle",
+    "label": "Seria 2026",
+    "saptFrom": 1,
+    "saptTo": 59,
+    "to": "2026-11-18",
+    "weeksTotal": 59
+  },
+  "scope": {
+    "label": "Total serie",
+    "seriesId": "<series:seria2026>",
+    "view": "series"
+  },
+  "start": null,
+  "totals": {
+    "cells": {
+      "alive.F": 12561,
+      "alive.M": 794,
+      "cull.F": 0,
+      "cull.M": 1,
+      "cumPct.F": 7.9238,
+      "cumPct.M": 36.6667,
+      "mortality.F": 534,
+      "mortality.M": 76,
+      "placed.F": 0,
+      "placed.M": 0,
+      "sexing.F": 0,
+      "sexing.M": 0,
+      "sold.F": 12801,
+      "sold.M": 1182
+    },
+    "farm": "Hîrbovăț",
+    "label": "Total SAPT 56–59"
+  },
+  "weeks": [
+    {
+      "cells": {
+        "alive.F": 12561,
+        "alive.M": 794,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 7.9238,
+        "cumPct.M": 36.6667,
+        "mortality.F": 10,
+        "mortality.M": 0,
+        "placed.F": 0,
+        "placed.M": 0,
+        "sexing.F": 0,
+        "sexing.M": 0,
+        "sold.F": 2255,
+        "sold.M": 433
+      },
+      "days": [
+        {
+          "ageDays": 406,
+          "cells": {
+            "alive.F": 14395,
+            "alive.M": 1083,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.9131,
+            "cumPct.M": 36.6667,
+            "mortality.F": 7,
+            "mortality.M": 0,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 424,
+            "sold.M": 144
+          },
+          "date": "2026-11-17",
+          "farm": "Hîrbovăț",
+          "sapt": 59,
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 407,
+          "cells": {
+            "alive.F": 12561,
+            "alive.M": 794,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.9238,
+            "cumPct.M": 36.6667,
+            "mortality.F": 3,
+            "mortality.M": 0,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 1831,
+            "sold.M": 289
+          },
+          "date": "2026-11-18",
+          "farm": "Hîrbovăț",
+          "sapt": 59,
+          "weekday": "Mi"
+        }
+      ],
+      "daysInRow": 2,
+      "farm": "Hîrbovăț",
+      "from": "2026-11-17",
+      "label": "SAPT 59 · 17.11–18.11 · 2 din 7 zile",
+      "partial": true,
+      "sapt": 59,
+      "to": "2026-11-18"
+    },
+    {
+      "cells": {
+        "alive.F": 14826,
+        "alive.M": 1227,
+        "cull.F": 0,
+        "cull.M": 1,
+        "cumPct.F": 7.8882,
+        "cumPct.M": 36.6667,
+        "mortality.F": 36,
+        "mortality.M": 7,
+        "placed.F": 0,
+        "placed.M": 0,
+        "sexing.F": 0,
+        "sexing.M": 0,
+        "sold.F": 10546,
+        "sold.M": 749
+      },
+      "days": [
+        {
+          "ageDays": 399,
+          "cells": {
+            "alive.F": 25403,
+            "alive.M": 1982,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.7778,
+            "cumPct.M": 36.4957,
+            "mortality.F": 5,
+            "mortality.M": 2,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-10",
+          "farm": "Hîrbovăț",
+          "sapt": 58,
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 400,
+          "cells": {
+            "alive.F": 25389,
+            "alive.M": 1981,
+            "cull.F": 0,
+            "cull.M": 1,
+            "cumPct.F": 7.8276,
+            "cumPct.M": 36.5242,
+            "mortality.F": 14,
+            "mortality.M": 0,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-11",
+          "farm": "Hîrbovăț",
+          "sapt": 58,
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 401,
+          "cells": {
+            "alive.F": 23941,
+            "alive.M": 1979,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.849,
+            "cumPct.M": 36.5812,
+            "mortality.F": 6,
+            "mortality.M": 2,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 1442,
+            "sold.M": 0
+          },
+          "date": "2026-11-12",
+          "farm": "Hîrbovăț",
+          "sapt": 58,
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 402,
+          "cells": {
+            "alive.F": 23934,
+            "alive.M": 1978,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.8739,
+            "cumPct.M": 36.6097,
+            "mortality.F": 7,
+            "mortality.M": 1,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-13",
+          "farm": "Hîrbovăț",
+          "sapt": 58,
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 403,
+          "cells": {
+            "alive.F": 16710,
+            "alive.M": 1285,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.8882,
+            "cumPct.M": 36.6382,
+            "mortality.F": 4,
+            "mortality.M": 1,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 7220,
+            "sold.M": 692
+          },
+          "date": "2026-11-14",
+          "farm": "Hîrbovăț",
+          "sapt": 58,
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 404,
+          "cells": {
+            "alive.F": 15633,
+            "alive.M": 1284,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.8882,
+            "cumPct.M": 36.6667,
+            "mortality.F": 0,
+            "mortality.M": 1,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 1077,
+            "sold.M": 0
+          },
+          "date": "2026-11-15",
+          "farm": "Hîrbovăț",
+          "sapt": 58,
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 405,
+          "cells": {
+            "alive.F": 14826,
+            "alive.M": 1227,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.8882,
+            "cumPct.M": 36.6667,
+            "mortality.F": 0,
+            "mortality.M": 0,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 807,
+            "sold.M": 57
+          },
+          "date": "2026-11-16",
+          "farm": "Hîrbovăț",
+          "sapt": 58,
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "farm": "Hîrbovăț",
+      "from": "2026-11-10",
+      "label": "SAPT 58 · 10.11–16.11",
+      "sapt": 58,
+      "to": "2026-11-16"
+    },
+    {
+      "cells": {
+        "alive.F": 25408,
+        "alive.M": 1984,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 7.76,
+        "cumPct.M": 36.4387,
+        "mortality.F": 260,
+        "mortality.M": 34,
+        "placed.F": 0,
+        "placed.M": 0,
+        "sexing.F": 0,
+        "sexing.M": 0,
+        "sold.F": 0,
+        "sold.M": 0
+      },
+      "days": [
+        {
+          "ageDays": 392,
+          "cells": {
+            "alive.F": 25547,
+            "alive.M": 2008,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.265,
+            "cumPct.M": 35.755,
+            "mortality.F": 121,
+            "mortality.M": 10,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-03",
+          "farm": "Hîrbovăț",
+          "sapt": 57,
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 393,
+          "cells": {
+            "alive.F": 25477,
+            "alive.M": 2002,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.5142,
+            "cumPct.M": 35.9259,
+            "mortality.F": 70,
+            "mortality.M": 6,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-04",
+          "farm": "Hîrbovăț",
+          "sapt": 57,
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 394,
+          "cells": {
+            "alive.F": 25446,
+            "alive.M": 1998,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.6246,
+            "cumPct.M": 36.0399,
+            "mortality.F": 31,
+            "mortality.M": 4,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-05",
+          "farm": "Hîrbovăț",
+          "sapt": 57,
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 395,
+          "cells": {
+            "alive.F": 25434,
+            "alive.M": 1995,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.6674,
+            "cumPct.M": 36.1254,
+            "mortality.F": 12,
+            "mortality.M": 3,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-06",
+          "farm": "Hîrbovăț",
+          "sapt": 57,
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 396,
+          "cells": {
+            "alive.F": 25419,
+            "alive.M": 1989,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.7208,
+            "cumPct.M": 36.2963,
+            "mortality.F": 15,
+            "mortality.M": 6,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-07",
+          "farm": "Hîrbovăț",
+          "sapt": 57,
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 397,
+          "cells": {
+            "alive.F": 25413,
+            "alive.M": 1984,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.7422,
+            "cumPct.M": 36.4387,
+            "mortality.F": 6,
+            "mortality.M": 5,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-08",
+          "farm": "Hîrbovăț",
+          "sapt": 57,
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 398,
+          "cells": {
+            "alive.F": 25408,
+            "alive.M": 1984,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 7.76,
+            "cumPct.M": 36.4387,
+            "mortality.F": 5,
+            "mortality.M": 0,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-09",
+          "farm": "Hîrbovăț",
+          "sapt": 57,
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "farm": "Hîrbovăț",
+      "from": "2026-11-03",
+      "label": "SAPT 57 · 03.11–09.11",
+      "sapt": 57,
+      "to": "2026-11-09"
+    },
+    {
+      "cells": {
+        "alive.F": 25668,
+        "alive.M": 2018,
+        "cull.F": 0,
+        "cull.M": 0,
+        "cumPct.F": 6.834,
+        "cumPct.M": 35.4701,
+        "mortality.F": 228,
+        "mortality.M": 35,
+        "placed.F": 0,
+        "placed.M": 0,
+        "sexing.F": 0,
+        "sexing.M": 0,
+        "sold.F": 0,
+        "sold.M": 0
+      },
+      "days": [
+        {
+          "ageDays": 385,
+          "cells": {
+            "alive.F": 25890,
+            "alive.M": 2049,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 6.0434,
+            "cumPct.M": 34.5869,
+            "mortality.F": 6,
+            "mortality.M": 4,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-10-27",
+          "farm": "Hîrbovăț",
+          "sapt": 56,
+          "weekday": "Ma"
+        },
+        {
+          "ageDays": 386,
+          "cells": {
+            "alive.F": 25885,
+            "alive.M": 2047,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 6.0613,
+            "cumPct.M": 34.6439,
+            "mortality.F": 5,
+            "mortality.M": 2,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-10-28",
+          "farm": "Hîrbovăț",
+          "sapt": 56,
+          "weekday": "Mi"
+        },
+        {
+          "ageDays": 387,
+          "cells": {
+            "alive.F": 25877,
+            "alive.M": 2044,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 6.0897,
+            "cumPct.M": 34.7293,
+            "mortality.F": 8,
+            "mortality.M": 3,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-10-29",
+          "farm": "Hîrbovăț",
+          "sapt": 56,
+          "weekday": "Jo"
+        },
+        {
+          "ageDays": 388,
+          "cells": {
+            "alive.F": 25855,
+            "alive.M": 2040,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 6.1681,
+            "cumPct.M": 34.8433,
+            "mortality.F": 22,
+            "mortality.M": 4,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-10-30",
+          "farm": "Hîrbovăț",
+          "sapt": 56,
+          "weekday": "Vi"
+        },
+        {
+          "ageDays": 389,
+          "cells": {
+            "alive.F": 25827,
+            "alive.M": 2035,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 6.2678,
+            "cumPct.M": 34.9858,
+            "mortality.F": 28,
+            "mortality.M": 5,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-10-31",
+          "farm": "Hîrbovăț",
+          "sapt": 56,
+          "weekday": "Sâ"
+        },
+        {
+          "ageDays": 390,
+          "cells": {
+            "alive.F": 25765,
+            "alive.M": 2027,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 6.4886,
+            "cumPct.M": 35.2137,
+            "mortality.F": 62,
+            "mortality.M": 8,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-01",
+          "farm": "Hîrbovăț",
+          "sapt": 56,
+          "weekday": "Du"
+        },
+        {
+          "ageDays": 391,
+          "cells": {
+            "alive.F": 25668,
+            "alive.M": 2018,
+            "cull.F": 0,
+            "cull.M": 0,
+            "cumPct.F": 6.834,
+            "cumPct.M": 35.4701,
+            "mortality.F": 97,
+            "mortality.M": 9,
+            "placed.F": 0,
+            "placed.M": 0,
+            "sexing.F": 0,
+            "sexing.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "date": "2026-11-02",
+          "farm": "Hîrbovăț",
+          "sapt": 56,
+          "weekday": "Lu"
+        }
+      ],
+      "daysInRow": 7,
+      "farm": "Hîrbovăț",
+      "from": "2026-10-27",
+      "label": "SAPT 56 · 27.10–02.11",
+      "sapt": 56,
+      "to": "2026-11-02"
+    }
+  ]
+}

@@ -152,7 +152,8 @@ func TestBuildSummaryLayingFarm(t *testing.T) {
 			`{"code":"H5.2","alive":{"F":35,"M":0},"deathsWeek":{"F":0,"M":0},"gToday":{"F":160,"M":null},"weight":null,"lamps":["lipsa","abatere"],"layHall":47.0588}]},`+
 			`{"hall":"H6","sections":[{"code":"H6.1","alive":{"F":5,"M":10},"deathsWeek":{"F":0,"M":0},"gToday":{"F":200,"M":140},"weight":null,"lamps":["abatere"],"layHall":60}]},`+
 			`{"hall":"H7","emptySince":"2026-11-14","label":"goală din 14.11.2026 · H7"}]`,
-		`"alerts":[],"latest":[]`,
+		// The latest records are the Jurnal's (TestBuildSummaryLatest).
+		`"alerts":[],"latest":[{"entryId":`,
 	)
 
 	// Before 12:00 the gap is not shown yet (missing.from_hour).
@@ -387,13 +388,97 @@ func TestBuildSummaryGrowthCycle(t *testing.T) {
 
 	got := f.summaryJSON(t, f.input(owner(), f.telita, nil))
 	expectJSON(t, got,
-		`"readout":{"kind":"weight","label":"SAPT 21 · efectiv 2`+nnbsp+`553 g · ghid 2`+nnbsp+`370 g · +7,7%","value":2553,"guide":2370,"status":"abatere","series":[]}`,
+		// One weighing day: one point of the readout series (Q13).
+		`"readout":{"kind":"weight","label":"SAPT 21 · efectiv 2`+nnbsp+`553 g · ghid 2`+nnbsp+`370 g · +7,7%","value":2553,"guide":2370,"status":"abatere",`+
+			`"series":[{"sapt":21,"date":"2026-02-24","value":2553,"guide":2370}]}`,
 		`{"id":"alive","F":0,"M":0,"arrivals":{"F":100,"M":20},"sold":{"F":0,"M":0}}`,
 		`{"id":"weight","F":2553,"M":null,"guide":2370,"status":"abatere","at":"2026-02-24","section":"T1"}`,
 		`"tiles":[{"hall":"T1","emptySince":"2026-02-28","label":"goală din 28.02.2026 · T1"}]`,
 	)
 	if strings.Contains(got, `"layToday"`) || strings.Contains(got, `"note":"(ghid`) {
 		t.Errorf("a growth cycle has no lay stat and no lay-start note: %s", got)
+	}
+}
+
+// TestBuildSummaryGrowthReadoutSeries (Q13): the growth readout's series
+// is one point per weighing day of the period, the bird-weighted ♀ weight of
+// the day's weighings vs the guide of SAPT − 1; the readout is its last
+// point. Hîrbovăț is made a growth farm (its cycle with a growth guide).
+func TestBuildSummaryGrowthReadoutSeries(t *testing.T) {
+	f := newFixture(t)
+	f.summaryData()
+	H := f.hirbovat
+	f.exec(`update cycle set guide_id = null where id = $1`, f.cycleH26)
+	f.exec(`update farm set type = 'growth', guide_id = $1 where id = $2`, f.guideGrow, H)
+	f.exec(`update cycle set guide_id = $1 where id = $2`, f.guideGrow, f.cycleH26)
+	f.exec(`insert into guide_week (guide_id, week, sex, body_weight_g) values ($1, 57, 'F', 4000)`, f.guideGrow)
+	w := `insert into weighing (entry_id, farm_id, section_id, date, sex, avg_weight_g) values ($1, $2, $3, $4, 'F', $5)`
+	d := day(2026, time.November, 10)
+	f.exec(w, f.entry("weighing", H, nil, d), H, f.sec["H5.2"], d, "4100")
+	d = day(2026, time.November, 3) // SAPT 57: guide week 56 has no row
+	f.exec(w, f.entry("weighing", H, nil, d), H, f.sec["H5.1"], d, "3900")
+
+	got := f.summaryJSON(t, f.input(owner(), H, nil))
+	// 10.11: (3 960 × 50 + 4 100 × 40) ÷ 90 birds = 4 022,22 g vs 4 000 → +0,6 %.
+	expectJSON(t, got,
+		`"readout":{"kind":"weight","label":"SAPT 58 · efectiv 4`+nnbsp+`022 g · ghid 4`+nnbsp+`000 g · +0,6%","value":4022.2222,"guide":4000,"status":"in_norma",`+
+			`"series":[{"sapt":57,"date":"2026-11-03","value":3900,"guide":null},{"sapt":58,"date":"2026-11-10","value":4022.2222,"guide":4000}]}`,
+		// The weight stat stays the latest weighing of the first section in hall order (§7.6).
+		`{"id":"weight","F":3960,"M":4870,"guide":4000,"status":"in_norma","at":"2026-11-10","section":"H5.1"}`,
+	)
+
+	// A period without a weighing day has no growth readout.
+	in := f.input(owner(), H, nil)
+	in.Period = calc.Period{Kind: calc.PeriodWeeks, Weeks: 1}
+	if got := f.summaryJSON(t, in); !strings.HasPrefix(got, `{"readout":null,"stats":[{"id":"alive"`) {
+		t.Errorf("SAPT 59 alone: %s", got)
+	}
+}
+
+// TestBuildSummaryLatest (criterion 4): the latest records are Latest's,
+// the 15 newest Jurnal rows of the shown cycle up to the period's last day,
+// with the caller's actions.
+func TestBuildSummaryLatest(t *testing.T) {
+	f := newFixture(t)
+	f.summaryData()
+	ctx := t.Context()
+	cycle, err := calc.CycleByID(ctx, f.d.App, f.hirbovat, f.cycleH26)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name   string
+		period calc.Period
+		day    timex.Day
+	}{
+		{"whole cycle", calc.Period{}, today},
+		{"interval ending 12.11", calc.Period{Kind: calc.PeriodInterval, From: day(2026, time.November, 1), To: day(2026, time.November, 12)},
+			day(2026, time.November, 12)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := principal(auth.Manager, f.hirbovat)
+			in := f.input(p, f.hirbovat, nil)
+			in.Period = tc.period
+			res, err := BuildSummary(ctx, f.d.App, in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, err := Latest(ctx, f.d.App, p, f.hirbovat, nil, cycle.Cycle, tc.day, today)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(want) == 0 || len(want) > LatestRows {
+				t.Fatalf("Latest gave %d rows", len(want))
+			}
+			if got, want := jsonOf(t, res.Latest), jsonOf(t, want); got != want {
+				t.Errorf("latest = %s,\nLatest = %s", got, want)
+			}
+			for _, r := range res.Latest {
+				if r.Date.After(tc.day) || r.Date.Before(cycle.StartDate) {
+					t.Errorf("row of %s outside %s–%s", r.Date, cycle.StartDate, tc.day)
+				}
+			}
+		})
 	}
 }
 

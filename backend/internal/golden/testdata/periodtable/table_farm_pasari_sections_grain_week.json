@@ -1,0 +1,1316 @@
+{
+  "asOf": "2026-11-18T12:00:00+02:00",
+  "chips": [
+    "mortalitate",
+    "sacrificare",
+    "transfer",
+    "vanzare",
+    "hrana",
+    "cantarire",
+    "oua"
+  ],
+  "groups": [
+    {
+      "id": "vii",
+      "label": "În viață",
+      "leaves": [
+        {
+          "id": "alive.F",
+          "kind": "level",
+          "label": "♀"
+        },
+        {
+          "id": "alive.M",
+          "kind": "level",
+          "label": "♂"
+        }
+      ],
+      "record": "vii",
+      "scope": "farm"
+    },
+    {
+      "id": "mortalitate",
+      "label": "Mortalitate",
+      "leaves": [
+        {
+          "id": "mortality.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "farm"
+    },
+    {
+      "id": "cumPct",
+      "label": "% cumulat",
+      "leaves": [
+        {
+          "id": "cumPct.F",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "farm"
+    },
+    {
+      "id": "sacrificare",
+      "label": "Sacrificare",
+      "leaves": [
+        {
+          "id": "cull.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "cull.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "sacrificare",
+      "scope": "farm"
+    },
+    {
+      "id": "transfer",
+      "label": "Transfer",
+      "leaves": [
+        {
+          "id": "transfer.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "transfer.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "transfer",
+      "scope": "farm"
+    },
+    {
+      "id": "vanzare",
+      "label": "Vânzare",
+      "leaves": [
+        {
+          "id": "sold.F",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "sold.M",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "vanzare",
+      "scope": "farm"
+    },
+    {
+      "id": "vii@H5.1",
+      "label": "H5.1",
+      "leaves": [
+        {
+          "id": "alive.F@H5.1",
+          "kind": "level",
+          "label": "♀"
+        },
+        {
+          "id": "alive.M@H5.1",
+          "kind": "level",
+          "label": "♂"
+        }
+      ],
+      "record": "vii",
+      "scope": "<section:hirbovat/H5.1>"
+    },
+    {
+      "id": "mortalitate@H5.1",
+      "label": "H5.1",
+      "leaves": [
+        {
+          "id": "mortality.F@H5.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M@H5.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H5.1>"
+    },
+    {
+      "id": "cumPct@H5.1",
+      "label": "H5.1",
+      "leaves": [
+        {
+          "id": "cumPct.F@H5.1",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M@H5.1",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H5.1>"
+    },
+    {
+      "id": "sacrificare@H5.1",
+      "label": "H5.1",
+      "leaves": [
+        {
+          "id": "cull.F@H5.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "cull.M@H5.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "sacrificare",
+      "scope": "<section:hirbovat/H5.1>"
+    },
+    {
+      "id": "transfer@H5.1",
+      "label": "H5.1",
+      "leaves": [
+        {
+          "id": "transfer.F@H5.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "transfer.M@H5.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "transfer",
+      "scope": "<section:hirbovat/H5.1>"
+    },
+    {
+      "id": "vanzare@H5.1",
+      "label": "H5.1",
+      "leaves": [
+        {
+          "id": "sold.F@H5.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "sold.M@H5.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "vanzare",
+      "scope": "<section:hirbovat/H5.1>"
+    },
+    {
+      "id": "vii@H5.2",
+      "label": "H5.2",
+      "leaves": [
+        {
+          "id": "alive.F@H5.2",
+          "kind": "level",
+          "label": "♀"
+        },
+        {
+          "id": "alive.M@H5.2",
+          "kind": "level",
+          "label": "♂"
+        }
+      ],
+      "record": "vii",
+      "scope": "<section:hirbovat/H5.2>"
+    },
+    {
+      "id": "mortalitate@H5.2",
+      "label": "H5.2",
+      "leaves": [
+        {
+          "id": "mortality.F@H5.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M@H5.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H5.2>"
+    },
+    {
+      "id": "cumPct@H5.2",
+      "label": "H5.2",
+      "leaves": [
+        {
+          "id": "cumPct.F@H5.2",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M@H5.2",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H5.2>"
+    },
+    {
+      "id": "sacrificare@H5.2",
+      "label": "H5.2",
+      "leaves": [
+        {
+          "id": "cull.F@H5.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "cull.M@H5.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "sacrificare",
+      "scope": "<section:hirbovat/H5.2>"
+    },
+    {
+      "id": "transfer@H5.2",
+      "label": "H5.2",
+      "leaves": [
+        {
+          "id": "transfer.F@H5.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "transfer.M@H5.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "transfer",
+      "scope": "<section:hirbovat/H5.2>"
+    },
+    {
+      "id": "vanzare@H5.2",
+      "label": "H5.2",
+      "leaves": [
+        {
+          "id": "sold.F@H5.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "sold.M@H5.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "vanzare",
+      "scope": "<section:hirbovat/H5.2>"
+    },
+    {
+      "id": "vii@H6.1",
+      "label": "H6.1",
+      "leaves": [
+        {
+          "id": "alive.F@H6.1",
+          "kind": "level",
+          "label": "♀"
+        },
+        {
+          "id": "alive.M@H6.1",
+          "kind": "level",
+          "label": "♂"
+        }
+      ],
+      "record": "vii",
+      "scope": "<section:hirbovat/H6.1>"
+    },
+    {
+      "id": "mortalitate@H6.1",
+      "label": "H6.1",
+      "leaves": [
+        {
+          "id": "mortality.F@H6.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M@H6.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H6.1>"
+    },
+    {
+      "id": "cumPct@H6.1",
+      "label": "H6.1",
+      "leaves": [
+        {
+          "id": "cumPct.F@H6.1",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M@H6.1",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H6.1>"
+    },
+    {
+      "id": "sacrificare@H6.1",
+      "label": "H6.1",
+      "leaves": [
+        {
+          "id": "cull.F@H6.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "cull.M@H6.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "sacrificare",
+      "scope": "<section:hirbovat/H6.1>"
+    },
+    {
+      "id": "transfer@H6.1",
+      "label": "H6.1",
+      "leaves": [
+        {
+          "id": "transfer.F@H6.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "transfer.M@H6.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "transfer",
+      "scope": "<section:hirbovat/H6.1>"
+    },
+    {
+      "id": "vanzare@H6.1",
+      "label": "H6.1",
+      "leaves": [
+        {
+          "id": "sold.F@H6.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "sold.M@H6.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "vanzare",
+      "scope": "<section:hirbovat/H6.1>"
+    },
+    {
+      "id": "vii@H6.2",
+      "label": "H6.2",
+      "leaves": [
+        {
+          "id": "alive.F@H6.2",
+          "kind": "level",
+          "label": "♀"
+        },
+        {
+          "id": "alive.M@H6.2",
+          "kind": "level",
+          "label": "♂"
+        }
+      ],
+      "record": "vii",
+      "scope": "<section:hirbovat/H6.2>"
+    },
+    {
+      "id": "mortalitate@H6.2",
+      "label": "H6.2",
+      "leaves": [
+        {
+          "id": "mortality.F@H6.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M@H6.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H6.2>"
+    },
+    {
+      "id": "cumPct@H6.2",
+      "label": "H6.2",
+      "leaves": [
+        {
+          "id": "cumPct.F@H6.2",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M@H6.2",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H6.2>"
+    },
+    {
+      "id": "sacrificare@H6.2",
+      "label": "H6.2",
+      "leaves": [
+        {
+          "id": "cull.F@H6.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "cull.M@H6.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "sacrificare",
+      "scope": "<section:hirbovat/H6.2>"
+    },
+    {
+      "id": "transfer@H6.2",
+      "label": "H6.2",
+      "leaves": [
+        {
+          "id": "transfer.F@H6.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "transfer.M@H6.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "transfer",
+      "scope": "<section:hirbovat/H6.2>"
+    },
+    {
+      "id": "vanzare@H6.2",
+      "label": "H6.2",
+      "leaves": [
+        {
+          "id": "sold.F@H6.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "sold.M@H6.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "vanzare",
+      "scope": "<section:hirbovat/H6.2>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "vii@H7.1",
+      "label": "H7.1",
+      "leaves": [
+        {
+          "id": "alive.F@H7.1",
+          "kind": "level",
+          "label": "♀"
+        },
+        {
+          "id": "alive.M@H7.1",
+          "kind": "level",
+          "label": "♂"
+        }
+      ],
+      "record": "vii",
+      "scope": "<section:hirbovat/H7.1>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "mortalitate@H7.1",
+      "label": "H7.1",
+      "leaves": [
+        {
+          "id": "mortality.F@H7.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M@H7.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H7.1>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "cumPct@H7.1",
+      "label": "H7.1",
+      "leaves": [
+        {
+          "id": "cumPct.F@H7.1",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M@H7.1",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H7.1>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "sacrificare@H7.1",
+      "label": "H7.1",
+      "leaves": [
+        {
+          "id": "cull.F@H7.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "cull.M@H7.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "sacrificare",
+      "scope": "<section:hirbovat/H7.1>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "transfer@H7.1",
+      "label": "H7.1",
+      "leaves": [
+        {
+          "id": "transfer.F@H7.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "transfer.M@H7.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "transfer",
+      "scope": "<section:hirbovat/H7.1>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "vanzare@H7.1",
+      "label": "H7.1",
+      "leaves": [
+        {
+          "id": "sold.F@H7.1",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "sold.M@H7.1",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "vanzare",
+      "scope": "<section:hirbovat/H7.1>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "vii@H7.2",
+      "label": "H7.2",
+      "leaves": [
+        {
+          "id": "alive.F@H7.2",
+          "kind": "level",
+          "label": "♀"
+        },
+        {
+          "id": "alive.M@H7.2",
+          "kind": "level",
+          "label": "♂"
+        }
+      ],
+      "record": "vii",
+      "scope": "<section:hirbovat/H7.2>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "mortalitate@H7.2",
+      "label": "H7.2",
+      "leaves": [
+        {
+          "id": "mortality.F@H7.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "mortality.M@H7.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H7.2>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "cumPct@H7.2",
+      "label": "H7.2",
+      "leaves": [
+        {
+          "id": "cumPct.F@H7.2",
+          "kind": "rate",
+          "label": "♀"
+        },
+        {
+          "id": "cumPct.M@H7.2",
+          "kind": "rate",
+          "label": "♂"
+        }
+      ],
+      "record": "mortalitate",
+      "scope": "<section:hirbovat/H7.2>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "sacrificare@H7.2",
+      "label": "H7.2",
+      "leaves": [
+        {
+          "id": "cull.F@H7.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "cull.M@H7.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "sacrificare",
+      "scope": "<section:hirbovat/H7.2>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "transfer@H7.2",
+      "label": "H7.2",
+      "leaves": [
+        {
+          "id": "transfer.F@H7.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "transfer.M@H7.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "transfer",
+      "scope": "<section:hirbovat/H7.2>"
+    },
+    {
+      "emptySince": "2026-11-14",
+      "id": "vanzare@H7.2",
+      "label": "H7.2",
+      "leaves": [
+        {
+          "id": "sold.F@H7.2",
+          "kind": "count",
+          "label": "♀"
+        },
+        {
+          "id": "sold.M@H7.2",
+          "kind": "count",
+          "label": "♂"
+        }
+      ],
+      "record": "vanzare",
+      "scope": "<section:hirbovat/H7.2>"
+    }
+  ],
+  "loaded": {
+    "saptFrom": 56,
+    "saptTo": 59,
+    "weeks": 4
+  },
+  "more": {
+    "before": 56,
+    "label": "Încarcă încă 4 săptămâni · SAPT 56–59 · 4 din 40",
+    "remaining": 36
+  },
+  "notes": [
+    "Mortalitate = doar morți reali. % cumulat = morți din sosire ÷ păsări sosite.",
+    "Sacrificările sunt separate de mortalitate."
+  ],
+  "period": {
+    "from": "2026-02-22",
+    "kind": "cycle",
+    "label": "Ciclul curent",
+    "saptFrom": 20,
+    "saptTo": 59,
+    "to": "2026-11-18",
+    "weeksTotal": 40
+  },
+  "scope": {
+    "cycleId": "<cycle:hirbovat/2026>",
+    "farmId": "<farm:hirbovat>",
+    "label": "Total fermă",
+    "seriesId": "<series:seria2026>",
+    "view": "farm"
+  },
+  "start": null,
+  "totals": {
+    "cells": {
+      "alive.F": 12561,
+      "alive.F@H5.1": 4263,
+      "alive.F@H5.2": 4281,
+      "alive.F@H6.1": 3542,
+      "alive.F@H6.2": 475,
+      "alive.F@H7.1": null,
+      "alive.F@H7.2": null,
+      "alive.M": 794,
+      "alive.M@H5.1": 342,
+      "alive.M@H5.2": 323,
+      "alive.M@H6.1": 124,
+      "alive.M@H6.2": 5,
+      "alive.M@H7.1": null,
+      "alive.M@H7.2": null,
+      "cull.F": 0,
+      "cull.F@H5.1": 0,
+      "cull.F@H5.2": 0,
+      "cull.F@H6.1": 0,
+      "cull.F@H6.2": 0,
+      "cull.F@H7.1": 0,
+      "cull.F@H7.2": 0,
+      "cull.M": 1,
+      "cull.M@H5.1": 0,
+      "cull.M@H5.2": 1,
+      "cull.M@H6.1": 0,
+      "cull.M@H6.2": 0,
+      "cull.M@H7.1": 0,
+      "cull.M@H7.2": 0,
+      "cumPct.F": 5.6579,
+      "cumPct.F@H5.1": 5.2667,
+      "cumPct.F@H5.2": 4.8667,
+      "cumPct.F@H6.1": 6.2667,
+      "cumPct.F@H6.2": 5.7111,
+      "cumPct.F@H7.1": null,
+      "cumPct.F@H7.2": null,
+      "cumPct.M": 34.6561,
+      "cumPct.M@H5.1": 31.3253,
+      "cumPct.M@H5.2": 35.1406,
+      "cumPct.M@H6.1": 34.739,
+      "cumPct.M@H6.2": 30.3213,
+      "cumPct.M@H7.1": null,
+      "cumPct.M@H7.2": null,
+      "mortality.F": 534,
+      "mortality.F@H5.1": 67,
+      "mortality.F@H5.2": 50,
+      "mortality.F@H6.1": 113,
+      "mortality.F@H6.2": 100,
+      "mortality.F@H7.1": 111,
+      "mortality.F@H7.2": 93,
+      "mortality.M": 76,
+      "mortality.M@H5.1": 8,
+      "mortality.M@H5.2": 13,
+      "mortality.M@H6.1": 11,
+      "mortality.M@H6.2": 12,
+      "mortality.M@H7.1": 18,
+      "mortality.M@H7.2": 14,
+      "sold.F": 12801,
+      "sold.F@H5.1": 0,
+      "sold.F@H5.2": 0,
+      "sold.F@H6.1": 676,
+      "sold.F@H6.2": 3768,
+      "sold.F@H7.1": 4224,
+      "sold.F@H7.2": 4133,
+      "sold.M": 1182,
+      "sold.M@H5.1": 0,
+      "sold.M@H5.2": 0,
+      "sold.M@H6.1": 201,
+      "sold.M@H6.2": 342,
+      "sold.M@H7.1": 311,
+      "sold.M@H7.2": 328,
+      "transfer.F": 0,
+      "transfer.F@H5.1": 0,
+      "transfer.F@H5.2": 0,
+      "transfer.F@H6.1": 0,
+      "transfer.F@H6.2": 0,
+      "transfer.F@H7.1": 0,
+      "transfer.F@H7.2": 0,
+      "transfer.M": 0,
+      "transfer.M@H5.1": 0,
+      "transfer.M@H5.2": 0,
+      "transfer.M@H6.1": 0,
+      "transfer.M@H6.2": 0,
+      "transfer.M@H7.1": 0,
+      "transfer.M@H7.2": 0
+    },
+    "label": "Total SAPT 56–59",
+    "reasons": {
+      "alive.F@H7.1": "empty_since:2026-11-14",
+      "alive.F@H7.2": "empty_since:2026-11-14",
+      "alive.M@H7.1": "empty_since:2026-11-14",
+      "alive.M@H7.2": "empty_since:2026-11-14",
+      "cumPct.F@H7.1": "empty_since:2026-11-14",
+      "cumPct.F@H7.2": "empty_since:2026-11-14",
+      "cumPct.M@H7.1": "empty_since:2026-11-14",
+      "cumPct.M@H7.2": "empty_since:2026-11-14"
+    },
+    "status": {
+      "cumPct.F": "in_norma",
+      "cumPct.F@H5.1": "in_norma",
+      "cumPct.F@H5.2": "in_norma",
+      "cumPct.F@H6.1": "in_norma",
+      "cumPct.F@H6.2": "in_norma"
+    }
+  },
+  "weeks": [
+    {
+      "cells": {
+        "alive.F": 12561,
+        "alive.F@H5.1": 4263,
+        "alive.F@H5.2": 4281,
+        "alive.F@H6.1": 3542,
+        "alive.F@H6.2": 475,
+        "alive.M": 794,
+        "alive.M@H5.1": 342,
+        "alive.M@H5.2": 323,
+        "alive.M@H6.1": 124,
+        "alive.M@H6.2": 5,
+        "cull.F": 0,
+        "cull.F@H5.1": 0,
+        "cull.F@H5.2": 0,
+        "cull.F@H6.1": 0,
+        "cull.F@H6.2": 0,
+        "cull.M": 0,
+        "cull.M@H5.1": 0,
+        "cull.M@H5.2": 0,
+        "cull.M@H6.1": 0,
+        "cull.M@H6.2": 0,
+        "cumPct.F": 5.6579,
+        "cumPct.F@H5.1": 5.2667,
+        "cumPct.F@H5.2": 4.8667,
+        "cumPct.F@H6.1": 6.2667,
+        "cumPct.F@H6.2": 5.7111,
+        "cumPct.M": 34.6561,
+        "cumPct.M@H5.1": 31.3253,
+        "cumPct.M@H5.2": 35.1406,
+        "cumPct.M@H6.1": 34.739,
+        "cumPct.M@H6.2": 30.3213,
+        "mortality.F": 10,
+        "mortality.F@H5.1": 1,
+        "mortality.F@H5.2": 5,
+        "mortality.F@H6.1": 4,
+        "mortality.F@H6.2": 0,
+        "mortality.M": 0,
+        "mortality.M@H5.1": 0,
+        "mortality.M@H5.2": 0,
+        "mortality.M@H6.1": 0,
+        "mortality.M@H6.2": 0,
+        "sold.F": 2255,
+        "sold.F@H5.1": 0,
+        "sold.F@H5.2": 0,
+        "sold.F@H6.1": 676,
+        "sold.F@H6.2": 1579,
+        "sold.M": 433,
+        "sold.M@H5.1": 0,
+        "sold.M@H5.2": 0,
+        "sold.M@H6.1": 201,
+        "sold.M@H6.2": 232,
+        "transfer.F": 0,
+        "transfer.F@H5.1": 0,
+        "transfer.F@H5.2": 0,
+        "transfer.F@H6.1": 0,
+        "transfer.F@H6.2": 0,
+        "transfer.M": 0,
+        "transfer.M@H5.1": 0,
+        "transfer.M@H5.2": 0,
+        "transfer.M@H6.1": 0,
+        "transfer.M@H6.2": 0
+      },
+      "daysInRow": 2,
+      "from": "2026-11-17",
+      "label": "SAPT 59 · 17.11–18.11 · 2 din 7 zile",
+      "partial": true,
+      "reasons": {
+        "*@H7.1": "empty_since:2026-11-14",
+        "*@H7.2": "empty_since:2026-11-14"
+      },
+      "sapt": 59,
+      "status": {
+        "cumPct.F": "in_norma",
+        "cumPct.F@H5.1": "in_norma",
+        "cumPct.F@H5.2": "in_norma",
+        "cumPct.F@H6.1": "in_norma",
+        "cumPct.F@H6.2": "in_norma"
+      },
+      "to": "2026-11-18"
+    },
+    {
+      "cells": {
+        "alive.F": 14826,
+        "alive.F@H5.1": 4264,
+        "alive.F@H5.2": 4286,
+        "alive.F@H6.1": 4222,
+        "alive.F@H6.2": 2054,
+        "alive.F@H7.1": null,
+        "alive.F@H7.2": null,
+        "alive.M": 1227,
+        "alive.M@H5.1": 342,
+        "alive.M@H5.2": 323,
+        "alive.M@H6.1": 325,
+        "alive.M@H6.2": 237,
+        "alive.M@H7.1": null,
+        "alive.M@H7.2": null,
+        "cull.F": 0,
+        "cull.F@H5.1": 0,
+        "cull.F@H5.2": 0,
+        "cull.F@H6.1": 0,
+        "cull.F@H6.2": 0,
+        "cull.F@H7.1": 0,
+        "cull.F@H7.2": 0,
+        "cull.M": 1,
+        "cull.M@H5.1": 0,
+        "cull.M@H5.2": 1,
+        "cull.M@H6.1": 0,
+        "cull.M@H6.2": 0,
+        "cull.M@H7.1": 0,
+        "cull.M@H7.2": 0,
+        "cumPct.F": 5.6207,
+        "cumPct.F@H5.1": 5.2444,
+        "cumPct.F@H5.2": 4.7556,
+        "cumPct.F@H6.1": 6.1778,
+        "cumPct.F@H6.2": 5.7111,
+        "cumPct.F@H7.1": null,
+        "cumPct.F@H7.2": null,
+        "cumPct.M": 34.6561,
+        "cumPct.M@H5.1": 31.3253,
+        "cumPct.M@H5.2": 35.1406,
+        "cumPct.M@H6.1": 34.739,
+        "cumPct.M@H6.2": 30.3213,
+        "cumPct.M@H7.1": null,
+        "cumPct.M@H7.2": null,
+        "mortality.F": 36,
+        "mortality.F@H5.1": 5,
+        "mortality.F@H5.2": 8,
+        "mortality.F@H6.1": 6,
+        "mortality.F@H6.2": 6,
+        "mortality.F@H7.1": 4,
+        "mortality.F@H7.2": 7,
+        "mortality.M": 7,
+        "mortality.M@H5.1": 0,
+        "mortality.M@H5.2": 1,
+        "mortality.M@H6.1": 1,
+        "mortality.M@H6.2": 1,
+        "mortality.M@H7.1": 2,
+        "mortality.M@H7.2": 2,
+        "sold.F": 10546,
+        "sold.F@H5.1": 0,
+        "sold.F@H5.2": 0,
+        "sold.F@H6.1": 0,
+        "sold.F@H6.2": 2189,
+        "sold.F@H7.1": 4224,
+        "sold.F@H7.2": 4133,
+        "sold.M": 749,
+        "sold.M@H5.1": 0,
+        "sold.M@H5.2": 0,
+        "sold.M@H6.1": 0,
+        "sold.M@H6.2": 110,
+        "sold.M@H7.1": 311,
+        "sold.M@H7.2": 328,
+        "transfer.F": 0,
+        "transfer.F@H5.1": 0,
+        "transfer.F@H5.2": 0,
+        "transfer.F@H6.1": 0,
+        "transfer.F@H6.2": 0,
+        "transfer.F@H7.1": 0,
+        "transfer.F@H7.2": 0,
+        "transfer.M": 0,
+        "transfer.M@H5.1": 0,
+        "transfer.M@H5.2": 0,
+        "transfer.M@H6.1": 0,
+        "transfer.M@H6.2": 0,
+        "transfer.M@H7.1": 0,
+        "transfer.M@H7.2": 0
+      },
+      "daysInRow": 7,
+      "from": "2026-11-10",
+      "label": "SAPT 58 · 10.11–16.11",
+      "reasons": {
+        "alive.F@H7.1": "empty_since:2026-11-14",
+        "alive.F@H7.2": "empty_since:2026-11-14",
+        "alive.M@H7.1": "empty_since:2026-11-14",
+        "alive.M@H7.2": "empty_since:2026-11-14",
+        "cumPct.F@H7.1": "empty_since:2026-11-14",
+        "cumPct.F@H7.2": "empty_since:2026-11-14",
+        "cumPct.M@H7.1": "empty_since:2026-11-14",
+        "cumPct.M@H7.2": "empty_since:2026-11-14"
+      },
+      "sapt": 58,
+      "status": {
+        "cumPct.F": "in_norma",
+        "cumPct.F@H5.1": "in_norma",
+        "cumPct.F@H5.2": "in_norma",
+        "cumPct.F@H6.1": "in_norma",
+        "cumPct.F@H6.2": "in_norma"
+      },
+      "to": "2026-11-16"
+    },
+    {
+      "cells": {
+        "alive.F": 25408,
+        "alive.F@H5.1": 4269,
+        "alive.F@H5.2": 4294,
+        "alive.F@H6.1": 4228,
+        "alive.F@H6.2": 4249,
+        "alive.F@H7.1": 4228,
+        "alive.F@H7.2": 4140,
+        "alive.M": 1984,
+        "alive.M@H5.1": 342,
+        "alive.M@H5.2": 325,
+        "alive.M@H6.1": 326,
+        "alive.M@H6.2": 348,
+        "alive.M@H7.1": 313,
+        "alive.M@H7.2": 330,
+        "cull.F": 0,
+        "cull.F@H5.1": 0,
+        "cull.F@H5.2": 0,
+        "cull.F@H6.1": 0,
+        "cull.F@H6.2": 0,
+        "cull.F@H7.1": 0,
+        "cull.F@H7.2": 0,
+        "cull.M": 0,
+        "cull.M@H5.1": 0,
+        "cull.M@H5.2": 0,
+        "cull.M@H6.1": 0,
+        "cull.M@H6.2": 0,
+        "cull.M@H7.1": 0,
+        "cull.M@H7.2": 0,
+        "cumPct.F": 5.4867,
+        "cumPct.F@H5.1": 5.1333,
+        "cumPct.F@H5.2": 4.5778,
+        "cumPct.F@H6.1": 6.0444,
+        "cumPct.F@H6.2": 5.5778,
+        "cumPct.F@H7.1": 6.0444,
+        "cumPct.F@H7.2": 5.5441,
+        "cumPct.M": 34.3915,
+        "cumPct.M@H5.1": 31.3253,
+        "cumPct.M@H5.2": 34.739,
+        "cumPct.M@H6.1": 34.5382,
+        "cumPct.M@H6.2": 30.1205,
+        "cumPct.M@H7.1": 39.4584,
+        "cumPct.M@H7.2": 34.6442,
+        "mortality.F": 260,
+        "mortality.F@H5.1": 36,
+        "mortality.F@H5.2": 11,
+        "mortality.F@H6.1": 41,
+        "mortality.F@H6.2": 40,
+        "mortality.F@H7.1": 74,
+        "mortality.F@H7.2": 58,
+        "mortality.M": 34,
+        "mortality.M@H5.1": 4,
+        "mortality.M@H5.2": 3,
+        "mortality.M@H6.1": 5,
+        "mortality.M@H6.2": 5,
+        "mortality.M@H7.1": 9,
+        "mortality.M@H7.2": 8,
+        "sold.F": 0,
+        "sold.F@H5.1": 0,
+        "sold.F@H5.2": 0,
+        "sold.F@H6.1": 0,
+        "sold.F@H6.2": 0,
+        "sold.F@H7.1": 0,
+        "sold.F@H7.2": 0,
+        "sold.M": 0,
+        "sold.M@H5.1": 0,
+        "sold.M@H5.2": 0,
+        "sold.M@H6.1": 0,
+        "sold.M@H6.2": 0,
+        "sold.M@H7.1": 0,
+        "sold.M@H7.2": 0,
+        "transfer.F": 0,
+        "transfer.F@H5.1": 0,
+        "transfer.F@H5.2": 0,
+        "transfer.F@H6.1": 0,
+        "transfer.F@H6.2": 0,
+        "transfer.F@H7.1": 0,
+        "transfer.F@H7.2": 0,
+        "transfer.M": 0,
+        "transfer.M@H5.1": 0,
+        "transfer.M@H5.2": 0,
+        "transfer.M@H6.1": 0,
+        "transfer.M@H6.2": 0,
+        "transfer.M@H7.1": 0,
+        "transfer.M@H7.2": 0
+      },
+      "daysInRow": 7,
+      "from": "2026-11-03",
+      "label": "SAPT 57 · 03.11–09.11",
+      "sapt": 57,
+      "status": {
+        "cumPct.F": "in_norma",
+        "cumPct.F@H5.1": "in_norma",
+        "cumPct.F@H5.2": "in_norma",
+        "cumPct.F@H6.1": "in_norma",
+        "cumPct.F@H6.2": "in_norma",
+        "cumPct.F@H7.1": "in_norma",
+        "cumPct.F@H7.2": "in_norma"
+      },
+      "to": "2026-11-09"
+    },
+    {
+      "cells": {
+        "alive.F": 25668,
+        "alive.F@H5.1": 4305,
+        "alive.F@H5.2": 4305,
+        "alive.F@H6.1": 4269,
+        "alive.F@H6.2": 4289,
+        "alive.F@H7.1": 4302,
+        "alive.F@H7.2": 4198,
+        "alive.M": 2018,
+        "alive.M@H5.1": 346,
+        "alive.M@H5.2": 328,
+        "alive.M@H6.1": 331,
+        "alive.M@H6.2": 353,
+        "alive.M@H7.1": 322,
+        "alive.M@H7.2": 338,
+        "cull.F": 0,
+        "cull.F@H5.1": 0,
+        "cull.F@H5.2": 0,
+        "cull.F@H6.1": 0,
+        "cull.F@H6.2": 0,
+        "cull.F@H7.1": 0,
+        "cull.F@H7.2": 0,
+        "cull.M": 0,
+        "cull.M@H5.1": 0,
+        "cull.M@H5.2": 0,
+        "cull.M@H6.1": 0,
+        "cull.M@H6.2": 0,
+        "cull.M@H7.1": 0,
+        "cull.M@H7.2": 0,
+        "cumPct.F": 4.5196,
+        "cumPct.F@H5.1": 4.3333,
+        "cumPct.F@H5.2": 4.3333,
+        "cumPct.F@H6.1": 5.1333,
+        "cumPct.F@H6.2": 4.6889,
+        "cumPct.F@H7.1": 4.4,
+        "cumPct.F@H7.2": 4.2209,
+        "cumPct.M": 33.2672,
+        "cumPct.M@H5.1": 30.5221,
+        "cumPct.M@H5.2": 34.1365,
+        "cumPct.M@H6.1": 33.5341,
+        "cumPct.M@H6.2": 29.1165,
+        "cumPct.M@H7.1": 37.7176,
+        "cumPct.M@H7.2": 33.1461,
+        "mortality.F": 228,
+        "mortality.F@H5.1": 25,
+        "mortality.F@H5.2": 26,
+        "mortality.F@H6.1": 62,
+        "mortality.F@H6.2": 54,
+        "mortality.F@H7.1": 33,
+        "mortality.F@H7.2": 28,
+        "mortality.M": 35,
+        "mortality.M@H5.1": 4,
+        "mortality.M@H5.2": 9,
+        "mortality.M@H6.1": 5,
+        "mortality.M@H6.2": 6,
+        "mortality.M@H7.1": 7,
+        "mortality.M@H7.2": 4,
+        "sold.F": 0,
+        "sold.F@H5.1": 0,
+        "sold.F@H5.2": 0,
+        "sold.F@H6.1": 0,
+        "sold.F@H6.2": 0,
+        "sold.F@H7.1": 0,
+        "sold.F@H7.2": 0,
+        "sold.M": 0,
+        "sold.M@H5.1": 0,
+        "sold.M@H5.2": 0,
+        "sold.M@H6.1": 0,
+        "sold.M@H6.2": 0,
+        "sold.M@H7.1": 0,
+        "sold.M@H7.2": 0,
+        "transfer.F": 0,
+        "transfer.F@H5.1": 0,
+        "transfer.F@H5.2": 0,
+        "transfer.F@H6.1": 0,
+        "transfer.F@H6.2": 0,
+        "transfer.F@H7.1": 0,
+        "transfer.F@H7.2": 0,
+        "transfer.M": 0,
+        "transfer.M@H5.1": 0,
+        "transfer.M@H5.2": 0,
+        "transfer.M@H6.1": 0,
+        "transfer.M@H6.2": 0,
+        "transfer.M@H7.1": 0,
+        "transfer.M@H7.2": 0
+      },
+      "daysInRow": 7,
+      "from": "2026-10-27",
+      "label": "SAPT 56 · 27.10–02.11",
+      "sapt": 56,
+      "status": {
+        "cumPct.F": "in_norma",
+        "cumPct.F@H5.1": "in_norma",
+        "cumPct.F@H5.2": "in_norma",
+        "cumPct.F@H6.1": "in_norma",
+        "cumPct.F@H6.2": "in_norma",
+        "cumPct.F@H7.1": "in_norma",
+        "cumPct.F@H7.2": "in_norma"
+      },
+      "to": "2026-11-02"
+    }
+  ]
+}

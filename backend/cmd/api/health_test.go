@@ -107,7 +107,9 @@ func TestRoutesRecorded(t *testing.T) {
 	t.Parallel()
 	a, _, _ := newTestApp(t)
 	want := []string{"GET /healthz", "GET /readyz", "POST /api/auth/login", "POST /api/auth/logout", "GET /api/auth/me",
-		"GET /api/table", "GET /api/farms/{id}/page", "GET /api/farms/{id}/summary", "GET /api/bootstrap",
+		"GET /api/table", "GET /api/charts",
+		"GET /api/farms/{id}/page", "GET /api/farms/{id}/summary", "GET /api/farms/{id}/journal",
+		"GET /api/sections/{id}/page", "GET /api/sections/{id}/summary", "GET /api/bootstrap",
 		"GET /api/forms/feed-daily", "GET /api/forms/delivery", "GET /api/forms/daily",
 		"POST /api/entries/feed-daily", "POST /api/entries/delivery", "POST /api/entries/daily",
 		"GET /api/entries/{id}", "PUT /api/entries/{id}", "DELETE /api/entries/{id}",

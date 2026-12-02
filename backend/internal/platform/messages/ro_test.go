@@ -173,9 +173,9 @@ func TestM2Strings(t *testing.T) {
 		{"ReadoutLay", ReadoutLay(59, dec("40.4025"), dec("57.6"), dec("-17.1975")), "SAPT 59 · efectiv 40,4% · ghid 57,6% · −17,2 pct"},
 		{"ReadoutLayNoGuide no guide", ReadoutLayNoGuide(59, dec("40.4025"), false), "SAPT 59 · efectiv 40,4% · ghid – fără ghid"},
 		{"ReadoutLayNoGuide no row", ReadoutLayNoGuide(59, dec("40.4025"), true), "SAPT 59 · efectiv 40,4% · ghid – fără date în ghid"},
-		{"ReadoutGrowth", ReadoutGrowth(21, dec("2553"), dec("2370"), dec("7.7215")), "SAPT 21 · efectiv 2 553 g · ghid 2 370 g · +7,7%"},
-		{"ReadoutGrowthNoGuide no guide", ReadoutGrowthNoGuide(21, dec("2553"), false), "SAPT 21 · efectiv 2 553 g · ghid – fără ghid"},
-		{"ReadoutGrowthNoGuide no row", ReadoutGrowthNoGuide(21, dec("2553"), true), "SAPT 21 · efectiv 2 553 g · ghid – fără date în ghid"},
+		{"ReadoutGrowth", ReadoutGrowth(21, dec("2530.72"), dec("2370"), dec("6.7814")), "SAPT 21 · efectiv 2 531 g · ghid 2 370 g · +6,8%"},
+		{"ReadoutGrowthNoGuide no guide", ReadoutGrowthNoGuide(21, dec("2530.72"), false), "SAPT 21 · efectiv 2 531 g · ghid – fără ghid"},
+		{"ReadoutGrowthNoGuide no row", ReadoutGrowthNoGuide(21, dec("2530.72"), true), "SAPT 21 · efectiv 2 531 g · ghid – fără date în ghid"},
 		{"CumMortalityGuideNote", CumMortalityGuideNote(), "(ghid din intrarea în ouat)"},
 		{"HallEmptySince", HallEmptySince("H7", d("2026-11-14")), "H7 goală din 14.11"},
 		{"EmptyHallTile", EmptyHallTile(d("2026-11-14"), []string{"H7.1", "H7.2"}), "goală din 14.11.2026 · H7.1, H7.2"},
@@ -579,10 +579,10 @@ func TestM5Strings(t *testing.T) {
 		{"DailySaved 20 sections", DailySaved(20, -1234, -5), "Zilnic salvat · 20 de secțiuni · ♀ −1 234 · ♂ −5", true},
 		{"DailyEggsSaved", DailyEggsSaved(2, 5914), "Zilnic salvat · 2 hale · 5 914 ouă", true},
 		{"DailyEggsSaved one hall", DailyEggsSaved(1, 3872), "Zilnic salvat · 1 hală · 3 872 ouă", true},
-		{"DailySummary birds", DailySummary(4, 0), "Mortalitate · 4 secțiuni", true},
-		{"DailySummary eggs", DailySummary(0, 2), "Ouă · 2 hale", true},
-		{"DailySummary both", DailySummary(4, 2), "Mortalitate · 4 secțiuni · Ouă · 2 hale", true},
-		{"DailySummary 20 halls", DailySummary(0, 20), "Ouă · 20 de hale", true},
+		{"DailySummary birds", DailySummary(4, nil), "Mortalitate · 4 secțiuni", true},
+		{"DailySummary eggs", DailySummary(0, &DailyEggs{Halls: []string{"H5", "H6"}, Eggs: 5914}), "Ouă · H5, H6 · 5\u202f914 ouă", true},
+		{"DailySummary both", DailySummary(4, &DailyEggs{Halls: []string{"H5", "H6"}, Eggs: 5914}), "Mortalitate · 4 secțiuni · Ouă · H5, H6 · 5\u202f914 ouă", true},
+		{"DailySummary eggs without halls", DailySummary(4, &DailyEggs{Eggs: 12}), "Mortalitate · 4 secțiuni", false},
 		{"MortalitySectionSummary", MortalitySectionSummary("H5.2"), "Mortalitate · H5.2", true},
 		{"EggsHallSummary", EggsHallSummary("H5"), "Ouă · H5", true},
 		// §6.1 banners (Q4): first day only, first day and today, today only.
@@ -821,5 +821,155 @@ func TestM5Panics(t *testing.T) {
 func TestAuditKeyHensDeadIsDaily(t *testing.T) {
 	if a, b := AuditKeyHensDead("H5.2"), AuditKeyDaily("H5.2", "F", FieldMortality); a != b {
 		t.Errorf("%q != %q", a, b)
+	}
+}
+
+// TestM6Strings: the M6 PeriodTable labels and notes and the Jurnal names
+// (M6 Q2–Q11), byte for byte; inSpec ones are also quoted in SPEC.md.
+func TestM6Strings(t *testing.T) {
+	spec, err := os.ReadFile(specPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nov12 := mustDay(t, "2026-11-12")
+	eggs := &DailyEggs{Halls: []string{"H5", "H6"}, Eggs: 5914}
+	for _, tc := range []struct {
+		name   string
+		got    string
+		want   string
+		inSpec bool
+	}{
+		// Scope, start note (Q7).
+		{"ScopeSeriesTotal", ScopeSeriesTotal(), "Total serie", true},
+		{"SeriesStartNote", SeriesStartNote(1), "Începutul seriei · SAPT 1", true},
+		// Group and leaf labels (Q2–Q5, the board heads).
+		{"GroupMortality", GroupMortality(), "Mortalitate", false},
+		{"GroupCumPct", GroupCumPct(), "% cumulat", false},
+		{"GroupCull", GroupCull(), "Sacrificare", false},
+		{"GroupSexingError", GroupSexingError(), "Eroare sexare", false},
+		{"GroupTransfer", GroupTransfer(), "Transfer", false},
+		{"GroupPlacement", GroupPlacement(), "Populare", false},
+		{"GroupDeliveriesKg", GroupDeliveriesKg(), "Livrări kg", false},
+		{"GroupLei", GroupLei(), "Lei", false},
+		{"GroupStockKg", GroupStockKg(), "Stoc kg", false},
+		{"GroupWeighing", GroupWeighing(), "Cântărire", false},
+		{"GroupHens", GroupHens(), "Găini", false},
+		{"GroupHatching", GroupHatching(), "Incubabile", false},
+		{"GroupFloor", GroupFloor(), "Jos", false},
+		{"GroupEggWeight", GroupEggWeight(), "Masă ou g", false},
+		{"LeafCV", LeafCV(), "CV %", false},
+		{"LeafUniformity", LeafUniformity(), "unif. %", false},
+		{"LeafPct", LeafPct(), "%", false},
+		{"LeafCatPct 1", LeafCatPct(1), "% Cat. 1", false},
+		{"LeafCatPct 3", LeafCatPct(3), "% Cat. 3", false},
+		{"weighing leaf ♀ CV", SexLeaf("F", LeafCV()), "♀ CV %", false},
+		{"weighing leaf ♂ unif.", SexLeaf("M", LeafUniformity()), "♂ unif. %", false},
+		// Notes (Q2–Q5).
+		{"NotePasari", NotePasari(), "Mortalitate = doar morți reali. % cumulat = morți din sosire ÷ păsări sosite.", false},
+		{"NotePasariSeries", NotePasariSeries(), "Mortalitate = doar morți reali. % cumulat = morți din populare ÷ păsări populate.", false},
+		{"NoteCullsSeparate", NoteCullsSeparate(), "Sacrificările sunt separate de mortalitate.", false},
+		{"NoteHranaG", NoteHranaG(), "g/pasăre: zi = g din registru (media pe păsări a secțiunilor hrănite); săptămână și perioadă = kg ÷ zile-pasăre hrănite. Stoc la sfârșitul zilei, al săptămânii.", false},
+		{"NoteLeiUnpriced one", NoteLeiUnpriced(1, dec("9000"), nov12), "Lei fără livrarea fără preț din 12.11 (9\u202f000 kg).", false},
+		{"NoteLeiUnpriced four", NoteLeiUnpriced(4, dec("18160"), nov12), "Lei fără cele 4 livrări fără preț (18\u202f160 kg).", false},
+		{"NoteLeiUnpriced twenty, decimal kg", NoteLeiUnpriced(20, dec("1234.50"), nov12), "Lei fără cele 20 de livrări fără preț (1\u202f234,5 kg).", false},
+		{"NoteProductie", NoteProductie(dec("3")), "% ouat: zi = ouă ÷ găini la început de zi; săptămână și perioadă = ouă ÷ zile-găină. Găini = la început de zi (săptămâna: la începutul ei). Stare: ±3 pct față de ghid. % Cat. 1–3 = ouăle categoriei ÷ ouă.", false},
+		{"NoteProductie 2,5", NoteProductie(dec("2.50")), "% ouat: zi = ouă ÷ găini la început de zi; săptămână și perioadă = ouă ÷ zile-găină. Găini = la început de zi (săptămâna: la începutul ei). Stare: ±2,5 pct față de ghid. % Cat. 1–3 = ouăle categoriei ÷ ouă.", false},
+		{"NoteHallEggs", NoteHallEggs("H5"), "ouăle se numără pe hală (H5)", true},
+		// Jurnal names (Q10, Q11).
+		{"JournalDaily mortality", JournalDaily(4, nil, nil, nil), "Mortalitate · 4 secțiuni", true},
+		{"JournalDaily eggs", JournalDaily(0, nil, nil, eggs), "Ouă · H5, H6 · 5\u202f914 ouă", true},
+		{"JournalDaily both", JournalDaily(4, []string{"H5.2"}, nil, eggs), "Mortalitate · 4 secțiuni · Ouă · H5, H6 · 5\u202f914 ouă", true},
+		{"JournalDaily cull", JournalDaily(0, []string{"H5.2"}, []string{"H6.2"}, nil), "Sacrificare · H5.2", false},
+		{"JournalDaily sexing", JournalDaily(0, nil, []string{"H6.2"}, nil), "Eroare sexare · H6.2", false},
+		{"JournalDaily cull and eggs", JournalDaily(0, []string{"H5.1", "H5.2"}, nil, &DailyEggs{Halls: []string{"H5"}, Eggs: 1}), "Sacrificare · H5.1, H5.2 · Ouă · H5 · 1 ou", false},
+		{"FeedDailySummary", FeedDailySummary(8, 8, dec("2457.948")), "Hrană zilnică · 8 din 8 rânduri · 2\u202f457,9 kg", false},
+		{"JournalSale", JournalSale([]string{"H6.1", "H6.2"}), "Vânzare · H6.1, H6.2", false},
+		{"JournalTransfer", JournalTransfer([]string{"H7.2"}, []string{"H7.1"}), "Transfer · H7.2 → H7.1", false},
+		{"JournalTransferFarms", JournalTransferFarms("Telița", "Hîrbovăț", 4), "Transfer · Telița → Hîrbovăț · 4 secțiuni", false},
+		{"JournalTransferFarms one", JournalTransferFarms("Telița", "Hîrbovăț", 1), "Transfer · Telița → Hîrbovăț · 1 secțiune", false},
+		{"JournalPlacement", JournalPlacement(6), "Populare · 6 secțiuni", false},
+		{"JournalWeighing", JournalWeighing([]string{"H5.1"}), "Cântărire · H5.1", false},
+		{"DeliverySummary", DeliverySummary(dec("9000"), "Breeder 2"), "Livrare · 9\u202f000 kg Breeder 2", false},
+		{"JournalCycleStart", JournalCycleStart("Seria 2026"), "Ciclu început · Seria 2026", false},
+		{"JournalCycleEnd", JournalCycleEnd("Seria 2026"), "Ciclu încheiat · Seria 2026", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.got != tc.want {
+				t.Fatalf("got  %q\nwant %q", tc.got, tc.want)
+			}
+			if !tc.inSpec {
+				return
+			}
+			if inSpec := strings.ReplaceAll(tc.want, "\u202f", " "); !strings.Contains(string(spec), `"`+inSpec+`"`) {
+				t.Fatalf("%q is not quoted in SPEC.md", inSpec)
+			}
+		})
+	}
+}
+
+// TestM6BoardStrings checks the M6 labels, notes and Jurnal names that a
+// board shows (tags stripped) against the board itself.
+func TestM6BoardStrings(t *testing.T) {
+	eggs := &DailyEggs{Halls: []string{"H5", "H6"}, Eggs: 5914}
+	for _, tc := range []struct{ board, want string }{
+		{"S4-ferma--pasari.dc.html", NotePasari()},
+		{"S4-ferma--pasari.dc.html", GroupMortality()},
+		{"S4-ferma--pasari.dc.html", GroupCumPct()},
+		{"S4-ferma--pasari.dc.html", GroupCull()},
+		{"S4-ferma--pasari.dc.html", GroupSexingError()},
+		{"S4-ferma--pasari.dc.html", GroupTransfer()},
+		{"S3-seria-2026.dc.html", GroupPlacement()},
+		{"S3-seria-2026.dc.html", ScopeSeriesTotal()},
+		{"S3-seria-2026--inceputul-seriei.dc.html", SeriesStartNote(1)},
+		{"S4-ferma--hrana.dc.html", GroupConsumG()},
+		{"S4-ferma--hrana.dc.html", GroupConsumKg()},
+		{"S4-ferma--hrana.dc.html", GroupDeliveriesKg()},
+		{"S4-ferma--hrana.dc.html", GroupLei()},
+		{"S4-ferma--hrana.dc.html", GroupStockKg()},
+		{"S4-ferma--hrana.dc.html", NoteHranaG()},
+		{"S4-ferma--hrana.dc.html", NoteLeiUnpriced(1, dec("9000"), mustDay(t, "2026-11-12"))},
+		{"S4-ferma--greutate.dc.html", GroupWeighing()},
+		{"S4-ferma--greutate.dc.html", LeafCV()},
+		{"S4-ferma--greutate.dc.html", LeafUniformity()},
+		{"S4-ferma--productie.dc.html", GroupHens()},
+		{"S4-ferma--productie.dc.html", GroupHatching()},
+		{"S4-ferma--productie.dc.html", GroupFloor()},
+		{"S4-ferma--productie.dc.html", GroupEggWeight()},
+		{"S4-ferma--productie.dc.html", LeafCatPct(2)},
+		{"S4-ferma--productie.dc.html", NoteProductie(dec("3"))},
+		{"S4-ferma-rezumat.dc.html", JournalDaily(4, nil, nil, nil)},
+		{"S4-ferma-rezumat.dc.html", JournalDaily(0, nil, nil, eggs)},
+		{"S4-ferma-rezumat.dc.html", DailySummary(0, eggs)},
+		{"S4-ferma-rezumat.dc.html", JournalSale([]string{"H6.1", "H6.2"})},
+		{"S4-ferma-rezumat.dc.html", FeedDailySummary(8, 8, dec("2457.948"))},
+	} {
+		b, err := os.ReadFile("../../../../design/canvas/project/" + tc.board)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := strings.ReplaceAll(tc.want, "\u202f", " "); !strings.Contains(boardText(string(b)), want) {
+			t.Errorf("%q is not in %s", tc.want, tc.board)
+		}
+	}
+}
+
+// TestM6Plurals: the egg count of a Zilnic name, with "de" from 20 and
+// thousands grouped.
+func TestM6Plurals(t *testing.T) {
+	for _, tc := range []struct{ got, want string }{
+		{DailySummary(0, &DailyEggs{Halls: []string{"H5"}, Eggs: 1}), "Ouă · H5 · 1 ou"},
+		{DailySummary(0, &DailyEggs{Halls: []string{"H5"}, Eggs: 0}), "Ouă · H5 · 0 ouă"},
+		{DailySummary(0, &DailyEggs{Halls: []string{"H5"}, Eggs: 19}), "Ouă · H5 · 19 ouă"},
+		{DailySummary(0, &DailyEggs{Halls: []string{"H5"}, Eggs: 20}), "Ouă · H5 · 20 de ouă"},
+		{DailySummary(0, &DailyEggs{Halls: []string{"H5"}, Eggs: 1200}), "Ouă · H5 · 1\u202f200 de ouă"},
+		{DailySummary(0, &DailyEggs{Halls: []string{"H5"}, Eggs: 5914}), "Ouă · H5 · 5\u202f914 ouă"},
+		{JournalPlacement(20), "Populare · 20 de secțiuni"},
+		{JournalPlacement(1), "Populare · 1 secțiune"},
+		{DailySummary(0, nil), ""},
+		{JournalDaily(0, nil, nil, nil), ""},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("got %q, want %q", tc.got, tc.want)
+		}
 	}
 }

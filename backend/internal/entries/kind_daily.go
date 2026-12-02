@@ -134,7 +134,7 @@ func (dailyKind) restoreToast(c rowsText) string {
 }
 
 // summary: per section "Mortalitate · H5.2" / "Ouă · H5", a whole save
-// "Mortalitate · 4 secțiuni" (· "Ouă · 2 hale").
+// "Mortalitate · 4 secțiuni" (· "Ouă · H5, H6 · 5 914 ouă").
 func (dailyKind) summary(c rowsText) string {
 	f := c.Figures
 	if c.SectionID != nil {
@@ -143,7 +143,7 @@ func (dailyKind) summary(c rowsText) string {
 		}
 		return messages.EggsHallSummary(f.halls[0])
 	}
-	return messages.DailySummary(len(f.birds.sections), len(f.halls))
+	return messages.DailySummary(len(f.birds.sections), &messages.DailyEggs{Halls: f.halls, Eggs: f.eggs})
 }
 
 // holderMessage: the Z9 sentence of the bird value or of the eggs.

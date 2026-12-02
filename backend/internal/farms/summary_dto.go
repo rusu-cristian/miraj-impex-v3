@@ -13,15 +13,18 @@ import (
 // the page's guide tag tells a cycle without any guide); status is present
 // only when there is a comparison.
 
-// SummaryResponse is the Rezumat summary. Stats and Tiles are
-// heterogeneous lists (keyed by id / by shape) of the typed items below.
-// Alerts are M8 and Latest is the M6 journal: both [] until then (M2 Q3).
+// SummaryResponse is the Rezumat summary of a farm, or of a section or hall
+// (GET /api/sections/{id}/summary, plan M6-D10: no tiles, no feed days
+// left). Stats and Tiles are heterogeneous lists (keyed by id / by shape)
+// of the typed items below. Alerts are M8: [] until then (M2 Q3). Latest
+// are the Jurnal's newest rows of the shown cycle up to the period's last
+// day (§5.13, Q10; a section's: the rows touching it).
 type SummaryResponse struct {
-	Readout *Readout `json:"readout"` // null without a value to show (no cycle, no egg entry, no weighing)
-	Stats   []Stat   `json:"stats"`
-	Tiles   []Tile   `json:"tiles"`
-	Alerts  []any    `json:"alerts"`
-	Latest  []any    `json:"latest"`
+	Readout *Readout     `json:"readout"` // null without a value to show (no cycle, no egg entry, no weighing)
+	Stats   []Stat       `json:"stats"`
+	Tiles   []Tile       `json:"tiles"`
+	Alerts  []any        `json:"alerts"`
+	Latest  []JournalRow `json:"latest"`
 }
 
 // Stat is one item of SummaryResponse.Stats: AliveStat, CumMortalityStat,
@@ -47,24 +50,30 @@ func (EmptyHallTile) tile() {}
 // Readout kinds (§5.13).
 const (
 	ReadoutKindLay    = "lay"    // laying: the latest week's lay % vs guide
-	ReadoutKindWeight = "weight" // growth: the latest ♀ weighing vs the guide of SAPT − 1
+	ReadoutKindWeight = "weight" // growth: the latest ♀ weighing day vs the guide of SAPT − 1
 )
 
-// Readout is the key readout with its weekly series for the chart.
+// Readout is the key readout with its series for the chart: per week for
+// lay, per weighing day for weight (Q13). Hall names the hall whose eggs a
+// compartment's lay readout shows (Q12, proposed); omitted otherwise.
 type Readout struct {
 	Kind   string         `json:"kind"`
 	Label  string         `json:"label"` // "SAPT 59 · efectiv 40,4% · ghid 57,6% · −17,2 pct"
 	Value  num.Num        `json:"value"`
 	Guide  *num.Num       `json:"guide"`
 	Status *calc.Status   `json:"status,omitzero"`
+	Hall   string         `json:"hall,omitzero"`
 	Series []ReadoutPoint `json:"series"`
 }
 
-// ReadoutPoint is one week of the readout series.
+// ReadoutPoint is one point of the readout series: a week (lay), or a
+// weighing day with its date (weight, Q13, proposed: the scope's
+// bird-weighted ♀ weight vs the guide of SAPT − 1).
 type ReadoutPoint struct {
-	Sapt  int      `json:"sapt"`
-	Value *num.Num `json:"value"`
-	Guide *num.Num `json:"guide"`
+	Sapt  int        `json:"sapt"`
+	Date  *timex.Day `json:"date,omitzero"`
+	Value *num.Num   `json:"value"`
+	Guide *num.Num   `json:"guide"`
 }
 
 // Stat ids, in display order.
@@ -164,7 +173,8 @@ type FeedDaysLeftItem struct {
 
 // LayTodayStat is "Ouat azi" (§5.6), laying cycles only: the farm's lay % on
 // the day (null without an egg entry), vs the guide, with the eggs and the
-// number of halls that entered them.
+// number of halls that entered them. A compartment's is its hall's, named
+// by Hall (Q12, proposed; omitted otherwise).
 type LayTodayStat struct {
 	ID      string       `json:"id"`
 	Value   *num.Num     `json:"value"`
@@ -174,6 +184,7 @@ type LayTodayStat struct {
 	Reason  string       `json:"reason,omitzero"`
 	Eggs    int          `json:"eggs"`
 	Halls   int          `json:"halls"`
+	Hall    string       `json:"hall,omitzero"`
 }
 
 // Tile lamps (M2 D6).

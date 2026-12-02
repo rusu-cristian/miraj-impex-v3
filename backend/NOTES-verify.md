@@ -1029,3 +1029,335 @@ Entry format:
   | `POST /api/entries/{id}/restore` | 9.2–15.7 ms | 9.7–18.0 ms | ≤ 300 ms |
   | `GET /api/farms/{id}/summary` Hîrbovăț (M2, for comparison) | 74.5 ms | 76.9 ms | ≤ 400 ms |
 - Consequence: every M5 route is an order of magnitude inside §11.6 on the seeded data. Rerun before M6.
+
+## M6
+
+Index of the plan's "verify at implementation" items (plan M6) and where each is recorded:
+1. Migrated transfer peers (`peer_section_id`) → "Migrated transfer peers and the hall-scope base" (T2).
+2. H5 / H6 % cumulat on 18.11 → "H5 and H6 % cumulat on 18.11.2026 with the M6-D3 base" (T2).
+3. Telița register g and fed days → "Hrană and Producție charts on the seed; Telița fed days" (T8).
+4. Telița weighings, bird-weighted SAPT 21 = 2 530,7 → "Telița weighings and the growth readout series" (T9) and
+   "Greutate and Producție tabs on the seed" (T6).
+5. pgx scanning and the plan of the leaf query → "Leaf-first day query: pgx scanning and plan on the seed" (T2).
+6. Jurnal keyset order → "Jurnal keyset order under the frozen clock" (T10).
+7. The S4 Greutate board's "1 din 4 secțiuni cu păsări" → "Greutate: the board's '1 din 4 secțiuni'" (T12, below).
+8. Benchmarks, seed and scaled, with the M2–M5 reruns → "M6 latency vs §11.6" and "Scaled fixture (Q17) and
+   planner statistics" (T12, below).
+Also in this section: the Seria 2026 deaths correction (2 225 ♀, T2), every tab's and chart tab's board figures
+(T3–T8), the series page panel figures and ARC-4 (T11), the foot's % cumulat status (T12).
+
+### Jurnal keyset order under the frozen clock      status: verified (2026-11-28, M6 T10)
+- SPEC: §7.5 (plan M6-D9, verify item 6)
+- Library / version: PostgreSQL 16.16 row comparison `(date, created_at, id) < (…)`; pgx v5 `timestamptz` ↔ `time.Time`
+- Checked: `internal/farms/journal_test.go` (TestBuildJournalPages, the two 28.02 transfers of one day; cursor round
+  trip at µs precision in TestJournalCursor) and `journal_seeded_test.go` on the dev seed.
+- Finding: the seed's authored entries have distinct `created_at` instants, so the seeded page order is fixed
+  (15 rows 18.11 13:16 … 14.11 12:17, as the plan computed; the window 12.11–18.11 holds 18 rows, not 19). The
+  imported entries (source `migration`) all share the import instant: on one day they are ordered by `id`, which
+  is random per import but stable in a database. Cycle marks sort with a fixed instant (start = 1970-01-01, the
+  oldest row of its day; end = 9999-12-31, the newest). The cursor carries `created_at` as Unix µs, which
+  round-trips `timestamptz` exactly; an empty first page with older rows gets a cursor just below its window's
+  first day.
+- Consequence: imported rows show `at: null` (their creation instant is the import's), and their order inside a
+  day is not meaningful. Jurnal on the seed (InReadTx, 60 runs, local Docker PG16): page 1 p50 36 ms / p95 39 ms,
+  page 2 p50 8 ms / p95 10 ms, limit 50 p95 13 ms (≤ 400 ms proposed budget). Page 1's cost is the "{n} din {m}"
+  count of each Hrană zilnică row (birds at the start of its day over the farm's bird rows); it grows with the
+  history, so the scaled run (Q17, T12) should include it.
+
+### Migrated transfer peers and the hall-scope base      status: verified (2026-11-28, M6 T2)
+- SPEC: §5.4, §5.5 (plan M6-D2, verify item 1)
+- Library / version: PostgreSQL 16.16, the seed (`migrate-history --seed-dev`)
+- Checked: every live `transfer` bird_event on the seed with its peer section, peer farm and entry farms (66 rows).
+- Finding: `peer_section_id` is set on every transfer row: the Telița internal moves, the Telița → Hîrbovăț
+  arrivals (22–28.02.2026, entry farm Telița, peer farm Hîrbovăț) and the 22.10 H7.2 → H7.1 ♂ 19 move. No row takes
+  the peerless rule on the seed. Hall bases at 18.11 (placement + arrivals from outside the hall): H5 ♀ 9 000 ·
+  ♂ 996, H6 ♀ 9 000 · ♂ 996, H7 ♀ 8 883 · ♂ 1 032 (the 22.10 move stays inside H7 and is not in its base).
+- Consequence: the peerless rule (the other farm of the transfer entry: source for an arrival as `CalcFarmBase`,
+  destination for a departure; outside the hall) is covered only by `TestReadLeafDaysPeerless`.
+
+### H5 and H6 % cumulat on 18.11.2026 with the M6-D3 base      status: verified (2026-11-28, M6 T2)
+- SPEC: §5.5 (plan M6-D3, verify item 2; the pe-hale board 5,1 · 33,2 and 6,0 · 32,5)
+- Library / version: `periodtable.Rollup`, the seed
+- Checked: `TestScopeFiguresSeeded` (whole cycle and its last page with the cycle cumulants in the seed rows).
+- Finding: H5 deaths ♀ 456 · ♂ 331 over ♀ 9 000 · ♂ 996 = 5,0667 % · 33,2329 % → 5,1 · 33,2. H6 ♀ 539 · ♂ 324 over
+  9 000 · 996 = 5,9889 % · 32,5301 % → 6,0 · 32,5. Alive H5 8 544 · 665, H6 4 017 · 129. Farm base ♀ 26 883 · ♂ 3 024
+  (golden 9), deaths 1 521 · 1 048 (5,66 · 34,66).
+- Consequence: the board figures hold with the hall base = what entered from outside the hall.
+
+### Seria 2026 deaths: 2 225 ♀, not 2 224      status: verified (2026-11-28, M6 T2)
+- SPEC: §5.5 (plan Assumptions, Series Seria 2026 "deaths ♀ 2 224 · ♂ 1 287", "Mortalitate 2 220 · 1 284")
+- Library / version: `design/data/extracts/mortality-telita-daily.json` meta totals, the seed
+- Checked: Telița mortality in its cycle 07.10.2025–28.02.2026 on the seed and in the extract meta; Hîrbovăț §5.5.
+- Finding: Telița mortality ♀ 704 · ♂ 239 (extract meta `mortality_F` 704), no culls; Hîrbovăț mortality ♀ 1 517 ·
+  ♂ 1 045, culls 4 · 3. Series deaths ♀ 2 225 · ♂ 1 287 (Mortalitate ♀ 2 221 · ♂ 1 284, Sacrificare 4 · 3) over
+  placed 28 080 · 3 510 = 7,924 % · 36,667 % → the board's 7,92 · 36,67 still holds.
+- Consequence: `TestScopeFiguresSeeded` pins 2 225. T4 and T13 should use ♀ 2 221 / 2 225, not the plan's 2 220 /
+  2 224.
+
+### Leaf-first day query: pgx scanning and plan on the seed      status: verified (2026-11-28, M6 T2)
+- SPEC: §7.4 Performance (plan M6-D2, verify item 5)
+- Library / version: pgx v5 `RowToStructByName`, PostgreSQL 16.16
+- Checked: `leafsql_test.go` (all four levels scanned; NULL `section_id`, `unit_id`, `date`, `farm_type`, `chips`
+  into pointers and a nil slice) and `EXPLAIN ANALYZE` of the statement on the seed (Hîrbovăț).
+- Finding: the union's figure columns are 0, not NULL, outside their level (a bare `0` takes the integer or numeric
+  type of the leaf branch), so only the key and meta columns are nullable. The first plan joined the dense day grid
+  to the day's events on (section, sex, date) and the egg rows to the unit days: the CTE row estimates are 1 (the
+  `unnest` window), so PostgreSQL chose a merge join filtering 860 000 rows and a nested loop re-aggregating the egg
+  rows 810 times (385 ms for the whole cycle). The statement now unions the grid with the events (and the unit days
+  with the egg rows) and groups them, with no join on the day: one pass over each table, entry and peer-section
+  lookups by primary key, one `generate_series` per farm window. Whole Hîrbovăț cycle (22.02–18.11, 2 437 rows):
+  74–79 ms, as the M2 farm statement (48–84 ms); a 4-week page (27.10–18.11): 11 ms.
+- Consequence: `ReadDays` keeps its results (`TestReadDaysMatchesM2` against the M2 statement over four windows,
+  both scopes, with and without chips). Benchmarks at scale stay with T12 (Q17).
+
+### Telița weighings and the growth readout series      status: verified (2026-11-28, M6 T9)
+- SPEC: §5.10, §5.13, §7.6 (plan M6 Q13, verify item 4)
+- Library / version: the seed, `periodtable.ReadLeafDays` + `Rollup` (weights × birds at the end of the day)
+- Checked: `TestGrowthReadoutSeeded` (`internal/farms/section_seeded_test.go`) on the dev seed.
+- Finding: Telița's cycle has 20 weighing days (SAPT 2–21, one per week). The last, 24.02.2026, bird-weighted over
+  H1, H2, H3 and H6 gives ♀ 2 530,7 g vs the SAPT 20 guide 2 370 → +6,8 %, abatere: "SAPT 21 · efectiv 2 531 g ·
+  ghid 2 370 g · +6,8%" (the S3 Telița panel). The §7.6 `weight` stat stays H1's 2 553 g (first in hall order).
+- Consequence: the growth readout is the last point of a per-weighing-day series (`date` on each point, proposed)
+  and is `null` for a period without a ♀ weighing day; the M2 example 2 553 (H1) is superseded (SPEC §5.13, T12).
+  The section summary of H5 on the seed: lay readout "SAPT 59 · efectiv 44,7% · ghid 57,6% · −12,9 pct", layToday
+  45,3024 % (−12,2976, golden 14), alive 8 544 · 665 over the base 9 000 · 996 (5,0667 · 33,2329 %), feedToday
+  ♀ 159,9977 · ♂ 143,4586 g.
+
+### Section and series views of the table (T3 plumbing)   status: verified (2026-11-28, M6 T3)
+- SPEC: §7.4 (plan M6 D4, D6, D7, Q5, Q7, Q19)
+- Library / version: pgx v5 (`[]uuid.UUID(nil)` as a query argument); the dev seed
+- Checked: `TestSectionView`, `TestDetailGroups`, `TestSeriesView`, `TestViewStatements`
+  (`internal/periodtable/tab_test.go`, hand-built) and `TestSeededDetailGroups`, `TestSeededSectionView`,
+  `TestSeededSeriesView` (`tab_seeded_test.go`, seed) with a test-double tab; every `table_farm_rezumat_*` JSON
+  golden unchanged.
+- Finding: pgx v5 sends a nil slice as SQL NULL, so the leaf query's new chip filter `$7::uuid[] is null or …`
+  is a no-op for the farm and series views (their chips are unchanged) and limits a section page's chips to its
+  own sections (H1.1 of the fixture: no `populare`; H5.1 on the seed: no `vanzare`). Seed figures through the
+  framework: Hîrbovăț halls H5 8 544 · 665, H6 4 017 · 129, H7 `emptySince` 2026-11-14 (SAPT 58 level cells
+  `empty_since:2026-11-14`, sales 8 996 kept; SAPT 59 `*@H7`); six compartments in tree order; the series
+  Seria 2026 SAPT 1–59, base 28 080 · 3 510, cumulated deaths 2 225 · 1 287 at 18.11, SAPT 21 alive
+  26 877 · 2 961, SAPT 20–21 farm "Telița · Hîrbovăț"; Seria 2025 "· SAPT 62–65 · 4 din 43" (legacy).
+- Consequence: a section page is 3 statements (+ guide and settings), a series page 2 (+ one register-start
+  read per cycle without a flock count), a detail page adds `CalcEmptySince` only when a shown hall or section
+  is empty at the start of the loaded days though birds entered it earlier in the cycle.
+
+### Păsări tab on the seed (T4)      status: verified (2026-11-28, M6 T4)
+- SPEC: §5.3–§5.5, §5.14, §7.4 `pasari` (plan M6 Q2, Q7; the S4 Păsări, Păsări pe hale, VO-7 and S3 boards)
+- Library / version: `periodtable` tab strategy (`tab_pasari.go`), the dev seed
+- Checked: `TestPasariSeededFarm`, `TestPasariSeededHalls`, `TestPasariSeededSection`, `TestPasariSeededSeries`
+  (`internal/periodtable/tab_pasari_seeded_test.go`) and the hand-built `TestPasariGroups`, `TestPasariCells`,
+  `TestPasariCumPctStatus`, `TestPasariLegacy` (`tab_pasari_test.go`), with `TZ=UTC`.
+- Finding: every Păsări figure of the plan's Assumptions comes out of the seed (farm SAPT 56–59, 11.11, foot
+  534 · 76 / 0 · 1 / 12 801 · 1 182; H5, H6, H7 incl. `emptySince` 2026-11-14; VO-7 H5 SAPT 57 8 563 · 667,
+  47 · 7, 4,9 · 33,0; series SAPT 59 7,9 · 36,7, foot SAPT 1–59 Mortalitate 2 221 · 1 284, Sacrificare 4 · 3,
+  Populare 28 080 · 3 510, Vânzare 12 801 · 1 182). The Seria 2026 series view has an `eroare_sexare` group:
+  Telița's real sexing errors (net ♀ 0 · ♂ −1 over the series, `mortality-telita-daily.json`); the Hîrbovăț
+  farm view has none (the illustrative 19.05 error is not seeded). Seria 2025 over SAPT 23–65: Mortalitate
+  ♀ 6 948 · ♂ 1 596, not the extract's ♂ 1 505, because the extract's 3 negative ♂ cells (−75, −6, −10, birds
+  moved in) are skipped by the import (SPEC §10.3, Q-T4-1).
+- Consequence: T11/T13 should expect Seria 2025 ♂ 1 596 on the seed wherever the plan quotes 1 505. The
+  `% cumulat` status is set on day and week rows only: `rowCtx` carries no SAPT for the totals row, so the foot
+  has no `cumPct` status (follow-up: give the totals row the SAPT of its last day if §5.14's "stare from the
+  total's diff" should apply to % cumulat). Done in T12: see "The foot's % cumulat status" below.
+
+### Hrană tab on the seed (T5)      status: verified (2026-11-28, M6 T5)
+- SPEC: §5.7, §5.8, §7.4 `hrana` (plan M6 D5, D6, D7, Q3, Q16, Q18; the S4 Hrană board)
+- Library / version: `periodtable` tab strategy (`tab_hrana.go`, `hranasql.go`, the `pageReader` hook in
+  `tabpage.go`), sqlc v1.31.1 (`db/queries/tables.sql`), the dev seed
+- Checked: `TestHranaSeededHirbovat`, `TestHranaSeededTelita` (`tab_hrana_seeded_test.go`) and the hand-built
+  `TestHranaFarm`, `TestHranaMatchesConsum`, `TestHranaViewer`, `TestHranaScopes`, `TestHranaMissing`,
+  `TestHranaStatements`, `TestHranaReadError` (`tab_hrana_test.go`), with `TZ=UTC`.
+- Finding: every Hrană figure of the plan's Assumptions comes out of the seed (SAPT 59 g 160,0 · 142,7, guide
+  157 · 156, kg 4 675,3 · 329,7, stock 31 664,9 · 1 781,0; 17.11 stock 33 968,1 · 1 935,7; SAPT 58 g 155,9 ·
+  142,2, Livrări 34 640, lei 199 000; 12.11 9 000 kg, lei null `unpriced`, stock 21 119,3; 13.11 25 640 kg,
+  199 000 lei; 03.11 g 161,2; SAPT 57 130,5; foot g 148,5 · 141,3, guide 158 · 154, kg 78 898,6 · 5 996,6,
+  Livrări 69 100, lei 466 100). g, guide and status agree with Consum (report-feed) on every day and week of the
+  cycle. The D163 note is built from the leaf query's rows (register birds ≠ fed birds marks a migrated row with
+  kg and g) through Consum's `recordedKgNotes`, so it needs no Consum day query; it equals Consum's line on the
+  seed and on the fixture. sqlc types `coalesce(sum(total_lei), 0)` as a non-null decimal, so an all-unpriced
+  row is told by `unpriced_kg = kg`, not by a null lei.
+- Consequence: a Hrană farm page is the table page's reads + `TablesFeedDeliveries` + `CalcStockSeries` (D6);
+  the section and series views, a page whose `types` exclude hrana and every other tab read nothing more. A
+  cycle without a guide adds `CalcSettings` only when the loaded rows have a D163 row (Build reads the settings
+  only with a guide). Not covered: Consum also notes an unfed (0 kg) migrated row on a day without moves; the
+  leaf rows can't see it and the register has none (0 kg rows are sell-out days).
+
+### Greutate and Producție tabs on the seed (T6)      status: verified (2026-11-28, M6 T6)
+- SPEC: §5.6, §5.10, §5.14, §7.4 `greutate`, `productie` (plan M6 Q4, Q5; verify items 4 and 7; the S4 Greutate
+  and Producție boards)
+- Library / version: `periodtable` tab strategy (`tab_greutate.go`, `tab_productie.go`, `tabdays.go`), the dev seed
+- Checked: `TestSeededGreutate`, `TestSeededProductie`, `TestSeededProductieSeria2025` (seed) and the hand-built
+  `TestGreutateFarm`, `TestGreutateGroupsWithoutGuide`, `TestGreutateDayRows`, `TestProductieFarm`,
+  `TestProductieCompartments`, `TestProductieGroupsWithoutGuide`, `TestProductieLegacyCells`, `TestGreutateDays`,
+  `TestSeededGreutateDays`, with `TZ=UTC`.
+- Finding: Producție reproduces every board figure (SAPT 59 găini 14 826, 11 806 ouă, 40,4 % vs 57,6 → −17,2 pct
+  abatere, Cat. 0,3 · 6,2 · 1,1, inc. 10 918 (92,5 %), jos 311 (2,6 %), 66,1 g; 18.11 14 395, 5 914, 41,1 %,
+  −16,5, Cat. 0,4 · 8,9 · 1,0, 66,4 g; SAPT 58 25 408, 47 512, 30,4 %, 58,8, −28,4, 66,6 g; foot găini 25 896,
+  226 472, 41,6 %, 59,9, −18,3, inc. 221 189 (97,7 %), jos 8 197 (3,6 %), 67,1 g). Seria 2025: Σ eggs per SAPT
+  23–65 equal the register extract, the egg-weighted weight per SAPT too (SAPT 65 69,9 g), cycle Σ 4 606 935.
+  Greutate: Hîrbovăț SAPT 58 ♀ 3 960 · ♂ 4 870, CV 8,1 · 9,4, unif. 79 · 74, guide null `no_guide` (the laying
+  guide has no weight for SAPT 57); Telița farm SAPT 21 ♀ 2 530,72 g (bird-weighted, verify item 4) vs 2 370 →
+  +6,78 %, abatere, CV 7,8, unif. 80,0 (♂ not weighed that week: `no_weighing`); Telița H1 SAPT 21 2 553 vs
+  2 370 → +7,7 % abatere (golden 32). Verify item 7 (the board's "1 din 4 secțiuni cu păsări") is a Stats figure
+  (T7), not a table cell.
+- Consequence: Greutate lists only the weighing days (Hîrbovăț SAPT 56–59: 10.11), and a week without a weighing
+  has one day row dated its last day with `cells {}` and `reasons {"*": "no_weighing"}`, through a `dayPicker`
+  call in `build.go` `rowWriter.week` (interface in `tabdays.go`, as T5's `pageReader`); a tab that doesn't
+  implement it lists every day, so the other tabs, their statements and the JSON goldens are unchanged.
+
+### Păsări and Greutate charts on the seed (T7)      status: verified (2026-11-28, M6 T7)
+- SPEC: §7.4b (plan M6-D8, Q8, Q9; T7 criteria 2–5)
+- Library / version: `periodtable.BuildCharts`, the seed
+- Checked: `TestSeededPasariCharts`, `TestSeededPasariChartsSeries`, `TestSeededGreutateCharts`.
+- Finding: Hîrbovăț cumulative mortality ♀ 5,62 (SAPT 58) → 5,66 (59), ♂ 34,66; guide null for SAPT 20–22, 0,25 at 23,
+  7,25 at 59 (`partialGuide`); alive at week end SAPT 20 ♀ 0 · ♂ 3 024, 21 26 877 · 2 961, 56 25 668 · 2 018 — every
+  value of the S4 Păsări board's two tables, except SAPT 20 ♀ cumulative %: the board shows 0,00 %, the chart gives
+  null, because no hen had arrived yet (base 0; §5.5 "null when the base is 0", as the table's % cumulat). Stats
+  (cycle): deaths 1 521 · 1 048, culls 4 · 3 (boala 2 · 2, schiopatare 1 · 1, altul 1 · 0), sold 12 801 · 1 182,
+  transfers in 26 883 · 3 024, out 0. Series Seria 2026: 7,92 · 36,67 at SAPT 59, no guide, `noGuide` false; its
+  SAPT 20 week end is Telița's birds (27 103 · 3 590). Telița weighings: 20 dates, the last ♀ 2 530,7 vs 2 370
+  (+6,8 %, abatere); 14.10 and 21.10.2025 have no CV and no uniformity in the register (`weighings-weekly.json`),
+  so those charts have 18 points. Hîrbovăț: one weighing day (10.11), guide null, sample 60 · 40 = 1,4 % · 11,7 % of
+  H5.1's birds (the board's figures).
+- Consequence: the culls by reason are one extra statement (`PeriodTableCullReasons`) on the Păsări charts only;
+  the statement list is pinned in `TestBuildChartsStatements`. Bench of the charts (§11.6 ≤ 400 ms) is T12's.
+
+### Hrană and Producție charts on the seed; Telița fed days (T8, verify item 3)      status: verified (2026-11-28, M6 T8)
+- SPEC: §7.4b, §5.7, §7.6 (plan M6-D8, Q8, Q9, D46, D58; T8 criteria 1–4)
+- Library / version: `periodtable.BuildCharts`, the seed, `feed-daily-telita.json`, `guide-growth.json`,
+  `mortality-telita-daily.json`
+- Checked: `TestSeededHranaCharts`, `TestSeededHranaTelita`, `TestSeededProductieCharts`,
+  `TestSeededProductieChartsSeria2025`; statement lists in `TestHranaChartsStatements`.
+- Finding: Telița has three days without a typed g: 07.10 (the placement day: no bird at the start, so not a fed day
+  under the Q9 rule), 08.10 (♀ 340 kg, ♂ 40 kg, no g: register g = 1 000 × kg ÷ the birds at the start, ♀ 27 799 →
+  12,23 g, ♂ 3 488 → 11,47 g) and ♀ 26.02 (0 kg, not fed). So ♀ has 141 fed days and ♂ 142, out of the 143 days
+  with feed (`days` 143, kg 231 420 · 33 036). Like for like: Σ register g ♀ 8 413,85 · ♂ 10 154,44 against Σ guide
+  ♀ 8 937 · ♂ 10 800 → −5,85 % · −5,98 %, în normă. The day register g (1 000 × Σ kg ÷ Σ kg/g per section) equals the
+  extract's per-section oracle to 4 decimals. The S3 board's 8 401 · 10 142 g leaves out 08.10, and its guide
+  9 065 · 10 835 counts all 143 days (07.10 and ♀ 26.02 too): that is the board's non-like-for-like figure (Risk).
+  Hîrbovăț: feedG SAPT 20 ♀ null, ♂ 98,0, guide ♀ 103; SAPT 58 155,9 · 142,2 vs 158 · 155; SAPT 59 160,0 · 142,7 vs
+  157 · 156; stock 12.11 Breeder 2 21 119,3, 17.11 33 968,1 · 1 935,7, 18.11 31 664,9 · 1 781,0; Consum · ciclu
+  1 079 145,1 · 79 749 kg; Livrări 1 189 640 kg, 9 562 437 lei (2 unpriced, 15 160 kg); SAPT 56–59 69 100 kg,
+  466 100 lei; feedToday and feedDaysLeft equal the farm summary's (golden file). Producție: lay SAPT 59 40,4 vs 57,6,
+  SAPT 30 90,3 (= golden 23, 168 122 ÷ 186 088, the peak); egg weight SAPT 58 66,6, 59 66,1, guide null (partial);
+  % incubabile SAPT 56–59 98,3 · 98,7 · 96,3 · 92,5; cycle eggs 5 073 155. Seria 2025: 4 606 935 eggs over 300 days,
+  incubabile 4 371 341 (94,9 %), egg weight SAPT 65 69,9 g; no lay chart, lay `no_flock_count`.
+- Consequence: `consumption.days` counts the days with feed (Σ kg > 0) and g/guide sum only the fed days of each sex
+  (kg > 0 and birds at the start). The Hrană charts read the farm's deliveries and stock series (two statements,
+  `readFarmFeed`), and, when the cycle is open and the period ends today, the settings, the three stock-days reads
+  and `CalcEmptySince` (feedToday's note); the section and series views read nothing more.
+
+### Series page panel figures and ARC-4 (T11)      status: verified (2026-11-28, M6 T11)
+- SPEC: §7.3 series page panels, §11.6 (plan M6-D13, Q15, ARC-4; T11 criteria 2–3)
+- Library / version: `BenchmarkFarmReads/series-page` (cmd/api), PostgreSQL 16.16 (`postgres:16.16-bookworm` via
+  `TEST_DATABASE_URL`), the seed, Apple M5 Max, no `-race`
+- Checked: `go test -run '^$' -bench 'FarmReads/series-page' -benchtime 200x ./cmd/api` before the change, with
+  one `BuildCharts` per tab per panel, and with `periodtable.BuildLeafStats`; per-call timings of `BuildCharts`
+  and `ReadLeafDays` over each cycle; `TestPanelTabStatsSeria2026`, `TestPanelTabStatsSeria2025`,
+  `TestPanelTabStatsViewer`, `TestBuildLeafStats*`.
+- Finding (p50 / p95, Seria 2026 owner, two panels):
+  | series page | p50 | p95 |
+  |---|---|---|
+  | §7.6 stats only (M4 shape, today's code) | 89.0 ms | 97.2 ms |
+  | + tab Stats, one `BuildCharts` per tab (Telița hrana + greutate, Hîrbovăț hrana + productie) | 343.8 ms | 351.1 ms |
+  | + tab Stats, `BuildLeafStats`: one leaf query per panel, no tab reads, no charts | 168.9 ms | 179.2 ms |
+  The leaf query over a whole cycle is the cost: Telița 26 ms, Hîrbovăț 47 ms; the Hîrbovăț Hrană charts take
+  128 ms because the open cycle adds the deliveries, stock series, stock days and `CalcEmptySince` reads that
+  `consumption` doesn't use. One leaf query over both farms' windows takes 71 ms, the same as the two per-farm
+  queries (73 ms), and would make each farm scope's transfer edge the set of both farms (Telița → Hîrbovăț moves
+  netting to 0, M6-D3), so the batch is one leaf query **per panel** serving every tab Stat, not one over the
+  series' farms. Figures: Telița `consumption` kg 231 420 · 33 036, 143 days, g 8 413,85 · 10 154,44 vs 8 937 ·
+  10 800 (−5,85 · −5,98 %, în normă, T8's oracle), `weighings` 24.02.2026 SAPT 21 ♀ 2 530,7 vs 2 370 (+6,8 %,
+  abatere); Hîrbovăț `eggs` 5 073 155; Seria 2025 Hîrbovăț `deaths` ♀ 6 948 · ♂ 1 596, `eggs` 4 606 935 / 300
+  days, `incPct` 94,9 (4 371 341), `eggWeight` SAPT 65 69,9 g, no `consumption` (no feed row).
+- Consequence: ARC-4 is done as a per-panel batch: `BuildLeafStats` reads the cycle, one leaf query, the guide and
+  the thresholds once per panel (`TestBuildLeafStatsStatements`); the page stays sequential over panels. p95
+  179 ms is under the 200 ms trigger and the 400 ms §11.6 budget. On production-sized data (Q17) the leaf query
+  grows with the cycle's days, not with the history, so the panel cost should hold; T12's scaled run rechecks it.
+
+### The foot's % cumulat status (T4 follow-up)      status: verified (2026-11-28, M6 T12)
+- SPEC: §5.14 ("stare … from the total's diff"; % cumulat "at the latest loaded day"), §7.4 `pasari`
+- Library / version: `periodtable` (`rowCtx.lastSapt`, `tab_pasari.go`)
+- Checked: `TestPasariCumPctStatus` (fixture: foot SAPT 24–27 2,8 % vs SAPT 27's 2,5 → abatere; one week loaded,
+  SAPT 26: 0,8 % ≤ 5 → in_norma) and `TestPasariSeededFarm` (Hîrbovăț foot SAPT 56–59: 5,66 % vs SAPT 59's 7,25 →
+  in_norma), with `TZ=UTC`; every `table_farm_rezumat_*` and `table_report_feed_*` JSON golden unchanged.
+- Finding: the totals row had SAPT 0, so the % cumulat status could not find its guide week. Every row now carries
+  `lastSapt`, the SAPT of its last day (a day's or week's own SAPT; the totals' newest loaded week), and the Păsări
+  status compares the % cumulat at that day with that week's `mortality_cum_pct`. The other tabs still read `sapt`
+  (their totals compare weighted guides, not one week's), so their cells are unchanged.
+- Consequence: the Păsări foot has `status["cumPct.F"]`; a scope emptied before the foot's day has none (its level
+  cells are `empty_since`).
+
+### Greutate: the board's "1 din 4 secțiuni"      status: verified (2026-11-28, M6 T12; verify item 7)
+- SPEC: §7.4 `greutate`, §7.4b `weighings` (plan M6 verify item 7; Risks)
+- Library / version: the seed, `periodtable` Greutate tab and charts
+- Checked: T6's `TestSeededGreutate` and T7's `TestSeededGreutateCharts` on Hîrbovăț 10.11.2026.
+- Finding: on 10.11 six sections of Hîrbovăț had birds (H5.1, H5.2, H6.1, H6.2, H7.1, H7.2; H7 emptied on 14.11)
+  and one was weighed (H5.1). The board's "1 din 4 secțiuni cu păsări" counts four, which matches no reading of the
+  seed. No served figure carries that count: the Greutate table lists the weighing day's values, and the
+  `weighings` Stat gives `days`, `sample` (60 · 40) and `sampleShare` (1,4 % · 11,7 % of H5.1's birds).
+- Consequence: nothing served disagrees with the seed; the board text is the illustrative one (Risk). If the client
+  needs "1 din N secțiuni", it is a new Stat field *(to propose)*: N = 6 on the seed.
+
+### Scaled fixture (Q17) and planner statistics      status: verified (2026-11-28, M6 T12)
+- SPEC: §11.6 ("production data ≤ 5 years"), plan M6 Q17, D13
+- Library / version: `BenchmarkScaledReads` + `scaleSeed` (`cmd/api/bench_test.go`), PostgreSQL 16.16
+  (`postgres:16.16-bookworm`, one container via `TEST_DATABASE_URL`, `fsync=off`), Apple M5 Max, no `-race`
+- Checked: `IL_BENCH_SCALED=1 go test -run '^$' -bench ScaledReads -benchtime 100x ./cmd/api` (4 copies) and the
+  same with `IL_BENCH_COPIES=0` (the seed itself, analyzed); `BenchmarkFarmReads` (the seed copy as testdb makes
+  it) for comparison.
+- Finding: the fixture copies Hîrbovăț's and Telița's history 4 times (Q17), each into a new farm pair with every
+  date shifted back k = 1–4 years (sections, closed series and cycles, entries, bird events with their peers, eggs,
+  feed, deliveries with prices, stock adjustments, weighings, legacy mortality), then runs `analyze`: 0,45 s, giving
+  20 230 bird events, 19 500 feed allocations, 8 225 egg rows and 245 entries (five times the seed). Every M6 read
+  stays well inside §11.6 (table below). The scaled run is *faster* than `BenchmarkFarmReads` on the seed because
+  of the `analyze`: a seeded copy has no planner statistics until autovacuum reaches it, and the same seed analyzed
+  (copies 0) gives the scaled figures within a few ms (Jurnal page 1 36,3 → 8,7 ms, farm summary 143 → 75 ms,
+  section summary 106 → 62 ms, Hrană charts 113 → 67 ms, series page 184 → 113 ms). The reads filter by farm and
+  cycle through the indexes, so four more farm pairs barely move them (copies 0 → 4: summary 75 → 83 ms, series
+  page 113 → 128 ms, Jurnal 8,7 → 8,9 ms; Rapoarte › Hrană over every farm 32 → 28 ms).
+- Consequence: production (autovacuum on) should see the analyzed figures. The fixture grows the database, not one
+  farm's history: a farm with five years of its own cycles was not built (its shifted copies would leave birds
+  alive across cycles); the per-cycle reads (table pages, charts, summaries) are bounded by one cycle, and the
+  Jurnal pages by the keyset index, so neither grows with older cycles. Not a CI gate.
+
+### M6 latency vs §11.6      status: verified (2026-11-28, M6 T12)
+- SPEC: §11.6 (p95: table page with detail ≤ 300 ms, load-more ≤ 200 ms, summary/home ≤ 400 ms; charts, the Jurnal,
+  the section page and summary and the series page are page reads held to the summary's 400 ms, plan M6 Q8, D13)
+- Library / version: `BenchmarkFarmReads` (cmd/api; M6 cases in `scopeBenchCases`, `bench_test.go`),
+  PostgreSQL 16.16 (`postgres:16.16-bookworm`, one container via `TEST_DATABASE_URL`, `fsync=off`), the seed,
+  Apple M5 Max, no `-race`
+- Checked: `go test -run '^$' -bench FarmReads -benchtime 200x ./cmd/api` (the owner, 200 requests each over a
+  socket through the whole chain, 18.11.2026; the M6 reads run after the M2 reads and before any write) and the
+  scaled run above (100 requests each).
+- Finding (p50 / p95 per request, ms; "scaled" = 4 copies, analyzed):
+  | request (Hîrbovăț, owner) | seed p50 | seed p95 | scaled p50 | scaled p95 | §11.6 |
+  |---|---|---|---|---|---|
+  | `/api/table` Păsări `detail=sections` page 1 | 15.9 | 18.3 | 15.2 | 16.9 | ≤ 300 |
+  | the same, load-more `before=56` | 21.1 | 24.1 | 19.8 | 21.7 | ≤ 200 |
+  | Hrană `detail=sections` page 1 / load-more | 37.8 / 44.6 | 39.6 / 47.7 | 24.5 / 29.1 | 26.9 / 36.0 | ≤ 300 / 200 |
+  | Greutate `detail=sections` page 1 / load-more | 15.5 / 20.4 | 17.8 / 22.5 | 15.2 / 19.5 | 17.8 / 21.4 | ≤ 300 / 200 |
+  | Producție `detail=sections` page 1 / load-more | 17.3 / 21.2 | 19.5 / 23.4 | 15.6 / 20.5 | 18.0 / 22.2 | ≤ 300 / 200 |
+  | section view H5: Păsări · Hrană · Greutate · Producție | 15.5 · 15.6 · 15.2 · 15.9 | 18.3 · 18.1 · 17.4 · 17.9 | 14.2 · 14.7 · 13.6 · 14.6 | 16.8 · 17.0 · 16.1 · 16.8 | ≤ 300 |
+  | series view Seria 2026: Păsări · Hrană · Greutate · Producție | 15.8 · 16.0 · 15.6 · 16.2 | 18.3 · 18.4 · 18.0 · 18.7 | 14.3 · 14.4 · 14.2 · 14.7 | 16.9 · 16.7 · 16.3 · 16.9 | ≤ 300 |
+  | `/api/charts` farm: Păsări · Hrană · Greutate · Producție | 53.5 · 113.1 · 51.2 · 52.2 | 56.8 · 116.2 · 53.7 · 54.9 | 50.8 · 70.8 · 49.3 · 50.4 | 53.9 · 75.1 · 52.0 · 54.3 | ≤ 400 |
+  | `/api/charts` Păsări: section H5 · series Seria 2026 | 53.5 · 76.8 | 56.6 · 79.5 | 50.2 · 71.4 | 54.5 · 74.4 | ≤ 400 |
+  | `/api/farms/{id}/journal` page 1 · page 2 | 36.3 · 8.3 | 37.1 · 8.9 | 8.9 · 6.0 | 9.3 · 6.6 | ≤ 400 |
+  | `/api/sections/{id}/page` H5 | 6.4 | 7.2 | 6.9 | 7.2 | – |
+  | `/api/sections/{id}/summary` H5 · H5.1 | 106.3 · 105.5 | 110.9 · 108.6 | 66.2 · 65.9 | 69.4 · 74.4 | ≤ 400 |
+  | `/api/farms/{id}/summary` (with `latest`, growth readout series) | 143.2 | 150.0 | 82.9 | 87.8 | ≤ 400 |
+  | `/api/farms/{id}/summary` Telița (growth) | 44.4 | 48.4 | 39.2 | 42.6 | ≤ 400 |
+  | `/api/series/{id}/page` Seria 2026 (panels with tab Stats) | 184.0 | 190.1 | 127.6 | 133.1 | ≤ 400 |
+  M2–M5 reruns on the same seed run (p50 / p95, ms; the previous milestone's figure in brackets): table page
+  15.2 / 17.6 (M3 20.6 / 32.3), load-more 19.9 / 22.1, whole cycle by week 53.8 / 57.0 (M2 27.5 / 29.9: the leaf
+  query reads every leaf × day of 40 weeks), farm page 8.1 / 9.0, bootstrap 1.6 / 1.8, feed form 46.8 / 47.9 (M3
+  62.7 / 75.6), feed save 26.4 / 27.3, reports/feed 32.1 / 34.2, Consum page 17.7 / 19.1, series page 184.0 / 190.1
+  (M4 104.9 / 139.9; T11 168.9 / 179.2), delivery save 8.4 / 8.8, price save 2.4 / 3.0, daily form 10.6 / 11.6,
+  daily save 12.2 / 13.7, correction 14.5 / 16.0, delete dry run 13.8 / 14.3, delete 10.8 / 11.3, restore
+  12.2 / 12.8. The farm summary is 143 / 150 (M5 74.5 / 76.9; T9 noted ~175 p50 under load): `latest` and the
+  section-scope readers added about 70 ms on the unanalyzed copy; analyzed, the whole summary is 75 / 82.
+- Consequence: every M6 read is inside §11.6 on the seed and on the scaled fixture, the slowest (the series page,
+  p95 190 ms on the seed copy) at under half its 400 ms budget; ARC-4's batching stays as T11 left it. `fsync=off`
+  only speeds the writes; the reads are what M6 measures.
+- ARC-6 oracle SQL (T2 criterion 5): `TestLeafAliveMatchesDenseView` reads the dense-view query from `internal/periodtable/testdata/dense_alive.sql` by design, so the plan's ARC-6 grep over `internal/periodtable/*.go` stays clean; the file is part of the M6 commit.
+

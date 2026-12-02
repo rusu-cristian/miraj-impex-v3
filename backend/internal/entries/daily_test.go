@@ -308,7 +308,7 @@ func TestCreateDailyEggsOnly(t *testing.T) {
 	var summary string
 	var types []string
 	if err := f.d.App.QueryRow(ctx, `select summary, record_types from audit_log`).Scan(&summary, &types); err != nil ||
-		summary != "Ouă · 2 hale" || !slices.Equal(types, []string{"oua"}) {
+		summary != "Ouă · H5, H6 · 5\u202f914 ouă" || !slices.Equal(types, []string{"oua"}) {
 		t.Errorf("audit %q %v %v", summary, types, err)
 	}
 	if got := f.count("live_event where type = 'counts.changed'"); got != 0 || f.count("live_event") != 1 {

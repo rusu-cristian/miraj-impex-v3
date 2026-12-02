@@ -1,7 +1,6 @@
 package main
 
 import (
-	"cmp"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -257,6 +256,73 @@ var nullableFields = map[string]bool{
 	"stats[].items[].days":   true,
 	"stats[].items[].runOut": true,
 
+	// The summary's latest records are Jurnal rows (§7.5, M6 Q10): an
+	// imported entry or a cycle mark has no creation instant or author, a
+	// row outside a cycle no SAPT, an uncorrected row no correction.
+	"latest[].at":        true,
+	"latest[].sapt":      true,
+	"latest[].author":    true,
+	"latest[].corrected": true,
+
+	// GET /api/farms/{id}/journal (§7.5, M6 Q10): its rows as latest[]; the
+	// last page has no cursor.
+	"rows[].at":        true,
+	"rows[].sapt":      true,
+	"rows[].author":    true,
+	"rows[].corrected": true,
+	"nextCursor":       true,
+
+	// GET /api/sections/{id}/page (§7.3, M6 Q12): a hall or a parentless
+	// section has no hall (cycle and alive as the farm page's, above).
+	"section.hall": true,
+
+	// GET /api/charts (§7.4b, M6 D8, Q8, Q9): a chart without a guide line
+	// has no band; a point or a table cell without a value or a guide
+	// figure. The tab Stats: transfers of a cycle without a flock count;
+	// consumption per sex without feed, a fed day or a guide; weighings
+	// without a weighing, or per sex not weighed, without a guide figure, a
+	// CV, a uniformity or a sample; lay, peak, egg weight, incubabile and
+	// the categories without an egg (summary paths above cover F, M,
+	// guideF, guideM, guide, diffPts, deaths and feedDaysLeft's items). The
+	// series page's panels carry the same Stats (init).
+	"charts[].band":                    true,
+	"charts[].series[].points[].value": true,
+	"charts[].series[].points[].guide": true,
+	"charts[].table[].cells.*":         true,
+	"stats[].in.F":                     true,
+	"stats[].in.M":                     true,
+	"stats[].out.F":                    true,
+	"stats[].out.M":                    true,
+	"stats[].kg.F":                     true,
+	"stats[].kg.M":                     true,
+	"stats[].g":                        true,
+	"stats[].g.F":                      true,
+	"stats[].g.M":                      true,
+	"stats[].guide.F":                  true,
+	"stats[].guide.M":                  true,
+	"stats[].diffPct.F":                true,
+	"stats[].diffPct.M":                true,
+	"stats[].latest":                   true,
+	"stats[].latest.F":                 true,
+	"stats[].latest.M":                 true,
+	"stats[].latest.guideF":            true,
+	"stats[].latest.guideM":            true,
+	"stats[].latest.diffPctF":          true,
+	"stats[].latest.diffPctM":          true,
+	"stats[].cv.F":                     true,
+	"stats[].cv.M":                     true,
+	"stats[].unif.F":                   true,
+	"stats[].unif.M":                   true,
+	"stats[].sample.F":                 true,
+	"stats[].sample.M":                 true,
+	"stats[].sampleShare.F":            true,
+	"stats[].sampleShare.M":            true,
+	"stats[].pct":                      true,
+	"stats[].sapt":                     true,
+	"stats[].cat1":                     true,
+	"stats[].cat2":                     true,
+	"stats[].cat3":                     true,
+
 	// GET /api/table?view=report-feed (§7.4, M3 Q2): the Consum section week
 	// rows' cells, like the week rows'.
 	"weeks[].sections[].cells.*": true,
@@ -311,7 +377,8 @@ var nullableFields = map[string]bool{
 	// GET /api/series/{id}/page (§7.3, M4 Q2–Q5): a closed series has no
 	// week today; no placement event (Seria 2025); a farm panel without a
 	// cycle of the series, without a guide, its cycle still open. The
-	// panels' stats are the §7.6 stats: init below adds their paths.
+	// panels' stats are the §7.6 stats followed by the §7.4b tab Stats (M6
+	// Q15): init below adds their paths.
 	"saptToday":             true,
 	"placement.placed":      true,
 	"farms[].cycle":         true,
@@ -378,8 +445,8 @@ var nullableFields = map[string]bool{
 }
 
 // init allows under the series page's farms[].stats[] every null
-// the summary allows under stats[] (M4 Q3: the panels carry that cycle's
-// §7.6 stats unchanged).
+// the summary and the charts allow under stats[] (M4 Q3: the panels carry
+// that cycle's §7.6 stats unchanged; M6 Q15: and its tab Stats).
 func init() {
 	for path := range maps.Clone(nullableFields) {
 		if strings.HasPrefix(path, "stats[].") {
@@ -440,9 +507,12 @@ func nullLists(body string) ([]string, error) {
 }
 
 // priceKeys returns the path of every price in the JSON document body: a key
-// pricePerKg, totalLei, cost, price… or lei…, and any string holding "fără
-// preț". A viewer's (and a vet's) responses must have none (SPEC §7.0a "never
-// sent", D64, D200, M4 D2).
+// pricePerKg, totalLei, cost, price… or lei…, a dotted key with a lei leaf
+// (the Hrană table's cells and reasons "delivery.lei"), and any string
+// holding "fără preț", naming the lei group or leaf ("lei", "delivery.lei"),
+// starting the lei note ("Lei fără …") or giving the "unpriced" reason. A
+// viewer's (and a vet's) responses must have none (SPEC §7.0a "never sent",
+// D64, D200, M4 D2, M6 D5).
 func priceKeys(body string) ([]string, error) {
 	var v any
 	if err := json.Unmarshal([]byte(body), &v); err != nil {
@@ -453,7 +523,8 @@ func priceKeys(body string) ([]string, error) {
 	walk = func(v any, path string) {
 		switch v := v.(type) {
 		case string:
-			if strings.Contains(v, "fără preț") {
+			if strings.Contains(v, "fără preț") || v == "lei" || strings.HasPrefix(v, "delivery.lei") ||
+				strings.HasPrefix(v, "Lei ") || v == "unpriced" {
 				out = append(out, path)
 			}
 		case map[string]any:
@@ -462,7 +533,8 @@ func priceKeys(body string) ([]string, error) {
 				if path != "" {
 					p = path + "." + k
 				}
-				if k == "cost" || k == "totalLei" || strings.HasPrefix(k, "price") || strings.HasPrefix(k, "lei") {
+				if k == "cost" || k == "totalLei" || strings.HasPrefix(k, "price") || strings.HasPrefix(k, "lei") ||
+					strings.Contains(k, ".lei") {
 					out = append(out, p)
 				}
 				walk(e, p)
@@ -1548,8 +1620,9 @@ func cycleDay(t *testing.T, s *stack, cycleID uuid.UUID) timex.Day {
 // corrected 17.11 save, H5.2 ♀ 3 → 4 → 3 … (its body, with the version just
 // read, built before each one); the delete of that save as a dry run (the
 // whole delete path, rolled back), its delete (restored before each one) and
-// its restore (deleted before each one). The writes run last, so the reads see the seed as it is.
-// Run it without -race:
+// its restore (deleted before each one). M6: the scope reads of
+// scopeBenchCases (bench_test.go), after the M2 reads and before any write,
+// so they see the seed as it is. Run it without -race:
 //
 //	go test -run '^$' -bench FarmReads -benchtime 200x ./cmd/api
 func BenchmarkFarmReads(b *testing.B) {
@@ -1628,12 +1701,7 @@ func BenchmarkFarmReads(b *testing.B) {
 		}
 	}
 
-	for _, bc := range []struct {
-		name, method, path, body string
-		mkBody                   func() string // the body, when built by before
-		before                   func()        // untimed, before each request
-		status                   int
-	}{
+	cases := []benchCase{
 		{name: "table-page", path: "/api/table?view=farm&farmId=" + hirb},
 		{name: "table-load-more", path: "/api/table?view=farm&farmId=" + hirb + "&before=56"},
 		{name: "table-whole-cycle-weeks", path: "/api/table?view=farm&farmId=" + hirb + "&grain=week&count=40"},
@@ -1641,6 +1709,10 @@ func BenchmarkFarmReads(b *testing.B) {
 		{name: "summary", path: "/api/farms/" + hirb + "/summary"},
 		{name: "summary-growth", path: "/api/farms/" + tel + "/summary"},
 		{name: "bootstrap", path: "/api/bootstrap"},
+	}
+	// M6 reads, before any write.
+	cases = append(cases, scopeBenchCases(b, s, owner)...)
+	cases = append(cases, []benchCase{
 		// M3.
 		{name: "feed-form", path: "/api/forms/feed-daily?farmId=" + hirb + "&date=2026-11-18"},
 		{name: "feed-save", method: http.MethodPost, path: feedDailyPath, body: feedSave,
@@ -1669,50 +1741,304 @@ func BenchmarkFarmReads(b *testing.B) {
 		{name: "delete-dry-run", method: http.MethodDelete, path: correctedPath, body: `{"dryRun":true}`},
 		{name: "delete", method: http.MethodDelete, path: correctedPath, body: deleteBody, before: ensureLive},
 		{name: "restore", method: http.MethodPost, path: correctedPath + "/restore", body: `{}`, before: deleteCorrected},
+	}...)
+	runBenchCases(b, s, owner.token, cases)
+}
+
+// ---------------------------------------------------------------------------
+// M6 scope reads: the tabs, section and series views of the table, the
+// charts, the Jurnal, the section page and summary (§7.3–§7.6)
+// ---------------------------------------------------------------------------
+
+// bodyIssue is the 400 of one query parameter issue (§7.0a).
+func bodyIssue(path, code string) string {
+	return `{"error":{"code":"VALIDATION","message":"Datele trimise nu sunt valide.",` +
+		`"issues":[{"path":"` + path + `","code":"` + code + `","message":"Datele trimise nu sunt valide."}]}}`
+}
+
+// Every M6 read refuses an unknown or a repeated parameter with a 400 whose
+// first issue names it (§7.0a, M2 D2); /api/charts refuses the table's
+// paging parameters, grain and types as unknown (the charts cover the whole
+// period, M6 Q8); the section and series views refuse what they don't
+// serve (detail, a series period, Q7). The same requests without the stray
+// parameter pass.
+func TestScopeReadsRejectBadParams(t *testing.T) {
+	t.Parallel()
+	s := newStack(t)
+	farm := s.farm(t, "Hîrbovăț", "hirbovat")
+	var section uuid.UUID
+	if err := s.d.App.QueryRow(t.Context(), `insert into section (farm_id, code) values ($1, 'H1') returning id`, farm).
+		Scan(&section); err != nil {
+		t.Fatal(err)
+	}
+	series := uuid.New()
+	s.exec(t, `insert into series (id, name, name_key, year, placement_date) values ($1, 'Seria M', 'seria m', 2026, '2026-01-05')`, series)
+	s.exec(t, `insert into cycle (series_id, farm_id, start_date, end_date, started_by, ended_by)
+		values ($1, $2, '2026-01-05', '2026-02-28', 'auto', 'emptied')`, series, farm)
+	token := s.session(t, s.user(t, "proprietar", "Proprietar", dbq.UserRoleOwner, true), sessionOpen)
+
+	charts := "/api/charts?view=farm&tab=pasari&farmId=" + farm.String()
+	sectionCharts := "/api/charts?view=section&tab=hrana&sectionId=" + section.String()
+	seriesCharts := "/api/charts?view=series&seriesId=" + series.String()
+	journal := "/api/farms/" + farm.String() + "/journal"
+	sectionPage := "/api/sections/" + section.String() + "/page"
+	sectionSummary := "/api/sections/" + section.String() + "/summary"
+	sectionTable := "/api/table?view=section&tab=pasari&sectionId=" + section.String()
+	seriesTable := "/api/table?view=series&seriesId=" + series.String()
+	for _, tc := range []struct{ path, issue, code string }{
+		{charts + "&foo=1", "foo", httpx.IssueUnknownField},
+		{charts + "&tab=hrana", "tab", httpx.IssueBadType},
+		{charts + "&before=56", "before", httpx.IssueUnknownField},
+		{charts + "&count=8", "count", httpx.IssueUnknownField},
+		{charts + "&sapt=58", "sapt", httpx.IssueUnknownField},
+		{charts + "&fromSapt=1", "fromSapt", httpx.IssueUnknownField},
+		{charts + "&grain=week", "grain", httpx.IssueUnknownField},
+		{charts + "&types=oua", "types", httpx.IssueUnknownField},
+		{"/api/charts?view=farm&tab=rezumat&farmId=" + farm.String(), "tab", httpx.IssueOutOfRange},
+		{"/api/charts?view=farm&farmId=" + farm.String(), "tab", httpx.IssueRequired},
+		{"/api/charts?view=report-feed&farmId=" + farm.String(), "view", httpx.IssueOutOfRange},
+		{sectionCharts + "&sectionId=" + section.String(), "sectionId", httpx.IssueBadType},
+		{seriesCharts + "&period=weeks:4", "period", httpx.IssueOutOfRange},
+		{seriesCharts + "&cycleId=" + uuid.NewString(), "cycleId", httpx.IssueOutOfRange},
+		{journal + "?zi=2026-11-18", "zi", httpx.IssueUnknownField},
+		{journal + "?limit=5&limit=6", "limit", httpx.IssueBadType},
+		{journal + "?limit=51", "limit", httpx.IssueOutOfRange},
+		{journal + "?cursor=nu-e-un-cursor", "cursor", httpx.IssueBadType},
+		{journal + "?types=pret", "types", httpx.IssueOutOfRange},
+		{journal + "?sectionId=H5", "sectionId", httpx.IssueBadType},
+		{journal + "?cycleId=x", "cycleId", httpx.IssueBadType},
+		{sectionPage + "?period=cycle", "period", httpx.IssueUnknownField},
+		{sectionPage + "?cycleId=" + uuid.NewString() + "&cycleId=" + uuid.NewString(), "cycleId", httpx.IssueBadType},
+		{sectionSummary + "?zi=2026-11-18", "zi", httpx.IssueUnknownField},
+		{sectionSummary + "?period=weeks:4&period=cycle", "period", httpx.IssueBadType},
+		{"/api/sections/H5/page", "id", httpx.IssueBadType},
+		{sectionTable + "&detail=halls", "detail", httpx.IssueOutOfRange},
+		{sectionTable + "&farmId=" + farm.String(), "farmId", httpx.IssueOutOfRange},
+		{seriesTable + "&period=weeks:4", "period", httpx.IssueOutOfRange},
+		{seriesTable + "&tab=rezumat", "tab", httpx.IssueOutOfRange},
+		{seriesTable + "&detail=sections", "detail", httpx.IssueOutOfRange},
+		{"/api/table?view=farm&tab=rezumat&detail=halls&farmId=" + farm.String(), "detail", httpx.IssueOutOfRange},
 	} {
-		b.Run(bc.name, func(b *testing.B) {
-			method, status := cmp.Or(bc.method, http.MethodGet), cmp.Or(bc.status, http.StatusOK)
-			client := s.srv.Client()
-			var took []time.Duration
-			for b.Loop() {
-				if bc.before != nil {
-					bc.before()
+		r := s.do(t, call{method: http.MethodGet, path: tc.path, cookie: token})
+		wantBody(t, tc.path, r, http.StatusBadRequest, bodyIssue(tc.issue, tc.code))
+	}
+	for _, path := range []string{
+		charts, charts + "&period=weeks:4&detail=halls", sectionCharts, seriesCharts, journal, journal + "?limit=50&types=oua,hrana",
+		sectionPage, sectionSummary + "?period=weeks:4", sectionTable, seriesTable,
+		"/api/table?view=farm&tab=greutate&detail=sections&farmId=" + farm.String(),
+	} {
+		if r := s.do(t, call{method: http.MethodGet, path: path, cookie: token}); r.status != http.StatusOK {
+			t.Errorf("%s: %s, want 200", path, r)
+		}
+	}
+}
+
+// seededSection is a section of a seeded farm.
+type seededSection struct {
+	id   uuid.UUID
+	code string
+}
+
+// seededSections are farm's sections, retired ones included, by code.
+func seededSections(t testing.TB, s *stack, farm uuid.UUID) []seededSection {
+	t.Helper()
+	rows, err := s.d.App.Query(context.Background(), `select id, code from section where farm_id = $1 order by code`, farm)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (seededSection, error) {
+		var sec seededSection
+		return sec, r.Scan(&sec.id, &sec.code)
+	})
+	if err != nil || len(out) == 0 {
+		t.Fatalf("sections of %s: %v, %v", farm, out, err)
+	}
+	return out
+}
+
+// scopeTabs is the tabs list of a scope page (farm, section, series).
+type scopeTabs struct {
+	Cycles []struct {
+		ID uuid.UUID `json:"id"`
+	} `json:"cycles"`
+	Tabs []string `json:"tabs"`
+}
+
+// journalPages reads the Jurnal from base ("…/journal?…") page by page
+// through nextCursor and returns how many rows it saw; it fails on a row
+// seen twice.
+func journalPages(t testing.TB, get func(path string) response, base string) int {
+	t.Helper()
+	sep := "?"
+	if strings.Contains(base, "?") {
+		sep = "&"
+	}
+	seen := map[string]bool{}
+	path := base
+	for range 200 {
+		page := decodeBody[struct {
+			Rows []struct {
+				EntryID   *uuid.UUID `json:"entryId"`
+				CycleID   *uuid.UUID `json:"cycleId"`
+				CycleMark string     `json:"cycleMark"`
+			} `json:"rows"`
+			NextCursor *string `json:"nextCursor"`
+		}](t, get(path))
+		for _, r := range page.Rows {
+			var key string
+			switch {
+			case r.EntryID != nil:
+				key = r.EntryID.String()
+			case r.CycleID != nil:
+				key = r.CycleID.String() + " " + r.CycleMark
+			default:
+				t.Fatalf("%s: a row without entryId or cycleId", path)
+			}
+			if seen[key] {
+				t.Errorf("%s: row %s again", path, key)
+			}
+			seen[key] = true
+		}
+		if page.NextCursor == nil {
+			return len(seen)
+		}
+		path = base + sep + "cursor=" + url.QueryEscape(*page.NextCursor)
+	}
+	t.Fatalf("%s: more than 200 pages", base)
+	return 0
+}
+
+// On the real data, every M6 read answers 200 for the owner, the manager
+// and the viewer, and every body passes stack.do's contract (no null list,
+// a null only where nullableFields allows it, Cache-Control: no-store):
+//   - the farm table of every tab of every cycle, with each detail and by
+//     week; the charts of every tab; the Jurnal of every cycle, and every
+//     page of it (no row twice), with types;
+//   - for every section of both farms (halls, compartments, retired ones):
+//     the section page and summary, and the section table and charts of
+//     every tab of the page (owner and viewer);
+//   - for both series: the series table and charts of every tab, from SAPT 1
+//     too.
+//
+// No response to the viewer carries a price (noPrices, M6 D5: the Hrană
+// tables, charts and Stats, the series pages, the Jurnal); the owner's
+// Hrană farm table and charts do, so the walk looks where the prices are.
+// The vet is refused every M6 read (403 FORBIDDEN).
+func TestScopeReadsOnSeededData(t *testing.T) {
+	t.Parallel()
+	s := newSeededStack(t)
+	hirb, tel := seededFarm(t, s, "hirbovat"), seededFarm(t, s, "telita")
+	series := seededSeries(t, s)
+	sections := map[uuid.UUID][]seededSection{hirb: seededSections(t, s, hirb), tel: seededSections(t, s, tel)}
+	get := func(t *testing.T, u seededReader, path string, want int) response {
+		t.Helper()
+		r := s.do(t, call{method: http.MethodGet, path: path, cookie: u.token})
+		if r.status != want {
+			t.Fatalf("%s as %s: %s, want %d", path, u.login, r, want)
+		}
+		if u.login == "observator" || u.login == "dr.ceban" {
+			noPrices(t, path+" as "+u.login, r)
+		}
+		return r
+	}
+	hasPrices := func(t *testing.T, path string, r response) {
+		t.Helper()
+		if keys, err := priceKeys(r.body); err != nil || len(keys) == 0 {
+			t.Errorf("%s as the owner: no price (%v), want the lei the viewer must not get", path, err)
+		}
+	}
+
+	for _, login := range []string{"proprietar", "ion.rusu", "observator"} {
+		u := seededSession(t, s, login)
+		t.Run(login, func(t *testing.T) {
+			t.Parallel()
+			ok := func(path string) response { return get(t, u, path, http.StatusOK) }
+			for _, farm := range []uuid.UUID{hirb, tel} {
+				f := farm.String()
+				page := decodeBody[scopeTabs](t, ok("/api/farms/"+f+"/page"))
+				for _, c := range page.Cycles {
+					q := "&cycleId=" + c.ID.String()
+					tabs := decodeBody[scopeTabs](t, ok("/api/farms/"+f+"/page?cycleId="+c.ID.String())).Tabs
+					for _, tab := range tabs {
+						if tab == "rezumat" {
+							continue
+						}
+						base := "/api/table?view=farm&farmId=" + f + "&tab=" + tab + q
+						for _, extra := range []string{"", "&detail=halls", "&detail=sections", "&grain=week&detail=sections"} {
+							ok(base + extra)
+						}
+						ok("/api/charts?view=farm&farmId=" + f + "&tab=" + tab + q)
+					}
+					journalPages(t, ok, "/api/farms/"+f+"/journal?limit=50"+q)
 				}
-				var body io.Reader
-				if bc.body != "" {
-					body = strings.NewReader(bc.body)
+				// The default cycle: load-more (Hîrbovăț's SAPT 52–55, Telița's
+				// 14–17) and a short period on every tab.
+				before := map[uuid.UUID]string{hirb: "56", tel: "18"}[farm]
+				for _, tab := range page.Tabs {
+					if tab == "rezumat" {
+						continue
+					}
+					ok("/api/table?view=farm&farmId=" + f + "&tab=" + tab + "&detail=sections&before=" + before)
+					ok("/api/table?view=farm&farmId=" + f + "&tab=" + tab + "&period=weeks:4&detail=halls")
+					ok("/api/charts?view=farm&farmId=" + f + "&tab=" + tab + "&period=interval:2026-11-01,2026-11-15")
 				}
-				if bc.mkBody != nil {
-					body = strings.NewReader(bc.mkBody())
+				if n := journalPages(t, ok, "/api/farms/"+f+"/journal"); n == 0 {
+					t.Errorf("Jurnal of %s as %s: no row", f, login)
 				}
-				req, err := http.NewRequest(method, s.srv.URL+bc.path, body)
-				if err != nil {
-					b.Fatal(err)
+				journalPages(t, ok, "/api/farms/"+f+"/journal?types=mortalitate,sacrificare,vanzare")
+				journalPages(t, ok, "/api/farms/"+f+"/journal?types=hrana&limit=5")
+
+				for i, sec := range sections[farm] {
+					id := sec.id.String()
+					sp := decodeBody[scopeTabs](t, ok("/api/sections/"+id+"/page"))
+					ok("/api/sections/" + id + "/summary")
+					ok("/api/sections/" + id + "/summary?period=weeks:4")
+					if login == "ion.rusu" && i > 1 {
+						continue // the manager reads two sections' tables; the owner and the viewer every one
+					}
+					for _, tab := range sp.Tabs {
+						ok("/api/table?view=section&sectionId=" + id + "&tab=" + tab)
+						if tab != "rezumat" {
+							ok("/api/charts?view=section&sectionId=" + id + "&tab=" + tab)
+						}
+					}
 				}
-				req.AddCookie(&http.Cookie{Name: auth.CookieName, Value: owner.token})
-				if method != http.MethodGet {
-					req.Header.Set("Origin", testOrigin)
-					req.Header.Set("Content-Type", "application/json")
-				}
-				start := time.Now()
-				res, err := client.Do(req)
-				if err != nil {
-					b.Fatal(err)
-				}
-				_, err = io.Copy(io.Discard, res.Body)
-				_ = res.Body.Close()
-				took = append(took, time.Since(start))
-				if err != nil || res.StatusCode != status {
-					b.Fatalf("%s %s: %d %v, want %d", method, bc.path, res.StatusCode, err, status)
+				ok("/api/farms/" + f + "/journal?sectionId=" + sections[farm][0].id.String())
+			}
+			for _, id := range series {
+				sid := id.String()
+				for _, tab := range decodeBody[scopeTabs](t, ok("/api/series/"+sid+"/page")).Tabs {
+					ok("/api/table?view=series&seriesId=" + sid + "&tab=" + tab)
+					ok("/api/table?view=series&seriesId=" + sid + "&tab=" + tab + "&fromSapt=1&grain=week")
+					ok("/api/charts?view=series&seriesId=" + sid + "&tab=" + tab)
 				}
 			}
-			slices.Sort(took)
-			ms := func(q float64) float64 {
-				return float64(took[int(q*float64(len(took)-1))]) / float64(time.Millisecond)
+			if login == "proprietar" {
+				for _, path := range []string{
+					"/api/table?view=farm&farmId=" + hirb.String() + "&tab=hrana",
+					"/api/table?view=farm&farmId=" + hirb.String() + "&tab=hrana&detail=halls",
+					"/api/charts?view=farm&farmId=" + hirb.String() + "&tab=hrana",
+				} {
+					hasPrices(t, path, ok(path))
+				}
 			}
-			b.ReportMetric(ms(0.50), "p50-ms")
-			b.ReportMetric(ms(0.95), "p95-ms")
 		})
+	}
+
+	vet := seededSession(t, s, "dr.ceban")
+	h52 := sections[hirb][0].id.String()
+	for _, path := range []string{
+		"/api/charts?view=farm&tab=pasari&farmId=" + hirb.String(),
+		"/api/charts?view=series&seriesId=" + series[1].String(),
+		"/api/table?view=farm&tab=hrana&farmId=" + hirb.String(),
+		"/api/table?view=section&sectionId=" + h52,
+		"/api/table?view=series&seriesId=" + series[1].String(),
+		"/api/farms/" + hirb.String() + "/journal",
+		"/api/sections/" + h52 + "/page", "/api/sections/" + h52 + "/summary",
+	} {
+		if code := errorCode(t, get(t, vet, path, http.StatusForbidden)); code != httpx.CodeForbidden {
+			t.Errorf("%s as the vet: code %s, want %s", path, code, httpx.CodeForbidden)
+		}
 	}
 }
 
@@ -1774,6 +2100,13 @@ func TestPriceKeys(t *testing.T) {
 		{`{"rows":[{"tag":"fără preț"}],"toast":"Livrare adăugată · 9 000 kg · fără preț"}`, []string{"rows[0].tag", "toast"}},
 		// Words that only look alike pass: a "pret" chip, a "layPct" key.
 		{`{"recordTypes":["pret"],"layPct":81.2,"label":"Prețuri"}`, nil},
+		// M6: the Hrană table's lei group, leaf, cells, reasons and note, and
+		// the charts' deliveries lei; the kg leaves pass.
+		{`{"groups":[{"id":"livrari","leaves":[{"id":"delivery.kg.x"}]},{"id":"lei","leaves":[{"id":"delivery.lei"}]}],` +
+			`"weeks":[{"cells":{"delivery.kg.x":9000,"delivery.lei":null},"reasons":{"delivery.lei":"unpriced"}}],` +
+			`"notes":["Lei fără livrarea fără preț din 12.11 (9 000 kg)."],"stats":[{"id":"deliveries","kg":1,"lei":2}]}`,
+			[]string{"groups[1].id", "groups[1].leaves[0].id", "notes[0]", "stats[0].lei", "weeks[0].cells.delivery.lei",
+				"weeks[0].reasons.delivery.lei", "weeks[0].reasons.delivery.lei"}},
 	} {
 		got, err := priceKeys(tc.body)
 		if err != nil {

@@ -476,7 +476,7 @@ func TestUpdateDailyEggs(t *testing.T) {
 		t.Errorf("%s", res.Body)
 	}
 	a := f.latestAudit(e)
-	if !slices.Equal(a.RecordTypes, []string{"oua"}) || *a.Summary != "Mortalitate · 1 secțiune · Ouă · 1 hală" {
+	if !slices.Equal(a.RecordTypes, []string{"oua"}) || *a.Summary != "Mortalitate · 1 secțiune · Ouă · H5 · 15 ouă" {
 		t.Errorf("audit %+v", a)
 	}
 	if got := f.liveTypes(); !slices.Equal(got, []string{"entry.updated"}) {

@@ -1,0 +1,631 @@
+{
+  "readout": {
+    "kind": "lay",
+    "label": "SAPT 59 · efectiv 44,7% · ghid 57,6% · −12,9 pct",
+    "value": 44.657,
+    "guide": 57.6,
+    "status": "abatere",
+    "series": [
+      {
+        "sapt": 20,
+        "value": null,
+        "guide": null
+      },
+      {
+        "sapt": 21,
+        "value": null,
+        "guide": null
+      },
+      {
+        "sapt": 22,
+        "value": null,
+        "guide": null
+      },
+      {
+        "sapt": 23,
+        "value": 9.6111,
+        "guide": 5.4
+      },
+      {
+        "sapt": 24,
+        "value": 49.2638,
+        "guide": 22.9
+      },
+      {
+        "sapt": 25,
+        "value": 76.9879,
+        "guide": 53
+      },
+      {
+        "sapt": 26,
+        "value": 86.0944,
+        "guide": 74.2
+      },
+      {
+        "sapt": 27,
+        "value": 86.1809,
+        "guide": 83.3
+      },
+      {
+        "sapt": 28,
+        "value": 88.617,
+        "guide": 87.5
+      },
+      {
+        "sapt": 29,
+        "value": 89.6183,
+        "guide": 88.9
+      },
+      {
+        "sapt": 30,
+        "value": 90.5064,
+        "guide": 88.1
+      },
+      {
+        "sapt": 31,
+        "value": 90.3529,
+        "guide": 87.3
+      },
+      {
+        "sapt": 32,
+        "value": 89.9556,
+        "guide": 86.5
+      },
+      {
+        "sapt": 33,
+        "value": 89.6757,
+        "guide": 85.6
+      },
+      {
+        "sapt": 34,
+        "value": 88.522,
+        "guide": 84.7
+      },
+      {
+        "sapt": 35,
+        "value": 88.7076,
+        "guide": 83.7
+      },
+      {
+        "sapt": 36,
+        "value": 88.0786,
+        "guide": 82.8
+      },
+      {
+        "sapt": 37,
+        "value": 87.531,
+        "guide": 81.8
+      },
+      {
+        "sapt": 38,
+        "value": 86.1679,
+        "guide": 80.8
+      },
+      {
+        "sapt": 39,
+        "value": 85.8627,
+        "guide": 79.9
+      },
+      {
+        "sapt": 40,
+        "value": 85.4969,
+        "guide": 78.9
+      },
+      {
+        "sapt": 41,
+        "value": 84.5509,
+        "guide": 77.9
+      },
+      {
+        "sapt": 42,
+        "value": 83.837,
+        "guide": 76.8
+      },
+      {
+        "sapt": 43,
+        "value": 83.3591,
+        "guide": 75.7
+      },
+      {
+        "sapt": 44,
+        "value": 82.5741,
+        "guide": 74.6
+      },
+      {
+        "sapt": 45,
+        "value": 81.1211,
+        "guide": 73.5
+      },
+      {
+        "sapt": 46,
+        "value": 81.0682,
+        "guide": 72.4
+      },
+      {
+        "sapt": 47,
+        "value": 80.4899,
+        "guide": 71.3
+      },
+      {
+        "sapt": 48,
+        "value": 78.8106,
+        "guide": 70.2
+      },
+      {
+        "sapt": 49,
+        "value": 76.5767,
+        "guide": 69.1
+      },
+      {
+        "sapt": 50,
+        "value": 78.7801,
+        "guide": 67.9
+      },
+      {
+        "sapt": 51,
+        "value": 77.7286,
+        "guide": 66.8
+      },
+      {
+        "sapt": 52,
+        "value": 76.886,
+        "guide": 65.7
+      },
+      {
+        "sapt": 53,
+        "value": 76.021,
+        "guide": 64.5
+      },
+      {
+        "sapt": 54,
+        "value": 74.8082,
+        "guide": 63.4
+      },
+      {
+        "sapt": 55,
+        "value": 74.344,
+        "guide": 62.2
+      },
+      {
+        "sapt": 56,
+        "value": 66.0881,
+        "guide": 61.1
+      },
+      {
+        "sapt": 57,
+        "value": 33.6525,
+        "guide": 59.9
+      },
+      {
+        "sapt": 58,
+        "value": 37.8882,
+        "guide": 58.8
+      },
+      {
+        "sapt": 59,
+        "value": 44.657,
+        "guide": 57.6
+      }
+    ]
+  },
+  "stats": [
+    {
+      "id": "alive",
+      "F": 8544,
+      "M": 665,
+      "arrivals": {
+        "F": 9000,
+        "M": 996
+      },
+      "sold": {
+        "F": 0,
+        "M": 0
+      }
+    },
+    {
+      "id": "cumMortality",
+      "F": 5.0667,
+      "M": 33.2329,
+      "guideF": 7.25,
+      "status": "in_norma",
+      "note": "(ghid din intrarea în ouat)",
+      "deaths": {
+        "F": 456,
+        "M": 331
+      }
+    },
+    {
+      "id": "weight",
+      "F": 3960,
+      "M": 4870,
+      "guide": null,
+      "reason": "no_guide",
+      "at": "2026-11-10",
+      "section": "H5.1"
+    },
+    {
+      "id": "feedToday",
+      "F": 159.9977,
+      "M": 143.4586,
+      "guideF": 157,
+      "guideM": 156,
+      "status": "in_norma"
+    },
+    {
+      "id": "layToday",
+      "value": 45.3024,
+      "guide": 57.6,
+      "diffPts": -12.2976,
+      "status": "abatere",
+      "eggs": 3872,
+      "halls": 1
+    }
+  ],
+  "tiles": [],
+  "alerts": [],
+  "latest": [
+    {
+      "entryId": "<entry:hirbovat/feed_daily/2026-11-18>",
+      "kind": "feed_daily",
+      "at": "2026-11-18T08:44:00+02:00",
+      "date": "2026-11-18",
+      "sapt": 59,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Hrană zilnică · 8 din 8 rânduri · 2 457,9 kg",
+      "figures": {
+        "kg": 2457.9
+      },
+      "sections": [
+        "H5.1",
+        "H5.2",
+        "H6.1",
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-11-18/08:27>",
+      "kind": "daily",
+      "at": "2026-11-18T08:27:00+02:00",
+      "date": "2026-11-18",
+      "sapt": 59,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Ouă · H5, H6 · 5 914 ouă",
+      "figures": {
+        "eggs": 5914
+      },
+      "sections": [
+        "H5",
+        "H6"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-11-18/08:15>",
+      "kind": "daily",
+      "at": "2026-11-18T08:15:00+02:00",
+      "date": "2026-11-18",
+      "sapt": 59,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Mortalitate · 4 secțiuni",
+      "figures": {
+        "F": -3,
+        "M": 0
+      },
+      "sections": [
+        "H5.1",
+        "H5.2",
+        "H6.1",
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/feed_daily/2026-11-17>",
+      "kind": "feed_daily",
+      "at": "2026-11-17T08:36:00+02:00",
+      "date": "2026-11-17",
+      "sapt": 59,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Hrană zilnică · 8 din 8 rânduri · 2 547,1 kg",
+      "figures": {
+        "kg": 2547.1
+      },
+      "sections": [
+        "H5.1",
+        "H5.2",
+        "H6.1",
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-11-17/08:19>",
+      "kind": "daily",
+      "at": "2026-11-17T08:19:00+02:00",
+      "date": "2026-11-17",
+      "sapt": 59,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Ouă · H5, H6 · 5 892 de ouă",
+      "figures": {
+        "eggs": 5892
+      },
+      "sections": [
+        "H5",
+        "H6"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-11-17/08:07>",
+      "kind": "daily",
+      "at": "2026-11-17T08:07:00+02:00",
+      "date": "2026-11-17",
+      "sapt": 59,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Mortalitate · 4 secțiuni",
+      "figures": {
+        "F": -7,
+        "M": 0
+      },
+      "sections": [
+        "H5.1",
+        "H5.2",
+        "H6.1",
+        "H6.2"
+      ],
+      "corrected": {
+        "by": "Ion Rusu",
+        "at": "2026-11-18T10:12:00+02:00"
+      },
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/feed_daily/2026-11-16>",
+      "kind": "feed_daily",
+      "at": "2026-11-16T08:41:00+02:00",
+      "date": "2026-11-16",
+      "sapt": 58,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Hrană zilnică · 8 din 8 rânduri · 2 684,4 kg",
+      "figures": {
+        "kg": 2684.4
+      },
+      "sections": [
+        "H5.1",
+        "H5.2",
+        "H6.1",
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-11-16/08:25>",
+      "kind": "daily",
+      "at": "2026-11-16T08:25:00+02:00",
+      "date": "2026-11-16",
+      "sapt": 58,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Ouă · H5, H6 · 5 848 de ouă",
+      "figures": {
+        "eggs": 5848
+      },
+      "sections": [
+        "H5",
+        "H6"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-11-16/08:12>",
+      "kind": "daily",
+      "at": "2026-11-16T08:12:00+02:00",
+      "date": "2026-11-16",
+      "sapt": 58,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Mortalitate · 4 secțiuni",
+      "figures": {
+        "F": 0,
+        "M": 0
+      },
+      "sections": [
+        "H5.1",
+        "H5.2",
+        "H6.1",
+        "H6.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-11-11>",
+      "kind": "daily",
+      "at": "2026-11-11T08:31:00+02:00",
+      "date": "2026-11-11",
+      "sapt": 58,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Sacrificare · H5.2",
+      "figures": {
+        "M": -1
+      },
+      "sections": [
+        "H5.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/weighing/2026-11-10/09:32>",
+      "kind": "weighing",
+      "at": "2026-11-10T09:32:00+02:00",
+      "date": "2026-11-10",
+      "sapt": 58,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Cântărire · H5.1",
+      "figures": {
+        "weight": {
+          "M": 4870
+        }
+      },
+      "sections": [
+        "H5.1"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/weighing/2026-11-10/09:15>",
+      "kind": "weighing",
+      "at": "2026-11-10T09:15:00+02:00",
+      "date": "2026-11-10",
+      "sapt": 58,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Cântărire · H5.1",
+      "figures": {
+        "weight": {
+          "F": 3960
+        }
+      },
+      "sections": [
+        "H5.1"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:hirbovat/daily/2026-06-14>",
+      "kind": "daily",
+      "at": "2026-06-14T08:21:00+03:00",
+      "date": "2026-06-14",
+      "sapt": 36,
+      "author": "Dr. Ceban",
+      "source": "manual",
+      "summary": "Sacrificare · H5.1",
+      "figures": {
+        "F": -1
+      },
+      "sections": [
+        "H5.1"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2026-02-26>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2026-02-26",
+      "sapt": 21,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · Telița → Hîrbovăț · 2 secțiuni",
+      "figures": {
+        "F": 7072
+      },
+      "sections": [
+        "H5.2",
+        "H6.1"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    },
+    {
+      "entryId": "<entry:telita/transfer/2026-02-25>",
+      "kind": "transfer",
+      "at": null,
+      "date": "2026-02-25",
+      "sapt": 21,
+      "author": null,
+      "source": "migration",
+      "summary": "Transfer · Telița → Hîrbovăț · 2 secțiuni",
+      "figures": {
+        "F": 5783
+      },
+      "sections": [
+        "H5.1",
+        "H5.2"
+      ],
+      "corrected": null,
+      "actions": {
+        "edit": false,
+        "correct": true,
+        "delete": true
+      }
+    }
+  ]
+}

@@ -52,8 +52,8 @@ func registerRoutes(r httpx.Router, h *health, authService *auth.Service, hs han
 	public := httpx.NewChain(httpx.ContentType(httpx.MediaJSON))
 	authed := public.Append(authService.RequireSession)
 	hs.auth.Routes(r, public, authed) // POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me
-	hs.table.Routes(r, authed)        // GET /api/table
-	hs.farms.Routes(r, authed)        // GET /api/farms/{id}/page, GET /api/farms/{id}/summary, GET /api/bootstrap
+	hs.table.Routes(r, authed)        // GET /api/table, GET /api/charts
+	hs.farms.Routes(r, authed)        // GET /api/farms/{id}/{page,summary,journal}, GET /api/sections/{id}/{page,summary}, GET /api/bootstrap
 	hs.entries.Routes(r, authed)      // GET /api/forms/{feed-daily,delivery,daily}, POST /api/entries/{feed-daily,delivery,daily}, GET/PUT/DELETE /api/entries/{id}, POST /api/entries/{id}/{undo,restore}
 	hs.reports.Routes(r, authed)      // GET /api/reports/feed
 	hs.series.Routes(r, authed)       // GET /api/series/{id}/page

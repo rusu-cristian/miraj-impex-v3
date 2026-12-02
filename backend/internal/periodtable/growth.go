@@ -40,22 +40,22 @@ func (g guide) feedGFigures(a acc, k int, kind rowKind, sex dbq.Sex) (actual, gu
 //     (§5.14). The guide is the weight at the end of SAPT − 1 (§5.10), shown
 //     with the weighing; the status compares the deviation with
 //     tolerance.weight_pct.
-func (l layout) growthCells(w *cellWriter, a acc, k int, kind rowKind) {
+func (c tabCtx) growthCells(w *cellWriter, a acc, k int, kind rowKind) {
 	for _, sex := range []struct {
 		sex         dbq.Sex
 		key, guided string
 	}{{dbq.SexF, KeyFeedGF, KeyFeedGGuideF}, {dbq.SexM, KeyFeedGM, KeyFeedGGuideM}} {
-		actual, guidePct, gap := l.guide.feedGFigures(a, k, kind, sex.sex)
+		actual, guidePct, gap := c.guide.feedGFigures(a, k, kind, sex.sex)
 		w.set(sex.key, numDec(actual))
 		if actual == nil && a.feedRows == 0 && a.birdDays > 0 {
 			w.reason(sex.key, ReasonMissing)
 		}
-		if l.guide.weeks != nil {
+		if c.guide.weeks != nil {
 			w.set(sex.guided, numDec(guidePct))
 			if gap {
 				w.reason(sex.guided, ReasonNoGuide)
 			}
-			w.compare(sex.key, calc.DeviationPct(actual, guidePct), l.tolFeed)
+			w.compare(sex.key, calc.DeviationPct(actual, guidePct), c.tolFeed)
 		}
 	}
 
@@ -67,8 +67,8 @@ func (l layout) growthCells(w *cellWriter, a acc, k int, kind rowKind) {
 	if mean == nil && kind == rowWeek {
 		w.reason(KeyWeightF, ReasonNoWeighing)
 	}
-	if mean != nil && l.guide.weeks != nil {
-		guidePct = l.guide.weeks.BodyWeightG(k-1, dbq.SexF)
+	if mean != nil && c.guide.weeks != nil {
+		guidePct = c.guide.weeks.BodyWeightG(k-1, dbq.SexF)
 		if guidePct == nil {
 			w.reason(KeyWeightGuideF, ReasonNoGuide)
 		}
@@ -76,5 +76,5 @@ func (l layout) growthCells(w *cellWriter, a acc, k int, kind rowKind) {
 	diff := calc.DeviationPct(mean, guidePct)
 	w.set(KeyWeightGuideF, numDec(guidePct))
 	w.set(KeyWeightDiffF, numDec(diff))
-	w.compare(KeyWeightF, diff, l.tolWeight)
+	w.compare(KeyWeightF, diff, c.tolWeight)
 }

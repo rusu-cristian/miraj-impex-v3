@@ -239,7 +239,7 @@ func planDailySave(ctx context.Context, tx *Tx, v DailyValues) (Saved, error) {
 		return Saved{}, err
 	}
 	alive := httpx.SexPair[int]{F: day.AliveEnd.F, M: day.AliveEnd.M}
-	summary := messages.DailySummary(len(plan.BirdCodes), len(plan.EggCodes))
+	summary := messages.DailySummary(len(plan.BirdCodes), &messages.DailyEggs{Halls: plan.EggCodes, Eggs: plan.EggsTotal})
 	toast := messages.DailySaved(len(plan.BirdCodes), plan.SumF, plan.SumM)
 	if len(plan.Birds) == 0 {
 		toast = messages.DailyEggsSaved(len(plan.EggCodes), plan.EggsTotal)

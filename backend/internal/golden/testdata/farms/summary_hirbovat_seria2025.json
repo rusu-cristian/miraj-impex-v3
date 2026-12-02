@@ -54,5 +54,32 @@
   ],
   "tiles": [],
   "alerts": [],
-  "latest": []
+  "latest": [
+    {
+      "cycleId": "<cycle:hirbovat/2025>",
+      "kind": "cycle",
+      "cycleMark": "end",
+      "at": null,
+      "date": "2026-01-28",
+      "sapt": 65,
+      "author": null,
+      "summary": "Ciclu încheiat · Seria 2025",
+      "figures": {},
+      "sections": [],
+      "corrected": null
+    },
+    {
+      "cycleId": "<cycle:hirbovat/2025>",
+      "kind": "cycle",
+      "cycleMark": "start",
+      "at": null,
+      "date": "2025-03-07",
+      "sapt": 19,
+      "author": null,
+      "summary": "Ciclu început · Seria 2025",
+      "figures": {},
+      "sections": [],
+      "corrected": null
+    }
+  ]
 }

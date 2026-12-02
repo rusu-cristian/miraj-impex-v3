@@ -86,34 +86,62 @@ func ParseQuery(values url.Values) (TableQuery, error) {
 	return q, v.Err()
 }
 
-// Validate checks the parsed query against what is served (M2 D2, M3 D11)
-// and how the parameters combine. Everything outside that is out_of_range on
-// its parameter; a missing view or farmId is required:
-//   - view must be farm (Rezumat) or report-feed (Consum; the other views
-//     come in M6), with a farmId and no sectionId or seriesId;
-//   - on the farm view, tab must be rezumat (or absent) and detail farm (or
-//     absent): Rezumat has no detail groups;
-//   - report-feed ignores tab (§7.4) and takes neither detail nor types;
+// Validate checks the parsed query against what is served (M2 D2, M3 D11,
+// M6 T3) and how the parameters combine. Everything outside that is
+// out_of_range on its parameter; a missing view or id is required:
+//   - view farm (S4): a farmId, no sectionId or seriesId; tab rezumat
+//     (default), pasari, hrana, greutate or productie; detail farm, or halls
+//     and sections on a tab other than Rezumat (Rezumat has no detail groups);
+//   - view section (S5): a sectionId, no farmId, seriesId or detail; tabs as
+//     the farm view;
+//   - view series (S3, Q7): a seriesId, no farmId or sectionId; every tab but
+//     Rezumat (default pasari); no period, cycleId or detail (S3 has no
+//     FilterBar: the period is the whole series);
+//   - view report-feed (Consum): a farmId, no sectionId or seriesId; it
+//     ignores tab (§7.4) and takes neither detail nor types;
 //   - grain must be day or week;
 //   - sapt opens one week, so it goes with neither before nor fromSapt.
+//
+// tab=productie on a growth cycle needs the cycle: Build refuses it
+// (ErrTabNotForCycle).
 func (q TableQuery) Validate(v *httpx.Validator) {
 	invalid := messages.InvalidData()
+	served := []string{viewFarm, viewSection, viewSeries, viewReportFeed}
 	if q.View == "" {
 		v.Add(paramView, httpx.IssueRequired, invalid)
 	} else {
-		v.Check(q.View == viewFarm || q.View == viewReportFeed, paramView, httpx.IssueOutOfRange, invalid)
+		v.Check(slices.Contains(served, q.View), paramView, httpx.IssueOutOfRange, invalid)
 	}
-	if q.View == viewFarm || q.View == viewReportFeed {
+	tabOK := q.Tab == "" || slices.Contains(tabNames, q.Tab)
+	switch q.View {
+	case viewFarm, viewReportFeed:
 		v.Check(q.FarmID != nil, paramFarmID, httpx.IssueRequired, invalid)
 		v.Check(q.SectionID == nil, paramSectionID, httpx.IssueOutOfRange, invalid)
 		v.Check(q.SeriesID == nil, paramSeriesID, httpx.IssueOutOfRange, invalid)
+	case viewSection:
+		v.Check(q.SectionID != nil, paramSectionID, httpx.IssueRequired, invalid)
+		v.Check(q.FarmID == nil, paramFarmID, httpx.IssueOutOfRange, invalid)
+		v.Check(q.SeriesID == nil, paramSeriesID, httpx.IssueOutOfRange, invalid)
+	case viewSeries:
+		v.Check(q.SeriesID != nil, paramSeriesID, httpx.IssueRequired, invalid)
+		v.Check(q.FarmID == nil, paramFarmID, httpx.IssueOutOfRange, invalid)
+		v.Check(q.SectionID == nil, paramSectionID, httpx.IssueOutOfRange, invalid)
+		v.Check(q.CycleID == nil, paramCycleID, httpx.IssueOutOfRange, invalid)
+		tabOK = tabOK && q.Tab != tabRezumat
+		v.Check(q.Period.Kind == "", paramPeriod, httpx.IssueOutOfRange, invalid)
 	}
-	if q.View == viewReportFeed {
+	switch q.View {
+	case viewReportFeed:
 		v.Check(q.Detail == "", paramDetail, httpx.IssueOutOfRange, invalid)
 		v.Check(q.Types == nil, paramTypes, httpx.IssueOutOfRange, invalid)
-	} else {
-		v.Check(q.Tab == "" || q.Tab == tabRezumat, paramTab, httpx.IssueOutOfRange, invalid)
-		v.Check(q.Detail == "" || q.Detail == detailFarm, paramDetail, httpx.IssueOutOfRange, invalid)
+	case viewFarm:
+		v.Check(tabOK, paramTab, httpx.IssueOutOfRange, invalid)
+		detailed := q.Detail == detailHalls || q.Detail == detailSections
+		v.Check(q.Detail == "" || q.Detail == detailFarm || (detailed && q.Tab != "" && q.Tab != tabRezumat),
+			paramDetail, httpx.IssueOutOfRange, invalid)
+	default:
+		v.Check(tabOK, paramTab, httpx.IssueOutOfRange, invalid)
+		v.Check(q.Detail == "", paramDetail, httpx.IssueOutOfRange, invalid)
 	}
 	v.Check(q.Grain == "" || q.Grain == grainDay || q.Grain == grainWeek, paramGrain, httpx.IssueOutOfRange, invalid)
 	v.Check(q.Sapt == nil || (q.Before == nil && q.FromSapt == nil), paramSapt, httpx.IssueOutOfRange, invalid)

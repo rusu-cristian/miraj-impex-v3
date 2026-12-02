@@ -235,7 +235,7 @@ func TestBuildLegacy(t *testing.T) {
 	}
 
 	// Statements: the cycle, its first register day, the day query.
-	pool, st := tracedPool(t, f)
+	pool, st := tracedPool(t, f.d)
 	if _, err := Build(context.Background(), pool, Input{Query: TableQuery{View: "farm", FarmID: &f.farm, CycleID: &f.cycle}, Today: testdb.Today, Now: testdb.Now()}); err != nil {
 		t.Fatal(err)
 	}

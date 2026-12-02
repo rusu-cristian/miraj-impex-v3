@@ -44,11 +44,11 @@ func (s *statements) take() []string {
 	return out
 }
 
-// tracedPool is a second il_app pool on f's database whose statements are recorded.
-func tracedPool(t *testing.T, f *farmT) (*pgxpool.Pool, *statements) {
+// tracedPool is a second il_app pool on d whose statements are recorded.
+func tracedPool(t *testing.T, d *testdb.DB) (*pgxpool.Pool, *statements) {
 	t.Helper()
 	var st statements
-	pc, err := db.PoolConfig(testdb.DSN(f.d.Name), 1, &testdb.Today)
+	pc, err := db.PoolConfig(testdb.DSN(d.Name), 1, &testdb.Today)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func tracedPool(t *testing.T, f *farmT) (*pgxpool.Pool, *statements) {
 // cycle has a guide (§7.4 Performance, T3 criterion 3).
 func TestBuildStatements(t *testing.T) {
 	f := newFarmT(t)
-	pool, st := tracedPool(t, f)
+	pool, st := tracedPool(t, f.d)
 	run := func(t *testing.T, q TableQuery, want ...string) {
 		t.Helper()
 		q.View, q.FarmID = "farm", &f.farm

@@ -1,0 +1,65 @@
+{
+  "farm": {
+    "id": "<farm:hirbovat>",
+    "name": "Hîrbovăț",
+    "type": "laying",
+    "guide": {
+      "id": "<guide:ross308ouat>",
+      "name": "Ross 308 ouat"
+    }
+  },
+  "section": {
+    "id": "<section:hirbovat/H5.1>",
+    "code": "H5.1",
+    "kind": "compartment",
+    "hall": {
+      "id": "<section:hirbovat/H5>",
+      "code": "H5"
+    },
+    "compartments": [],
+    "retired": false
+  },
+  "cycle": {
+    "id": "<cycle:hirbovat/2026>",
+    "series": "Seria 2026",
+    "startDate": "2026-02-22",
+    "endDate": null,
+    "saptStart": 20,
+    "saptToday": 59,
+    "ageDaysToday": 407,
+    "weeks": 40
+  },
+  "alive": {
+    "F": 4263,
+    "M": 342
+  },
+  "cycles": [
+    {
+      "id": "<cycle:hirbovat/2026>",
+      "series": "Seria 2026",
+      "label": "22.02.2026–azi · SAPT 20–59",
+      "open": true
+    },
+    {
+      "id": "<cycle:hirbovat/2025>",
+      "series": "Seria 2025",
+      "label": "07.03.2025–28.01.2026 · SAPT 19–65",
+      "open": false,
+      "startInferred": true
+    }
+  ],
+  "actions": {
+    "move": true,
+    "sell": true,
+    "newCycle": false,
+    "changeGuide": false
+  },
+  "tabs": [
+    "rezumat",
+    "pasari",
+    "hrana",
+    "greutate",
+    "productie"
+  ],
+  "asOf": "2026-11-18T12:00:00+02:00"
+}
