@@ -6,6 +6,7 @@
 package messages
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -2192,6 +2193,305 @@ func eggFieldWord(f EggField) string {
 	default:
 		panic("messages: unknown egg field " + string(f))
 	}
+}
+
+// Acasă, De verificat, Lipsesc date (SPEC §5.11, §5.12, §7.7, M8).
+
+// AlertLayTitle is a lay alert's title: "H5 · ouat 45,3% · ghid 57,6% · −12,3 pct".
+func AlertLayTitle(hall string, pct, guide, diffPts decimal.Decimal) string {
+	return hall + " · ouat " + fmtx.Percent(pct) + " · ghid " + fmtx.Percent(guide) + " · " + fmtx.Points(diffPts)
+}
+
+// AlertLaySub is a lay alert's sub line: "18.11.2026 · SAPT 59 · sub ghid din 01.11.2026".
+func AlertLaySub(day timex.Day, sapt int, since timex.Day) string {
+	return fmtx.Day(day) + " · " + fmtx.WeekLabel(sapt) + " · sub ghid din " + fmtx.Day(since)
+}
+
+// AlertFeedTitle is a feed alert's title, grams in whole g and the difference
+// in whole percent: "H5.2 ♂ · 173 g · ghid 156 g · +11%". (proposed rounding)
+func AlertFeedTitle[S ~string](section string, sex S, g, guide, diffPct decimal.Decimal) string {
+	return section + " " + sexSign(sex) + " · " + grams(g) + " · ghid " + grams(guide) + " · " +
+		fmtx.Signed(diffPct, 0) + "%"
+}
+
+// AlertDaySub is the sub line of a feed alert, "18.11.2026 · SAPT 59" (proposed),
+// and of a missing-feed alert, "13.11.2026 · SAPT 58" (board).
+func AlertDaySub(day timex.Day, sapt int) string {
+	return fmtx.Day(day) + " · " + fmtx.WeekLabel(sapt)
+}
+
+// AlertMissingFeedTitle is a missing feed row's alert title: "H7.1 · hrană ♀ – lipsă".
+func AlertMissingFeedTitle[S ~string](section string, sex S) string {
+	return section + " · hrană " + sexSign(sex) + " " + fmtx.EnDash + " lipsă"
+}
+
+// AlertMissingDailyTitle is a missing Zilnic alert's title: "H5.1 · zilnic – lipsă". (proposed)
+func AlertMissingDailyTitle(section string) string {
+	return section + " · zilnic " + fmtx.EnDash + " lipsă"
+}
+
+// AlertStockDaysTitle is a stock alert's title, days in 1 decimal: "Breeder 2 · 3,8 zile".
+func AlertStockDaysTitle(feedType string, days decimal.Decimal) string {
+	return feedType + " · " + fmtx.Dec(days, 1) + " zile"
+}
+
+// AlertStockDaysSub is a stock alert's sub line: "18.11.2026 · se termină 22.11.2026". (proposed)
+func AlertStockDaysSub(day, runOut timex.Day) string {
+	return fmtx.Day(day) + " · se termină " + fmtx.Day(runOut)
+}
+
+// AlertStockNegativeTitle is a stock-below-zero alert's title, kg in whole
+// units with the true minus: "Breeder 2 · stoc −1 240 kg · sub 0".
+func AlertStockNegativeTitle(feedType string, kg decimal.Decimal) string {
+	return feedType + " · stoc " + fmtx.Dec(kg, 0) + " kg · sub 0"
+}
+
+// AlertStockNegativeSub is a stock-below-zero alert's sub line:
+// "18.11.2026 · consumul depășește livrările".
+func AlertStockNegativeSub(day timex.Day) string {
+	return fmtx.Day(day) + " · consumul depășește livrările"
+}
+
+// AlertUnpricedTitle is the unpriced alert's title, kg in whole units:
+// "Hrană · 4 livrări fără preț · 18 160 kg", singular "Hrană · 1 livrare fără
+// preț · 9 000 kg" (proposed).
+func AlertUnpricedTitle(count int, kg decimal.Decimal) string {
+	return "Hrană · " + countNoun(count, "1 livrare "+Unpriced(), "livrări "+Unpriced()) + " · " +
+		fmtx.Dec(kg, 0) + " kg"
+}
+
+// AlertUnpricedSub is the unpriced alert's sub line: "17.02–12.11.2026 · așteaptă prețul".
+func AlertUnpricedSub(first, last timex.Day) string {
+	return UnpricedSpan(first, last) + " · așteaptă prețul"
+}
+
+// LinkSeeProduction is the link of a lay alert: "Vezi producția".
+func LinkSeeProduction() string { return "Vezi producția" }
+
+// LinkSeeFeed is the link of a feed alert: "Vezi hrana". (proposed)
+func LinkSeeFeed() string { return "Vezi hrana" }
+
+// LinkOpenSection is the link of a missing-row alert: "Deschide secțiunea".
+func LinkOpenSection() string { return "Deschide secțiunea" }
+
+// LinkOpenStock is the link of a stock alert: "Deschide stocul".
+func LinkOpenStock() string { return "Deschide stocul" }
+
+// LinkAddPrices is the link of the unpriced alert: "Adaugă prețurile".
+func LinkAddPrices() string { return "Adaugă prețurile" }
+
+// AlertsNone is the empty De verificat block: "nimic de verificat".
+func AlertsNone() string { return "nimic de verificat" }
+
+// AlertsEmptyFarm is the De verificat note of an empty farm: "Telița e goală
+// din 28.02.2026; alertele apar cu ciclul nou."
+func AlertsEmptyFarm(farm string, since timex.Day) string {
+	return farm + " e goală din " + fmtx.Day(since) + "; alertele apar cu ciclul nou."
+}
+
+// AlertsSub is the De verificat sub line: "4 alerte · toate fermele · 18.11.2026",
+// "1 alertă · fermele tale · 18.11.2026". With count 0 it is the scope (the
+// farm's name, for the manager of an empty farm) and the day: "Telița ·
+// 18.11.2026".
+func AlertsSub(count int, scope string, day timex.Day) string {
+	if count == 0 {
+		return scope + " · " + fmtx.Day(day)
+	}
+	return countNoun(count, "1 alertă", "alerte") + " · " + scope + " · " + fmtx.Day(day)
+}
+
+// ScopeAllFarms is the scope of an owner's home: "toate fermele".
+func ScopeAllFarms() string { return "toate fermele" }
+
+// ScopeYourFarms is the scope of a manager's or viewer's home: "fermele tale".
+func ScopeYourFarms() string { return "fermele tale" }
+
+// MissingFeedTitle is a Hrană zilnică row's title: "H7.1 · Hrană zilnică ♀ găini"
+// ("♂ cocoși" for M).
+func MissingFeedTitle[S ~string](section string, sex S) string {
+	return section + " · Hrană zilnică " + sexSign(sex) + " " + fmtx.SexWord(sex)
+}
+
+// MissingDailyTitle is a Zilnic row's title: "H5.1 · Zilnic". (proposed)
+func MissingDailyTitle(section string) string { return section + " · Zilnic" }
+
+// MissingFeedSub is a Hrană zilnică row's sub line, with the day before's g
+// when it has one: "13.11.2026 · SAPT 58 · ♀ 4 224 în viață · ieri 155 g",
+// without it "13.11.2026 · SAPT 58 · ♀ 4 224 în viață".
+func MissingFeedSub[S ~string](day timex.Day, sapt int, sex S, alive int, lastG *decimal.Decimal) string {
+	s := fmtx.Day(day) + " · " + fmtx.WeekLabel(sapt) + " · " + sexSign(sex) + " " +
+		fmtx.Int(int64(alive)) + " în viață"
+	if lastG != nil {
+		s += " · ieri " + grams(*lastG)
+	}
+	return s
+}
+
+// MissingDailySub is a Zilnic row's sub line: "13.11.2026 · SAPT 58 · ♀ 4 224 ·
+// ♂ 120 în viață". (proposed)
+func MissingDailySub(day timex.Day, sapt, f, m int) string {
+	return fmtx.Day(day) + " · " + fmtx.WeekLabel(sapt) + " · " + aliveList(&f, &m) + " în viață"
+}
+
+// MissingLockedSub is a past day's row for a vet, who cannot enter it:
+// "13.11.2026 · SAPT 58 · zi trecută · o completează managerul".
+func MissingLockedSub(day timex.Day, sapt int) string {
+	return fmtx.Day(day) + " · " + fmtx.WeekLabel(sapt) + " · zi trecută · o completează managerul"
+}
+
+// MissingLockedTag is the tag of a locked row: "blocat".
+func MissingLockedTag() string { return "blocat" }
+
+// MissingAction is the action of an open missing row: "Completează".
+func MissingAction() string { return "Completează" }
+
+// MissingNone is the empty Lipsesc date block: "nimic lipsă".
+func MissingNone() string { return "nimic lipsă" }
+
+// MissingEmptyFarm is the Lipsesc date note of an empty farm: "Telița e goală
+// din 28.02.2026. Aici apar doar secțiunile cu păsări."
+func MissingEmptyFarm(farm string, since timex.Day) string {
+	return farm + " e goală din " + fmtx.Day(since) + ". Aici apar doar secțiunile cu păsări."
+}
+
+// MissingSub is the Lipsesc date sub line: "Hîrbovăț · azi de la 12:00 ·
+// ultimele 7 zile" from the cut-off hour on (todayIn), and before it the clock
+// time: "Hîrbovăț · 10:40 · ultimele 7 zile".
+func MissingSub(scope string, now time.Time, fromHour int, todayIn bool, daysBack int) string {
+	when := fmtx.TimeOfDay(now)
+	if todayIn {
+		when = "azi de la " + fmt.Sprintf("%02d:00", fromHour)
+	}
+	return scope + " · " + when + " · " + lastDays(daysBack)
+}
+
+// lastDays is the look-back window: "ultimele 7 zile", "ultima zi".
+func lastDays(n int) string {
+	if n == 1 {
+		return "ultima zi"
+	}
+	return "ultimele " + countNoun(n, "1 zi", "zile")
+}
+
+// HeaderFarm is a farm in a home header: its name and its open cycle's week,
+// nil when the farm has no open cycle.
+type HeaderFarm struct {
+	Name string
+	Sapt *int
+}
+
+// headerFarms lists the farms of a header, each with its week after sep when it has one.
+func headerFarms(farms []HeaderFarm, sep string) []string {
+	out := make([]string, 0, len(farms))
+	for _, f := range farms {
+		s := f.Name
+		if f.Sapt != nil {
+			s += sep + fmtx.WeekLabel(*f.Sapt)
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
+// HomeHeaderVet is the vet's home header: "18.11.2026 · Hîrbovăț · SAPT 59". A
+// farm without an open cycle adds only its name: "18.11.2026 · Telița"
+// (proposed). Several farms are joined with " · " (proposed).
+func HomeHeaderVet(day timex.Day, farms []HeaderFarm) string {
+	parts := append([]string{fmtx.Day(day)}, headerFarms(farms, " · ")...)
+	return strings.Join(parts, " · ")
+}
+
+// HomeHeaderManager is the manager's home header: "Seria 2026 · 18.11.2026 ·
+// Hîrbovăț SAPT 59". It lists the farms with an open cycle; several are joined
+// with " · ".
+func HomeHeaderManager(series string, day timex.Day, farms []HeaderFarm) string {
+	parts := []string{series, fmtx.Day(day)}
+	parts = append(parts, headerFarms(farms, " ")...)
+	return strings.Join(parts, " · ")
+}
+
+// HomeHeaderEmpty is the header of a single empty farm: "Telița · 18.11.2026".
+func HomeHeaderEmpty(farm string, day timex.Day) string {
+	return farm + " · " + fmtx.Day(day)
+}
+
+// HomeHeaderOwner is the owner's home header: "Seria 2026 · 18.11.2026 · 2
+// ferme", "… · 1 fermă" (proposed). Without an active series: "18.11.2026 · 2
+// ferme" (proposed).
+func HomeHeaderOwner(series string, day timex.Day, farms int) string {
+	parts := []string{fmtx.Day(day), countNoun(farms, "1 fermă", "ferme")}
+	if series != "" {
+		parts = append([]string{series}, parts...)
+	}
+	return strings.Join(parts, " · ")
+}
+
+// Intrări (S2 entry keys, D65). A key's label reuses the group label of the same
+// entry where there is one.
+
+// EntryKeyDaily is the Zilnic entry key: "Zilnic".
+func EntryKeyDaily() string { return "Zilnic" }
+
+// EntryHintDaily is the Zilnic entry hint: "Mortalitate, sacrificare, ouă".
+func EntryHintDaily() string { return "Mortalitate, sacrificare, ouă" }
+
+// EntryKeyFeedDaily is the Hrană zilnică entry key: "Hrană zilnică".
+func EntryKeyFeedDaily() string { return "Hrană zilnică" }
+
+// EntryHintFeedDaily is the Hrană zilnică entry hint: "Grame pe găină și cocoș".
+func EntryHintFeedDaily() string { return "Grame pe găină și cocoș" }
+
+// EntryKeyWeighing is the Cântărire entry key: "Cântărire".
+func EntryKeyWeighing() string { return GroupWeighing() }
+
+// EntryHintWeighing is the Cântărire entry hint: "Greutate, CV, uniformitate".
+func EntryHintWeighing() string { return "Greutate, CV, uniformitate" }
+
+// EntryKeyTransfer is the Transfer entry key: "Transfer".
+func EntryKeyTransfer() string { return GroupTransfer() }
+
+// EntryHintTransfer is the Transfer entry hint: "Între secțiuni sau ferme".
+func EntryHintTransfer() string { return "Între secțiuni sau ferme" }
+
+// EntryKeySale is the Vânzare entry key: "Vânzare".
+func EntryKeySale() string { return GroupSale() }
+
+// EntryHintSale is the Vânzare entry hint: "Păsări vândute pe secțiuni".
+func EntryHintSale() string { return "Păsări vândute pe secțiuni" }
+
+// EntryKeyDelivery is the Livrare hrană entry key: "Livrare hrană".
+func EntryKeyDelivery() string { return "Livrare hrană" }
+
+// EntryHintDelivery is the Livrare hrană entry hint: "Kg pe tip de hrană".
+func EntryHintDelivery() string { return "Kg pe tip de hrană" }
+
+// EntryKeysEmptyFarm is the note of an empty farm's entry keys: "Telița e goală
+// din 28.02.2026. Intrările se deschid cu ciclul nou."
+func EntryKeysEmptyFarm(farm string, since timex.Day) string {
+	return farm + " e goală din " + fmtx.Day(since) + ". Intrările se deschid cu ciclul nou."
+}
+
+// Livrări fără preț (S2 owner, D8).
+
+// UnpricedOldest is the note of the unpriced block: "Cea mai veche din 17.02.2026.
+// Kg fără preț nu intră în cost."
+func UnpricedOldest(day timex.Day) string {
+	return "Cea mai veche din " + fmtx.Day(day) + ". Kg " + Unpriced() + " nu intră în cost."
+}
+
+// UnpricedAllPriced is the unpriced block when every delivery has a price:
+// "Toate livrările au preț.".
+func UnpricedAllPriced() string { return "Toate livrările au preț." }
+
+// Fără acces (D88).
+
+// NoFarmAccess is the home of a user with no farm: "Nu ai acces la nicio fermă."
+func NoFarmAccess() string { return "Nu ai acces la nicio fermă." }
+
+// NoFarmAccessHint is the hint under NoFarmAccess: "Cere proprietarului să te
+// adauge la ferma la care lucrezi.".
+func NoFarmAccessHint() string {
+	return "Cere proprietarului să te adauge la ferma la care lucrezi."
 }
 
 // sexIsF reports whether sex is "F"; it panics on a value other than F or M.

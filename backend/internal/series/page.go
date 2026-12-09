@@ -42,47 +42,13 @@ type Input struct {
 // cycle, periodtable.BuildLeafStats). ErrSeriesNotFound names an
 // unknown series or one without a cycle on the caller's farms.
 func BuildPage(ctx context.Context, db dbq.DBTX, in Input) (PageResponse, error) {
-	q := dbq.New(db)
-	s, err := q.SeriesGet(ctx, in.SeriesID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return PageResponse{}, ErrSeriesNotFound
-	}
+	td, err := readTrackData(ctx, db, in)
 	if err != nil {
-		return PageResponse{}, fmt.Errorf("series: page series: %w", err)
+		return PageResponse{}, err
 	}
-	all := in.Principal.Role == auth.Owner
-	ids := in.Principal.FarmIDs
-	if ids == nil {
-		ids = []uuid.UUID{}
-	}
-	farmRows, err := q.SeriesFarms(ctx, dbq.SeriesFarmsParams{AllFarms: all, FarmIds: ids, SeriesID: s.ID})
-	if err != nil {
-		return PageResponse{}, fmt.Errorf("series: page farms: %w", err)
-	}
-	cycleRows, err := q.SeriesCycles(ctx, s.ID)
-	if err != nil {
-		return PageResponse{}, fmt.Errorf("series: page cycles: %w", err)
-	}
-
-	farmsByID := make(map[uuid.UUID]dbq.SeriesFarmsRow, len(farmRows))
-	for _, f := range farmRows {
-		farmsByID[f.ID] = f
-	}
-	cyclesByFarm := map[uuid.UUID][]dbq.SeriesCyclesRow{} // oldest first
-	var mine []dbq.SeriesCyclesRow                        // the caller's cycles of the series, oldest first
-	for _, c := range cycleRows {
-		cyclesByFarm[c.FarmID] = append(cyclesByFarm[c.FarmID], c)
-		if farmsByID[c.FarmID].Visible {
-			mine = append(mine, c)
-		}
-	}
-	if len(mine) == 0 {
-		return PageResponse{}, ErrSeriesNotFound
-	}
-	transfers, err := q.SeriesTransfers(ctx, dbq.SeriesTransfersParams{AllFarms: all, FarmIds: ids, SeriesID: s.ID})
-	if err != nil {
-		return PageResponse{}, fmt.Errorf("series: page transfers: %w", err)
-	}
+	s, all, ids := td.series, td.all, td.ids
+	farmRows, cycleRows, farmsByID := td.farms, td.cycles, td.farmsByID
+	cyclesByFarm, mine, transfers := td.cyclesByFarm, td.mine, td.transfers
 
 	age := calc.SeriesAge{PlacementDate: s.PlacementDate, AgeAtPlacementDays: int(s.AgeAtPlacementDays)}
 	active := s.Status == dbq.SeriesStatusActive
@@ -147,6 +113,64 @@ func BuildPage(ctx context.Context, db dbq.DBTX, in Input) (PageResponse, error)
 		res.Alive = &alive
 	}
 	return res, nil
+}
+
+// trackData is what the track and the page read of a series for the caller.
+type trackData struct {
+	series       dbq.SeriesGetRow
+	all          bool
+	ids          []uuid.UUID
+	farms        []dbq.SeriesFarmsRow
+	cycles       []dbq.SeriesCyclesRow // every farm's, oldest first
+	farmsByID    map[uuid.UUID]dbq.SeriesFarmsRow
+	cyclesByFarm map[uuid.UUID][]dbq.SeriesCyclesRow // oldest first
+	mine         []dbq.SeriesCyclesRow               // the caller's cycles of the series, oldest first
+	transfers    []dbq.SeriesTransfersRow
+}
+
+// readTrackData reads the series, its farms, cycles and transfer links for
+// in.Principal. ErrSeriesNotFound names an unknown series or one without a
+// cycle on the caller's farms.
+func readTrackData(ctx context.Context, db dbq.DBTX, in Input) (trackData, error) {
+	q := dbq.New(db)
+	s, err := q.SeriesGet(ctx, in.SeriesID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return trackData{}, ErrSeriesNotFound
+	}
+	if err != nil {
+		return trackData{}, fmt.Errorf("series: page series: %w", err)
+	}
+	td := trackData{series: s, all: in.Principal.Role == auth.Owner, ids: in.Principal.FarmIDs}
+	if td.ids == nil {
+		td.ids = []uuid.UUID{}
+	}
+	td.farms, err = q.SeriesFarms(ctx, dbq.SeriesFarmsParams{AllFarms: td.all, FarmIds: td.ids, SeriesID: s.ID})
+	if err != nil {
+		return trackData{}, fmt.Errorf("series: page farms: %w", err)
+	}
+	td.cycles, err = q.SeriesCycles(ctx, s.ID)
+	if err != nil {
+		return trackData{}, fmt.Errorf("series: page cycles: %w", err)
+	}
+	td.farmsByID = make(map[uuid.UUID]dbq.SeriesFarmsRow, len(td.farms))
+	for _, f := range td.farms {
+		td.farmsByID[f.ID] = f
+	}
+	td.cyclesByFarm = map[uuid.UUID][]dbq.SeriesCyclesRow{}
+	for _, c := range td.cycles {
+		td.cyclesByFarm[c.FarmID] = append(td.cyclesByFarm[c.FarmID], c)
+		if td.farmsByID[c.FarmID].Visible {
+			td.mine = append(td.mine, c)
+		}
+	}
+	if len(td.mine) == 0 {
+		return trackData{}, ErrSeriesNotFound
+	}
+	td.transfers, err = q.SeriesTransfers(ctx, dbq.SeriesTransfersParams{AllFarms: td.all, FarmIds: td.ids, SeriesID: s.ID})
+	if err != nil {
+		return trackData{}, fmt.Errorf("series: page transfers: %w", err)
+	}
+	return td, nil
 }
 
 // panel is the farm panel of f, a farm the caller sees, with cycles its

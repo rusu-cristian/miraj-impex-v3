@@ -29,7 +29,10 @@ var m7NullableKeys = []string{"alive", "buyer", "corrected", "cycle", "empty", "
 
 // m7NullLists returns the path of every null in v that is not a nullable key
 // (a null array element, or a null under a key that is not allowed to be null).
-func m7NullLists(v any) []string {
+func m7NullLists(v any) []string { return nullLists(v, m7NullableKeys) }
+
+// nullLists is m7NullLists with the keys allowed to be null given.
+func nullLists(v any, nullable []string) []string {
 	var out []string
 	var walk func(v any, path string)
 	walk = func(v any, path string) {
@@ -37,7 +40,7 @@ func m7NullLists(v any) []string {
 		case map[string]any:
 			for k, e := range v {
 				p := joinPath(path, k)
-				if e == nil && !slices.Contains(m7NullableKeys, k) {
+				if e == nil && !slices.Contains(nullable, k) {
 					out = append(out, p)
 				}
 				walk(e, p)

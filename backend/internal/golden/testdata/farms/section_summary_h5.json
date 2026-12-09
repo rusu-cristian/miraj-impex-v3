@@ -262,7 +262,33 @@
     }
   ],
   "tiles": [],
-  "alerts": [],
+  "alerts": [
+    {
+      "kind": "lay",
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț"
+      },
+      "date": "2026-11-18",
+      "sapt": 59,
+      "lamp": "abatere",
+      "title": "H5 · ouat 45,3% · ghid 57,6% · −12,3 pct",
+      "sub": "18.11.2026 · SAPT 59 · sub ghid din 01.11.2026",
+      "link": {
+        "label": "Vezi producția",
+        "to": "farm",
+        "farmId": "<farm:hirbovat>",
+        "tab": "productie",
+        "sectionId": "<section:hirbovat/H5>"
+      },
+      "sectionId": "<section:hirbovat/H5>",
+      "section": "H5",
+      "value": 45.3024,
+      "guide": 57.6,
+      "diff": -12.2976,
+      "since": "2026-11-01"
+    }
+  ],
   "latest": [
     {
       "entryId": "<entry:hirbovat/feed_daily/2026-11-18>",

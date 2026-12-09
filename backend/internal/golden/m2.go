@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/alerts"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/calc"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db/dbq"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/farms"
@@ -37,12 +38,14 @@ type GuideLay struct {
 	Guide56     string
 }
 
-// HallLay is a hall's lay % on AsOf and its difference from the farm's lay
-// guide of the day, in points (1 dp each).
+// HallLay is a hall's lay % on AsOf, its difference from the farm's lay
+// guide of the day in points (1 dp each) and the first day of the unbroken
+// run below the guide that ends on AsOf (the alert's "since", M8).
 type HallLay struct {
 	Hall    string
 	Pct     string
 	DiffPts string
+	Since   string
 }
 
 // EggsDay is the farm's day row on AsOf: eggs, incubabile and jos with their
@@ -313,6 +316,18 @@ func layPerHall(ctx context.Context, env Env) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	farm, err := FarmID(ctx, env.DB)
+	if err != nil {
+		return nil, err
+	}
+	set, err := alerts.ForFarm(ctx, env.DB, alerts.Input{Farm: alerts.FarmRef{ID: farm, Name: FarmName}, Today: AsOf, Now: Now})
+	if err != nil {
+		return nil, err
+	}
+	since := map[string]string{}
+	for _, a := range set.Lay {
+		since[a.Hall] = a.Since.String()
+	}
 	out := []HallLay{}
 	for _, t := range s.Tiles {
 		h, ok := t.(farms.HallTile[farms.LayingTileSection])
@@ -325,7 +340,7 @@ func layPerHall(ctx context.Context, env Env) (any, error) {
 			g := lay.Guide.Decimal()
 			guide = &g
 		}
-		out = append(out, HallLay{Hall: h.Hall, Pct: fixed(&pct, 1), DiffPts: fixed(calc.DiffPts(&pct, guide), 1)})
+		out = append(out, HallLay{Hall: h.Hall, Pct: fixed(&pct, 1), DiffPts: fixed(calc.DiffPts(&pct, guide), 1), Since: since[h.Hall]})
 	}
 	return out, nil
 }

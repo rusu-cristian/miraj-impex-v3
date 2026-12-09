@@ -211,10 +211,10 @@ func Rows() []Row {
 		{ID: 13, Name: "guide lay SAPT 59, 53, 56", Milestone: "M2",
 			Want: GuideLay{Guide59: "57.6", DiffToday: "-16.5", StatusToday: calc.Abatere, Guide53: "64.5", Guide56: "61.1"},
 			Got:  guideLay},
-		// Golden 14 is split (M2 Q2): M2 checks the lay per hall; M8 adds
-		// "H5 below guide since 01.11.2026" (alert lay.since) to Want.
-		{ID: 14, Name: "lay per hall 18.11 (alert since: M8)", Milestone: "M2",
-			Want: []HallLay{{Hall: "H5", Pct: "45.3", DiffPts: "-12.3"}, {Hall: "H6", Pct: "34.9", DiffPts: "-22.7"}},
+		// Golden 14 was split (M2 Q2): M2 checked the lay per hall; M8 added
+		// "H5 below guide since 01.11.2026" (alert lay.since) as Since.
+		{ID: 14, Name: "lay per hall 18.11", Milestone: "M2",
+			Want: []HallLay{{Hall: "H5", Pct: "45.3", DiffPts: "-12.3", Since: "2026-11-01"}, {Hall: "H6", Pct: "34.9", DiffPts: "-22.7", Since: "2026-11-01"}},
 			Got:  layPerHall},
 		{ID: 15, Name: "eggs 18.11", Milestone: "M2",
 			Want: EggsDay{Eggs: 5914, Inc: 5308, IncPct: "89.8", Jos: 158, JosPct: "2.7"},
@@ -306,7 +306,12 @@ func Rows() []Row {
 			Want: []Spike{{Section: "H6.1", Sex: "F", Deaths: 4, Mean7: "0.9",
 				Message: "H6.1: 4 găini moarte, de peste 3 ori media pe 7 zile (0,9). Verifică numărătoarea; poți salva."}},
 			Got: mortalitySpikes},
-		{ID: 34, Name: "missing Hrană zilnică H7.1, H7.2", Milestone: "M8"},
+		{ID: 34, Name: "missing Hrană zilnică H7.1, H7.2", Milestone: "M8",
+			Want: []MissingRow{
+				{Farm: FarmName, Section: "H7.1", Entry: "Hrană zilnică", Sex: "F", Date: "2026-11-13"},
+				{Farm: FarmName, Section: "H7.2", Entry: "Hrană zilnică", Sex: "F", Date: "2026-11-13"},
+			},
+			Got: missingRows},
 		{ID: 35, Name: "placement Seria 2026, Telița cycle", Milestone: "M4",
 			Want: SeriesPlacement{Farm: "Telița", Placed: calc.PerSex[int]{F: 28080, M: 3510}, CycleSAPT: [2]int{1, 21}},
 			Got:  seriesPlacement},

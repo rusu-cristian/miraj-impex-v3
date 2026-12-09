@@ -126,7 +126,7 @@ func TestSectionSummarySeeded(t *testing.T) {
 		`{"id":"feedToday","F":159.9977,"M":143.4586,"guideF":157,"guideM":156,"status":"in_norma"}`,
 		// Golden 14: H5 45,3 % vs 57,6 → −12,3 pct.
 		`{"id":"layToday","value":45.3024,"guide":57.6,"diffPts":-12.2976,"status":"abatere","eggs":3872,"halls":1}]`,
-		`"tiles":[],"alerts":[]`,
+		`"tiles":[],"alerts":[{"kind":"lay"`,
 	)
 	if strings.Contains(got, `"feedDaysLeft"`) {
 		t.Errorf("a section has no feed days left: %s", got)

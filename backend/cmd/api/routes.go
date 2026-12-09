@@ -7,6 +7,7 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/auth"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/entries"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/farms"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/home"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/periodtable"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/httpx"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/prices"
@@ -58,6 +59,7 @@ func registerRoutes(r httpx.Router, h *health, authService *auth.Service, hs han
 	hs.reports.Routes(r, authed)      // GET /api/reports/feed
 	hs.series.Routes(r, authed)       // GET /api/series/{id}/page
 	hs.prices.Routes(r, authed)       // GET /api/deliveries, POST /api/deliveries/prices, POST /api/deliveries/prices/undo, PATCH /api/deliveries/{id}/price
+	hs.home.Routes(r, authed)         // GET /api/home
 }
 
 // handlers are the module handlers registerRoutes mounts.
@@ -69,4 +71,5 @@ type handlers struct {
 	reports *reports.Handler
 	series  *series.Handler
 	prices  *prices.Handler
+	home    *home.Handler
 }

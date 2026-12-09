@@ -117,7 +117,8 @@ func TestRoutesRecorded(t *testing.T) {
 		"GET /api/entries/{id}", "PUT /api/entries/{id}", "DELETE /api/entries/{id}",
 		"POST /api/entries/{id}/undo", "POST /api/entries/{id}/restore",
 		"GET /api/reports/feed", "GET /api/series/{id}/page",
-		"GET /api/deliveries", "POST /api/deliveries/prices", "POST /api/deliveries/prices/undo", "PATCH /api/deliveries/{id}/price"}
+		"GET /api/deliveries", "POST /api/deliveries/prices", "POST /api/deliveries/prices/undo", "PATCH /api/deliveries/{id}/price",
+		"GET /api/home"}
 	if !slices.Equal(a.routes, want) {
 		t.Fatalf("routes = %v, want %v", a.routes, want)
 	}

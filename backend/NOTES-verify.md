@@ -1511,3 +1511,92 @@ Also in this section: the statement budget of Zilnic create and update (D2), and
   `Concurrent` in their names (TestConcurrentZilnicSavesHoldTheCount, TestConcurrentPutsSameVersion, TestConcurrentSalesHoldTheCount, TestConcurrentOppositeTransfers), so the job
   covers them and the workflow needs no change.
 - Consequence: the ledger lock test (`internal/ledger/lock_test.go`) is outside the nightly job, as before M7.
+
+## M8
+
+Index of the plan's "verify at implementation" items (plan M8) and where each is recorded:
+1. Zilnic completeness in the window → "Zilnic completeness in the window 10.11–18.11" (T3).
+2. Missing-row figures → "Missing-row figures: alive_end and the day before's g" (T3).
+3. Lay since → "Lay since: H5 and H6 run from 01.11.2026" (T3).
+4. No feed alert on 18.11 → "No feed alert on 18.11" (T3).
+5. Stock lamps → "Stock lamps: no stock alert" (T3).
+6. Window frame and EXPLAIN → "AlertsSectionWindow and AlertsUnpriced plans" (T3).
+7. sqlc output types → "sqlc types of the M8 queries" (T3).
+8. Benchmarks → "M8 latency vs §11.6" (T8, below).
+9. The unpriced set equals golden 29 → "The unpriced set against golden 29" (T3, T8 note).
+Also in this section: the viewer's S2 sub line for a one-farm viewer (T7).
+T3 entries are recorded from `.claude/team/backend/M8-verify-results.md` (T3's run; not re-run here).
+
+### Zilnic completeness in the window 10.11–18.11   status: verified (2026-12-09, T3)
+- SPEC: §5.11 (plan M8, verify item 1)
+- Library / version: PostgreSQL 16 seed database, `AlertsSectionWindow`
+- Checked: every section × sex × day of 10.11–18.11.2026 with birds against the live mortality rows.
+- Finding: pass. 0 section × sex × day with birds and no live mortality row, so there are no Zilnic missing rows.
+  Golden 34 has only Hrană rows (H7.1 ♀ 4 224 and H7.2 ♀ 2 691 on 13.11, `LastG` 155).
+- Consequence: the Zilnic rule is unchanged; the seeded home shows only Hrană rows in Lipsesc date.
+
+### Missing-row figures: alive_end and the day before's g   status: verified (2026-12-09, T3)
+- SPEC: §5.11, §7.7 (plan M8, verify item 2)
+- Checked: the board's "♀ 4 224 în viață · ieri 155 g" (H7.1) and "♀ 2 691" (H7.2) on 13.11.2026 against the T3 query.
+- Finding: the board figures are `alive_end` and the 12.11 typed g (golden 34: 4 224, 2 691, `LastG` 155).
+- Consequence: `Alive` is `alive_end` and `lastG` the day before's typed g, omitted when none.
+
+### Lay since: H5 and H6 run from 01.11.2026       status: verified (2026-12-09, T3)
+- SPEC: §5.12 (plan M8-D7, verify item 3, golden 14)
+- Checked: each hall's run walking back from 18.11 over `periodtable` hall days (one 28-day chunk).
+- Finding: both runs start on 01.11 and last 18 days, with an egg entry every day. H5: 31.10 is 67,3 % vs guide 61,1
+  (above the guide), 01.11 is 57,5 %, the first day below. H6: 31.10 is 60,8 % (−0,3, inside the band), 01.11 is 47,0 %.
+- Consequence: the run rule of M8-D7 gives "sub ghid din 01.11.2026" for both halls, as the board.
+
+### No feed alert on 18.11                         status: verified (2026-12-09, T3)
+- SPEC: §5.12 (plan M8, verify item 4)
+- Finding: the largest feed deviation on 18.11 is −9,6 % (H6.2 ♂, 141 g vs 156 g), under the 10 % threshold.
+- Consequence: no `feed` item on the seed, as the boards.
+
+### Stock lamps: no stock alert                    status: verified (2026-12-09, T3)
+- SPEC: §5.12 (plan M8, verify item 5)
+- Finding: Breeder 2 (13,2 days) and Cocoși (10,4 days) are in norm; the stock alert list is empty.
+- Consequence: no `stock` item on the seed.
+
+### AlertsSectionWindow and AlertsUnpriced plans   status: verified (2026-12-09, T3)
+- SPEC: §11.6 (plan M8-D6, verify item 6)
+- Library / version: PostgreSQL 16, `EXPLAIN (ANALYZE)` on the seed
+- Finding: `AlertsSectionWindow` 29 ms; `AlertsUnpriced` 0.5 ms with an index scan on
+  `feed_delivery_farm_type_date_idx`. No sequential scan on `bird_event`. The equivalence test with
+  `calc.SectionsOnDay` holds on 10.11–18.11 for both farms. The window frame
+  `rows between unbounded preceding and 1 preceding` gives null on the first row (hence the `coalesce`).
+- Consequence: no `0004_*.sql` index migration.
+
+### sqlc types of the M8 queries                    status: verified (2026-12-09, T3)
+- SPEC: §12.3 (plan M8, verify item 7)
+- Library / version: sqlc v1.31.1
+- Finding: `AlertsSectionWindow.Sex` is `dbq.Sex`, `G` is `decimal.NullDecimal`, `AlertsUnpricedRow.ForSex` is `*dbq.Sex`.
+- Consequence: the alert code reads them as such.
+
+### The unpriced set against golden 29             status: verified in part (2026-12-09, T3)
+- SPEC: §5.12 (plan M8-D8, verify item 9)
+- Finding: `AlertsUnpriced` sums to 4 deliveries / 18 160 kg (Breeder 2: 2 · 11 000; Cocoși: 2 · 7 160), 17.02–12.11.2026.
+  The ids were not compared with `prices.BuildUnpriced` in T3; the home and summary goldens (T9) carry the same
+  count and kg.
+
+### S2 viewer sub line for a one-farm viewer       status: open (owner decision, M8; T7)
+- SPEC: §7.7 (proposed)
+- Finding: the viewer of one farm gets the De verificat sub line "4 alerte · Hîrbovăț · 18.11.2026" (`builder.scope`: a caller who is
+  not the owner and has one farm gets its name, else "fermele tale"), while the S2 viewer board shows "4 alerte · fermele tale · 18.11.2026".
+- Consequence: the build follows the T7 rule; the user decides at the end whether a viewer always gets "fermele tale".
+
+### M8 latency vs §11.6                            status: verified (2026-12-09, T8)
+- SPEC: §11.6 (plan M8, verify item 8)
+- Checked: `go test -count=1 -p 1 ./cmd/api -run '^$' -bench 'FarmReads/(home|summary$)' -benchtime 100x`
+  (no `-race`; Apple M5 Max, `TEST_DATABASE_URL` postgres:16), through the whole server, on the seed.
+- Finding:
+
+| Case | p50 ms | p95 ms |
+|---|---|---|
+| home-owner | 146,7 | 153,2 |
+| home-manager | 84,0 | 98,5 |
+| home-vet | 16,0 | 17,4 |
+| home-viewer | 149,0 | 161,1 |
+| summary (now with alerts) | 198,4 | 205,6 |
+
+- Consequence: every p95 is under the 400 ms budget; no index migration and no cut of the farm cards.

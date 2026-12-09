@@ -1,0 +1,184 @@
+{
+  "role": "manager",
+  "header": "Seria 2026 · 18.11.2026 · Hîrbovăț SAPT 59",
+  "alerts": {
+    "sub": "2 alerte · fermele tale · 18.11.2026",
+    "items": [
+      {
+        "kind": "lay",
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "date": "2026-11-18",
+        "sapt": 59,
+        "lamp": "abatere",
+        "title": "H5 · ouat 45,3% · ghid 57,6% · −12,3 pct",
+        "sub": "18.11.2026 · SAPT 59 · sub ghid din 01.11.2026",
+        "link": {
+          "label": "Vezi producția",
+          "to": "farm",
+          "farmId": "<farm:hirbovat>",
+          "tab": "productie",
+          "sectionId": "<section:hirbovat/H5>"
+        },
+        "sectionId": "<section:hirbovat/H5>",
+        "section": "H5",
+        "value": 45.3024,
+        "guide": 57.6,
+        "diff": -12.2976,
+        "since": "2026-11-01"
+      },
+      {
+        "kind": "lay",
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "date": "2026-11-18",
+        "sapt": 59,
+        "lamp": "abatere",
+        "title": "H6 · ouat 34,9% · ghid 57,6% · −22,7 pct",
+        "sub": "18.11.2026 · SAPT 59 · sub ghid din 01.11.2026",
+        "link": {
+          "label": "Vezi producția",
+          "to": "farm",
+          "farmId": "<farm:hirbovat>",
+          "tab": "productie",
+          "sectionId": "<section:hirbovat/H6>"
+        },
+        "sectionId": "<section:hirbovat/H6>",
+        "section": "H6",
+        "value": 34.9179,
+        "guide": 57.6,
+        "diff": -22.6821,
+        "since": "2026-11-01"
+      }
+    ]
+  },
+  "missing": {
+    "sub": "fermele tale · 10:40 · ultimele 7 zile",
+    "rows": [
+      {
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "sectionId": "<section:hirbovat/H7.1>",
+        "section": "H7.1",
+        "form": "feed-daily",
+        "sex": "F",
+        "date": "2026-11-13",
+        "sapt": 58,
+        "alive": {
+          "F": 4224,
+          "M": 0
+        },
+        "lastG": 155,
+        "lamp": "lipsa",
+        "locked": false,
+        "title": "H7.1 · Hrană zilnică ♀ găini",
+        "sub": "13.11.2026 · SAPT 58 · ♀ 4 224 în viață · ieri 155 g",
+        "action": "Completează"
+      },
+      {
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "sectionId": "<section:hirbovat/H7.2>",
+        "section": "H7.2",
+        "form": "feed-daily",
+        "sex": "F",
+        "date": "2026-11-13",
+        "sapt": 58,
+        "alive": {
+          "F": 2691,
+          "M": 0
+        },
+        "lastG": 155,
+        "lamp": "lipsa",
+        "locked": false,
+        "title": "H7.2 · Hrană zilnică ♀ găini",
+        "sub": "13.11.2026 · SAPT 58 · ♀ 2 691 în viață · ieri 155 g",
+        "action": "Completează"
+      }
+    ]
+  },
+  "feedDays": [
+    {
+      "farm": "Hîrbovăț",
+      "type": "Breeder 2",
+      "forSex": "F",
+      "kg": 31664.9,
+      "daysLeft": 13.2367,
+      "avgDaily": 2392.2,
+      "window": [
+        "2026-11-16",
+        "2026-11-18"
+      ],
+      "runOut": "2026-12-01",
+      "lamp": "in_norma"
+    },
+    {
+      "farm": "Hîrbovăț",
+      "type": "Cocoși",
+      "forSex": "M",
+      "kg": 1781,
+      "daysLeft": 10.4193,
+      "avgDaily": 170.9333,
+      "window": [
+        "2026-11-16",
+        "2026-11-18"
+      ],
+      "runOut": "2026-11-28",
+      "lamp": "in_norma"
+    },
+    {
+      "farm": "Telița",
+      "lamp": "oprit",
+      "reason": "fără ciclu deschis",
+      "sub": "ultimul ciclu: Seria 2026, închis pe 28.02.2026"
+    }
+  ],
+  "entryKeys": [
+    {
+      "key": "daily",
+      "label": "Zilnic",
+      "hint": "Mortalitate, sacrificare, ouă",
+      "enabled": true
+    },
+    {
+      "key": "feed-daily",
+      "label": "Hrană zilnică",
+      "hint": "Grame pe găină și cocoș",
+      "enabled": true
+    },
+    {
+      "key": "weighing",
+      "label": "Cântărire",
+      "hint": "Greutate, CV, uniformitate",
+      "enabled": true
+    },
+    {
+      "key": "transfer",
+      "label": "Transfer",
+      "hint": "Între secțiuni sau ferme",
+      "enabled": true
+    },
+    {
+      "key": "sale",
+      "label": "Vânzare",
+      "hint": "Păsări vândute pe secțiuni",
+      "enabled": true
+    },
+    {
+      "key": "delivery",
+      "label": "Livrare hrană",
+      "hint": "Kg pe tip de hrană",
+      "enabled": true
+    }
+  ],
+  "today": [],
+  "asOf": "2026-11-18T10:40:00+02:00"
+}

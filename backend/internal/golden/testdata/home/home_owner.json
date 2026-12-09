@@ -1,0 +1,339 @@
+{
+  "role": "owner",
+  "header": "Seria 2026 · 18.11.2026 · 2 ferme",
+  "track": {
+    "series": {
+      "id": "<series:seria2026>",
+      "name": "Seria 2026"
+    },
+    "saptToday": 59,
+    "lanes": [
+      {
+        "farm": {
+          "id": "<farm:telita>",
+          "name": "Telița"
+        },
+        "cycles": [
+          {
+            "id": "<cycle:telita/2026>",
+            "series": "Seria 2026",
+            "startDate": "2025-10-07",
+            "endDate": "2026-02-28",
+            "open": false,
+            "saptSpan": [
+              1,
+              21
+            ],
+            "type": "growth"
+          }
+        ],
+        "transfers": [
+          {
+            "date": "2026-02-22",
+            "fromFarm": "Telița",
+            "toFarm": "Hîrbovăț",
+            "F": 0,
+            "M": 3024
+          },
+          {
+            "date": "2026-02-25",
+            "fromFarm": "Telița",
+            "toFarm": "Hîrbovăț",
+            "F": 5783,
+            "M": 0
+          },
+          {
+            "date": "2026-02-26",
+            "fromFarm": "Telița",
+            "toFarm": "Hîrbovăț",
+            "F": 7072,
+            "M": 0
+          },
+          {
+            "date": "2026-02-27",
+            "fromFarm": "Telița",
+            "toFarm": "Hîrbovăț",
+            "F": 7027,
+            "M": 0
+          },
+          {
+            "date": "2026-02-28",
+            "fromFarm": "Telița",
+            "toFarm": "Hîrbovăț",
+            "F": 7001,
+            "M": 0
+          }
+        ]
+      },
+      {
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "cycles": [
+          {
+            "id": "<cycle:hirbovat/2026>",
+            "series": "Seria 2026",
+            "startDate": "2026-02-22",
+            "endDate": null,
+            "open": true,
+            "saptSpan": [
+              20,
+              59
+            ],
+            "type": "laying"
+          }
+        ],
+        "transfers": []
+      }
+    ],
+    "today": "2026-11-18"
+  },
+  "alerts": {
+    "sub": "4 alerte · toate fermele · 18.11.2026",
+    "items": [
+      {
+        "kind": "lay",
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "date": "2026-11-18",
+        "sapt": 59,
+        "lamp": "abatere",
+        "title": "H5 · ouat 45,3% · ghid 57,6% · −12,3 pct",
+        "sub": "18.11.2026 · SAPT 59 · sub ghid din 01.11.2026",
+        "link": {
+          "label": "Vezi producția",
+          "to": "farm",
+          "farmId": "<farm:hirbovat>",
+          "tab": "productie",
+          "sectionId": "<section:hirbovat/H5>"
+        },
+        "sectionId": "<section:hirbovat/H5>",
+        "section": "H5",
+        "value": 45.3024,
+        "guide": 57.6,
+        "diff": -12.2976,
+        "since": "2026-11-01"
+      },
+      {
+        "kind": "lay",
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "date": "2026-11-18",
+        "sapt": 59,
+        "lamp": "abatere",
+        "title": "H6 · ouat 34,9% · ghid 57,6% · −22,7 pct",
+        "sub": "18.11.2026 · SAPT 59 · sub ghid din 01.11.2026",
+        "link": {
+          "label": "Vezi producția",
+          "to": "farm",
+          "farmId": "<farm:hirbovat>",
+          "tab": "productie",
+          "sectionId": "<section:hirbovat/H6>"
+        },
+        "sectionId": "<section:hirbovat/H6>",
+        "section": "H6",
+        "value": 34.9179,
+        "guide": 57.6,
+        "diff": -22.6821,
+        "since": "2026-11-01"
+      },
+      {
+        "kind": "missing",
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "date": "2026-11-13",
+        "sapt": 58,
+        "lamp": "lipsa",
+        "title": "H7.1 · hrană ♀ – lipsă",
+        "sub": "13.11.2026 · SAPT 58",
+        "link": {
+          "label": "Deschide secțiunea",
+          "to": "section",
+          "sectionId": "<section:hirbovat/H7.1>"
+        },
+        "sectionId": "<section:hirbovat/H7.1>",
+        "section": "H7.1",
+        "sex": "F",
+        "form": "feed-daily"
+      },
+      {
+        "kind": "missing",
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "date": "2026-11-13",
+        "sapt": 58,
+        "lamp": "lipsa",
+        "title": "H7.2 · hrană ♀ – lipsă",
+        "sub": "13.11.2026 · SAPT 58",
+        "link": {
+          "label": "Deschide secțiunea",
+          "to": "section",
+          "sectionId": "<section:hirbovat/H7.2>"
+        },
+        "sectionId": "<section:hirbovat/H7.2>",
+        "section": "H7.2",
+        "sex": "F",
+        "form": "feed-daily"
+      }
+    ]
+  },
+  "unpriced": {
+    "count": 4,
+    "kg": 18160,
+    "from": "2026-02-17",
+    "note": "Cea mai veche din 17.02.2026. Kg fără preț nu intră în cost.",
+    "byType": [
+      {
+        "farm": "Hîrbovăț",
+        "type": "Breeder 2",
+        "forSex": "F",
+        "count": 2,
+        "kg": 11000
+      },
+      {
+        "farm": "Hîrbovăț",
+        "type": "Cocoși",
+        "forSex": "M",
+        "count": 2,
+        "kg": 7160
+      }
+    ]
+  },
+  "stock": [
+    {
+      "farm": "Hîrbovăț",
+      "type": "Breeder 2",
+      "forSex": "F",
+      "kg": 31664.9,
+      "daysLeft": 13.2367,
+      "avgDaily": 2392.2,
+      "window": [
+        "2026-11-16",
+        "2026-11-18"
+      ],
+      "runOut": "2026-12-01",
+      "lamp": "in_norma"
+    },
+    {
+      "farm": "Hîrbovăț",
+      "type": "Cocoși",
+      "forSex": "M",
+      "kg": 1781,
+      "daysLeft": 10.4193,
+      "avgDaily": 170.9333,
+      "window": [
+        "2026-11-16",
+        "2026-11-18"
+      ],
+      "runOut": "2026-11-28",
+      "lamp": "in_norma"
+    },
+    {
+      "farm": "Telița",
+      "lamp": "oprit",
+      "reason": "fără ciclu deschis",
+      "sub": "ultimul ciclu: Seria 2026, închis pe 28.02.2026"
+    }
+  ],
+  "farms": [
+    {
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț",
+        "type": "laying"
+      },
+      "guide": {
+        "id": "<guide:ross308ouat>",
+        "name": "Ross 308 ouat"
+      },
+      "state": "open",
+      "cycle": {
+        "id": "<cycle:hirbovat/2026>",
+        "series": "Seria 2026",
+        "startDate": "2026-02-22",
+        "endDate": null,
+        "open": true,
+        "saptSpan": [
+          20,
+          59
+        ]
+      },
+      "stats": [
+        {
+          "id": "alive",
+          "F": 12561,
+          "M": 794,
+          "arrivals": {
+            "F": 26883,
+            "M": 3024
+          },
+          "sold": {
+            "F": 12801,
+            "M": 1182
+          }
+        },
+        {
+          "id": "layToday",
+          "value": 41.0837,
+          "guide": 57.6,
+          "diffPts": -16.5163,
+          "status": "abatere",
+          "eggs": 5914,
+          "halls": 2
+        },
+        {
+          "id": "cumMortality",
+          "F": 5.6579,
+          "M": 34.6561,
+          "guideF": 7.25,
+          "status": "in_norma",
+          "note": "(ghid din intrarea în ouat)",
+          "deaths": {
+            "F": 1521,
+            "M": 1048
+          }
+        }
+      ],
+      "empty": null
+    },
+    {
+      "farm": {
+        "id": "<farm:telita>",
+        "name": "Telița",
+        "type": "growth"
+      },
+      "guide": {
+        "id": "<guide:ross308crestere>",
+        "name": "Ross 308 creștere"
+      },
+      "state": "empty",
+      "cycle": {
+        "id": "<cycle:telita/2026>",
+        "series": "Seria 2026",
+        "startDate": "2025-10-07",
+        "endDate": "2026-02-28",
+        "open": false,
+        "saptSpan": [
+          1,
+          21
+        ]
+      },
+      "stats": [],
+      "empty": {
+        "since": "2026-02-28",
+        "label": "Ferma e goală din 28.02.2026. Ultimul ciclu: Seria 2026, SAPT 1–21.",
+        "hint": "Ciclul pornește la prima populare sau transfer."
+      }
+    }
+  ],
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

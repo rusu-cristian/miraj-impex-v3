@@ -1,0 +1,75 @@
+{
+  "role": "vet",
+  "header": "18.11.2026 · Hîrbovăț · SAPT 59",
+  "missing": {
+    "sub": "Hîrbovăț · azi de la 12:00 · ultimele 7 zile",
+    "rows": [
+      {
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "sectionId": "<section:hirbovat/H7.1>",
+        "section": "H7.1",
+        "form": "feed-daily",
+        "sex": "F",
+        "date": "2026-11-13",
+        "sapt": 58,
+        "alive": {
+          "F": 4224,
+          "M": 0
+        },
+        "lastG": 155,
+        "lamp": "lipsa",
+        "locked": true,
+        "tag": "blocat",
+        "title": "H7.1 · Hrană zilnică ♀ găini",
+        "sub": "13.11.2026 · SAPT 58 · zi trecută · o completează managerul"
+      },
+      {
+        "farm": {
+          "id": "<farm:hirbovat>",
+          "name": "Hîrbovăț"
+        },
+        "sectionId": "<section:hirbovat/H7.2>",
+        "section": "H7.2",
+        "form": "feed-daily",
+        "sex": "F",
+        "date": "2026-11-13",
+        "sapt": 58,
+        "alive": {
+          "F": 2691,
+          "M": 0
+        },
+        "lastG": 155,
+        "lamp": "lipsa",
+        "locked": true,
+        "tag": "blocat",
+        "title": "H7.2 · Hrană zilnică ♀ găini",
+        "sub": "13.11.2026 · SAPT 58 · zi trecută · o completează managerul"
+      }
+    ]
+  },
+  "entryKeys": [
+    {
+      "key": "daily",
+      "label": "Zilnic",
+      "hint": "Mortalitate, sacrificare, ouă",
+      "enabled": true
+    },
+    {
+      "key": "feed-daily",
+      "label": "Hrană zilnică",
+      "hint": "Grame pe găină și cocoș",
+      "enabled": true
+    },
+    {
+      "key": "weighing",
+      "label": "Cântărire",
+      "hint": "Greutate, CV, uniformitate",
+      "enabled": true
+    }
+  ],
+  "today": [],
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

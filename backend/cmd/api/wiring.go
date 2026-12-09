@@ -10,6 +10,7 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/entries"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/farms"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/home"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/periodtable"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/config"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/httpx"
@@ -61,6 +62,7 @@ func newApp(cfg config.Config, log *slog.Logger, clock timex.Clock, pools *db.Po
 		reports: reports.NewHandler(reports.NewService(store, clock)),
 		series:  series.NewHandler(series.NewService(store, clock)),
 		prices:  prices.NewHandler(prices.NewService(store, clock, undoKey)),
+		home:    home.NewHandler(home.NewService(store, clock)),
 	})
 
 	return &app{

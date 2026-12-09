@@ -10,6 +10,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/shopspring/decimal"
 
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/alerts"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/auth"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/calc"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db/dbq"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/periodtable"
@@ -33,7 +35,8 @@ import (
 // the Jurnal's LatestRows newest rows of the cycle up to day (Latest, Q10).
 //
 // A farm without a cycle, or a period with no day in the cycle, gives a
-// summary with no readout and empty lists. Alerts are [] (M8). It does not
+// summary with no readout and empty lists. Alerts are the role's alert items
+// for today and an open cycle, else [] (M8, Q5). It does not
 // check the caller's access (the service does, M2 D4); the principal only
 // decides the latest records' actions. ErrFarmNotFound and ErrCycleNotFound
 // name a missing farm or cycle; a period that doesn't apply is calc's error
@@ -45,7 +48,7 @@ func BuildSummary(ctx context.Context, db dbq.DBTX, in Input) (SummaryResponse, 
 // buildSummary is BuildSummary on the farm (sec nil) or on a section's
 // scope (BuildSectionSummary).
 func buildSummary(ctx context.Context, db dbq.DBTX, in Input, sec *section) (SummaryResponse, error) {
-	res := SummaryResponse{Stats: []Stat{}, Tiles: []Tile{}, Alerts: []any{}, Latest: []JournalRow{}}
+	res := SummaryResponse{Stats: []Stat{}, Tiles: []Tile{}, Alerts: []alerts.Item{}, Latest: []JournalRow{}}
 	s, rp, ok, err := loadSummary(ctx, db, in, sec, true)
 	if err != nil || !ok {
 		return res, err
@@ -57,6 +60,9 @@ func buildSummary(ctx context.Context, db dbq.DBTX, in Input, sec *section) (Sum
 	}
 	res.Stats = s.stats()
 	res.Tiles = s.tiles()
+	if res.Alerts, err = s.alertItems(ctx, db, in, sec); err != nil {
+		return SummaryResponse{}, err
+	}
 	var sectionID *uuid.UUID
 	if sec != nil {
 		sectionID = &sec.id
@@ -127,6 +133,7 @@ func loadSummary(ctx context.Context, db dbq.DBTX, in Input, sec *section, reado
 		return summary{}, rp, false, err
 	}
 	s.noFlockCount = legacy
+	s.farm = FarmRef{ID: farm.ID, Name: farm.Name}
 	return s, rp, true, nil
 }
 
@@ -136,6 +143,7 @@ type summary struct {
 	day          timex.Day
 	sapt         int
 	laying       bool
+	farm         FarmRef
 	noFlockCount bool // a past cycle without a flock count (Seria 2025, D52, D54)
 	settings     calc.AppSettings
 	guide        calc.GuideWeeks // nil for a cycle without a guide
@@ -691,3 +699,43 @@ func numPtr(d *decimal.Decimal) *num.Num {
 }
 
 func sexPair(p calc.PerSex[int]) httpx.SexPair[int] { return httpx.SexPair[int]{F: p.F, M: p.M} }
+
+// alertItems is the summary's alerts (M8-D5): the farm's alert set of in.Today
+// for the caller's role, on the farm's view or on the section's (Q6). It is
+// [] unless the summary's day is today and the shown cycle is open (Q5).
+func (s summary) alertItems(ctx context.Context, db dbq.DBTX, in Input, sec *section) ([]alerts.Item, error) {
+	if s.cycle.EndDate != nil || s.day != in.Today {
+		return []alerts.Item{}, nil
+	}
+	var view alerts.View = alerts.ViewFarm
+	if sec != nil {
+		v := alerts.ViewSection{HallID: sec.id, SectionIDs: []uuid.UUID{sec.id}}
+		if sec.hall != nil {
+			v.HallID = sec.hall.ID
+		}
+		if sec.kind == SectionKindHall {
+			rows, err := dbq.New(db).SectionsCompartments(ctx, sec.id)
+			if err != nil {
+				return nil, fmt.Errorf("farms: summary compartments: %w", err)
+			}
+			v.SectionIDs = v.SectionIDs[:0]
+			for _, r := range rows {
+				v.SectionIDs = append(v.SectionIDs, r.ID)
+			}
+		}
+		view = v
+	}
+	role := in.Principal.Role
+	set, err := alerts.ForFarm(ctx, db, alerts.Input{
+		Farm:     alerts.FarmRef{ID: s.farm.ID, Name: s.farm.Name},
+		Today:    in.Today,
+		Now:      in.Now,
+		Settings: &s.settings,
+		// Only the farm view shows the unpriced kind (Q6).
+		WithUnpriced: role == auth.Owner && sec == nil,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return set.Items(role, view), nil
+}

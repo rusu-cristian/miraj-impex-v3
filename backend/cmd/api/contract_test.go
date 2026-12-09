@@ -219,6 +219,16 @@ var nullableFields = map[string]bool{
 	"alive":                          true,
 	"track.lanes[].cycles[].endDate": true,
 
+	// GET /api/home (§7.7, M8): no active series (track); no unpriced
+	// delivery (the oldest date); a feed type for both sexes; the manager's
+	// Hrană rows as the stock rows above.
+	"track":                    true,
+	"unpriced.from":            true,
+	"unpriced.byType[].forSex": true,
+	"feedDays[].forSex":        true,
+	"feedDays[].daysLeft":      true,
+	"feedDays[].runOut":        true,
+
 	// GET /api/bootstrap (§7.2).
 	"farms[].guide":      true,
 	"farms[].openCycle":  true,
@@ -1760,6 +1770,12 @@ func BenchmarkFarmReads(b *testing.B) {
 		{name: "delete", method: http.MethodDelete, path: correctedPath, body: deleteBody, before: ensureLive},
 		{name: "restore", method: http.MethodPost, path: correctedPath + "/restore", body: `{}`, before: deleteCorrected},
 	}...)
+	// M8: Acasă of each role (§11.6), on the seed before the writes above.
+	for _, h := range []struct{ name, login string }{
+		{"home-owner", "proprietar"}, {"home-manager", "ion.rusu"}, {"home-vet", "dr.ceban"}, {"home-viewer", "observator"},
+	} {
+		runBenchCases(b, s, seededSession(b, s, h.login).token, []benchCase{{name: h.name, path: "/api/home"}})
+	}
 	runBenchCases(b, s, owner.token, cases)
 }
 
@@ -2298,5 +2314,68 @@ func TestM7SaleFormOnEmptyFarm(t *testing.T) {
 	noNullLists(t, "sale form of Telița", r.body)
 	if snakeKey.MatchString(r.body) {
 		t.Errorf("sale form of Telița: a snake_case key in %s", r.body)
+	}
+}
+
+// TestM8HomeContract: GET /api/home answers each seeded role (owner, manager
+// Ion Rusu, vet Dr. Ceban, viewer) with no null list, no snake_case key and
+// asOf; a viewer's and a vet's body has no price key (D2); any query
+// parameter is 400 VALIDATION with its name as issues[0].path (Q15). The farm
+// summary's alerts carry no unpriced item for the viewer and no missing or
+// unpriced item for the manager (§7.7, D89).
+func TestM8HomeContract(t *testing.T) {
+	t.Parallel()
+	s := newSeededStack(t)
+	hirb := seededFarm(t, s, "hirbovat").String()
+	for _, login := range []string{"proprietar", "ion.rusu", "dr.ceban", "observator"} {
+		u := seededSession(t, s, login)
+		t.Run(login, func(t *testing.T) {
+			t.Parallel()
+			r := s.do(t, call{method: http.MethodGet, path: "/api/home", cookie: u.token})
+			if r.status != http.StatusOK {
+				t.Fatalf("GET /api/home as %s: %s, want 200", login, r)
+			}
+			noNullLists(t, "home as "+login, r.body)
+			if snakeKey.MatchString(r.body) {
+				t.Errorf("home as %s: a snake_case key in %s", login, r.body)
+			}
+			var b struct {
+				AsOf string `json:"asOf"`
+			}
+			if err := json.Unmarshal([]byte(r.body), &b); err != nil || b.AsOf == "" {
+				t.Errorf("home as %s: asOf %q (%v), want it present", login, b.AsOf, err)
+			}
+			if login == "observator" || login == "dr.ceban" {
+				noPrices(t, "home as "+login, r)
+			}
+			wantBody(t, "home with farmId as "+login,
+				s.do(t, call{method: http.MethodGet, path: "/api/home?farmId=" + hirb, cookie: u.token}),
+				http.StatusBadRequest, bodyIssue("farmId", httpx.IssueUnknownField))
+		})
+	}
+
+	kinds := func(t *testing.T, login string) []string {
+		t.Helper()
+		u := seededSession(t, s, login)
+		r := s.do(t, call{method: http.MethodGet, path: "/api/farms/" + hirb + "/summary", cookie: u.token})
+		if r.status != http.StatusOK {
+			t.Fatalf("summary as %s: %s, want 200", login, r)
+		}
+		b := decodeBody[struct {
+			Alerts []struct {
+				Kind string `json:"kind"`
+			} `json:"alerts"`
+		}](t, r)
+		var out []string
+		for _, a := range b.Alerts {
+			out = append(out, a.Kind)
+		}
+		return out
+	}
+	if got := kinds(t, "observator"); slices.Contains(got, "unpriced") || len(got) == 0 {
+		t.Errorf("summary alerts of the viewer: kinds %q, want some and no unpriced", got)
+	}
+	if got := kinds(t, "ion.rusu"); slices.Contains(got, "unpriced") || slices.Contains(got, "missing") || len(got) == 0 {
+		t.Errorf("summary alerts of the manager: kinds %q, want some and no missing or unpriced", got)
 	}
 }

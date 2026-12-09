@@ -102,14 +102,19 @@ func TestBuildSummaryStatements(t *testing.T) {
 	head := []string{"FarmsGetFarm", "CalcFarmCycles"}
 	// The open cycle up to today adds the stock and days left (M3 D10).
 	stock := []string{"CalcStockEnd", "CalcFeedDayComplete", "CalcConsumption"}
+	// The owner's alert set of an open cycle today (M8): its own reads.
+	alerts := []string{
+		"AlertsUnpriced", "CalcFarmCycles", "AlertsSectionWindow", "CalcGuideWeeks", "PeriodTableDays",
+		"CalcStockEnd", "CalcFeedDayComplete", "CalcConsumption",
+	}
 	latest := []string{"JournalPage"}
 	t.Run("laying, whole cycle", func(t *testing.T) {
-		run(t, f.input(owner(), f.hirbovat, nil), slices.Concat(head, reads, stock, latest)...)
+		run(t, f.input(owner(), f.hirbovat, nil), slices.Concat(head, reads, stock, alerts, latest)...)
 	})
 	t.Run("laying, weeks:4", func(t *testing.T) {
 		in := f.input(owner(), f.hirbovat, nil)
 		in.Period = calc.Period{Kind: calc.PeriodWeeks, Weeks: 4}
-		run(t, in, slices.Concat(head, reads, stock, latest)...)
+		run(t, in, slices.Concat(head, reads, stock, alerts, latest)...)
 	})
 	t.Run("laying, interval ending yesterday", func(t *testing.T) {
 		in := f.input(owner(), f.hirbovat, nil)
@@ -151,10 +156,20 @@ func TestBuildSectionSummaryStatements(t *testing.T) {
 	head := []string{"SectionsGet", "FarmsGetFarm", "CalcFarmCycles"}
 	reads := []string{
 		"CalcSettings", "CalcGuideWeeks", "PeriodTableDays",
-		"SectionsScopeBase", "SectionsScopeRemovals", "SectionsScopeLatestWeighings", "CalcEmptySince", "JournalPage",
+		"SectionsScopeBase", "SectionsScopeRemovals", "SectionsScopeLatestWeighings", "CalcEmptySince",
 	}
-	t.Run("hall", func(t *testing.T) { run(t, f.sectionInput(owner(), "H5", nil), slices.Concat(head, reads)...) })
-	t.Run("compartment", func(t *testing.T) { run(t, f.sectionInput(owner(), "H5.1", nil), slices.Concat(head, reads)...) })
+	// The farm's alert set without the unpriced read (a section shows none, Q6).
+	alerts := []string{
+		"CalcFarmCycles", "AlertsSectionWindow", "CalcGuideWeeks", "PeriodTableDays",
+		"CalcStockEnd", "CalcFeedDayComplete", "CalcConsumption",
+	}
+	latest := []string{"JournalPage"}
+	t.Run("hall", func(t *testing.T) {
+		run(t, f.sectionInput(owner(), "H5", nil), slices.Concat(head, reads, []string{"SectionsCompartments"}, alerts, latest)...)
+	})
+	t.Run("compartment", func(t *testing.T) {
+		run(t, f.sectionInput(owner(), "H5.1", nil), slices.Concat(head, reads, alerts, latest)...)
+	})
 	t.Run("unknown section", func(t *testing.T) {
 		in := f.sectionInput(owner(), "H5", nil)
 		in.SectionID = f.cycT

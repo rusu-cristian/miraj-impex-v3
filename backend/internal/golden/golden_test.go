@@ -47,9 +47,13 @@ var m5Rows = []int{33, 37}
 // m6Rows are the goldens of M6: golden 32, moved from M9 (plan M6 Q14).
 var m6Rows = []int{32}
 
+// m8Rows are the goldens of M8: SPEC §12.6 "34" (the lay "since" of golden 14
+// stays M2's row).
+var m8Rows = []int{34}
+
 // implementedMilestones are the milestones done so far: each of their rows
 // must have Got, except the deferred ones.
-var implementedMilestones = map[string]bool{"M1": true, "M2": true, "M3": true, "M4": true, "M5": true, "M6": true}
+var implementedMilestones = map[string]bool{"M1": true, "M2": true, "M3": true, "M4": true, "M5": true, "M6": true, "M8": true}
 
 // deferredRows are rows of an implemented milestone that may still lack Got,
 // with the reason. None at M6.
@@ -126,7 +130,7 @@ func TestRegistry(t *testing.T) {
 	if problems := checkRegistry(rows); len(problems) > 0 {
 		t.Fatalf("registry problems:\n%s", strings.Join(problems, "\n"))
 	}
-	var m1, m2, m3, m4, m5, m6, implemented []int
+	var m1, m2, m3, m4, m5, m6, m8, implemented []int
 	for i, r := range rows {
 		if r.ID != i+1 {
 			t.Errorf("row %d has id %d: rows are in id order", i, r.ID)
@@ -146,6 +150,8 @@ func TestRegistry(t *testing.T) {
 			m5 = append(m5, r.ID)
 		case "M6":
 			m6 = append(m6, r.ID)
+		case "M8":
+			m8 = append(m8, r.ID)
 		}
 		if r.Got != nil {
 			implemented = append(implemented, r.ID)
@@ -169,11 +175,13 @@ func TestRegistry(t *testing.T) {
 	if diff := cmp.Diff(m6Rows, m6); diff != "" {
 		t.Errorf("M6 rows differ from SPEC §12.6 (-want +got):\n%s", diff)
 	}
-	// Rows 1–33, 35, 37 and 38 (M6): 36 goldens; 34 and 36 are skipped
-	// (M8, M10).
-	want := slices.Sorted(slices.Values(slices.Concat(m1Rows, m2Rows, m3Rows, m4Rows, m5Rows, m6Rows)))
-	if diff := cmp.Diff(want, implemented); diff != "" || len(implemented) != 36 {
-		t.Errorf("implemented rows at M6 (%d, want 36; -want +got):\n%s", len(implemented), diff)
+	if diff := cmp.Diff(m8Rows, m8); diff != "" {
+		t.Errorf("M8 rows differ from SPEC §12.6 (-want +got):\n%s", diff)
+	}
+	// Rows 1–35, 37 and 38 (M8): 37 goldens; 36 is skipped (M10).
+	want := slices.Sorted(slices.Values(slices.Concat(m1Rows, m2Rows, m3Rows, m4Rows, m5Rows, m6Rows, m8Rows)))
+	if diff := cmp.Diff(want, implemented); diff != "" || len(implemented) != 37 {
+		t.Errorf("implemented rows at M8 (%d, want 37; -want +got):\n%s", len(implemented), diff)
 	}
 }
 
@@ -532,6 +540,19 @@ func TestGoldenRowsOnHandBuiltLedger(t *testing.T) {
 	env := golden.Env{DB: newLedger(t).d.App}
 	ps := func(f, m int) calc.PerSex[int] { return calc.PerSex[int]{F: f, M: m} }
 	pss := func(f, m string) calc.PerSex[string] { return calc.PerSex[string]{F: f, M: m} }
+	zilnic := func(section, date string) golden.MissingRow {
+		return golden.MissingRow{Farm: "Hîrbovăț", Section: section, Entry: "Zilnic", Date: date}
+	}
+	feed := func(section, sex, date string) golden.MissingRow {
+		return golden.MissingRow{Farm: "Hîrbovăț", Section: section, Entry: "Hrană zilnică", Sex: sex, Date: date}
+	}
+	// ordinaryGap is a day with no mortality for H5.1 ♂ and H5.2 and no feed.
+	ordinaryGap := func(date string) []golden.MissingRow {
+		return []golden.MissingRow{
+			zilnic("H5.1", date), feed("H5.1", "F", date), feed("H5.1", "M", date),
+			zilnic("H5.2", date), feed("H5.2", "F", date),
+		}
+	}
 	cycleOnly := map[int]bool{1: true, 2: true, 3: true, 4: true, 25: true}
 	want := map[int]any{
 		5: ps(68, 5),
@@ -581,6 +602,17 @@ func TestGoldenRowsOnHandBuiltLedger(t *testing.T) {
 			},
 			Total: golden.CostTotal{Lei: "711", PerBird: "5.78", PerEgg: "2.26", ExcludedKg: "110"},
 		},
+		// Golden 34 (§5.11) on the ledger: three section × sex rows have birds on
+		// every day of 11–18.11 (H5.1 ♀ ♂, H5.2 ♀; H5.2 ♂ and H6.1 never do).
+		// Hrană zilnică is entered on 12.11 and 18.11 only. Mortality is entered
+		// for H5.1 ♀ on 12, 17, 18.11 and ♂ on 12.11, and never for H5.2, so Zilnic
+		// is missing for H5.1 except on 12.11 and for H5.2 on every day.
+		34: slices.Concat(
+			[]golden.MissingRow{zilnic("H5.1", "2026-11-18"), zilnic("H5.2", "2026-11-18")},
+			ordinaryGap("2026-11-17"), ordinaryGap("2026-11-16"), ordinaryGap("2026-11-15"), ordinaryGap("2026-11-14"), ordinaryGap("2026-11-13"),
+			[]golden.MissingRow{zilnic("H5.2", "2026-11-12")},
+			ordinaryGap("2026-11-11"),
+		),
 		35: golden.SeriesPlacement{Farm: "Telița", Placed: ps(110, 13), CycleSAPT: [2]int{1, 21}},
 
 		33: []golden.Spike{{Section: "H5.1", Sex: "F", Deaths: 1, Mean7: "0.0",

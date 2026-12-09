@@ -59,7 +59,7 @@ func TestBuildSectionSummary(t *testing.T) {
 		`{"id":"feedToday","F":160,"M":144,"guideF":157,"guideM":156,"status":"in_norma"}`,
 		// 40 eggs ÷ 85 hens; one egg unit.
 		`{"id":"layToday","value":47.0588,"guide":57.6,"diffPts":-10.5412,"status":"abatere","eggs":40,"halls":1}]`,
-		`"tiles":[],"alerts":[],"latest":[{"entryId":`,
+		`"tiles":[],"alerts":[{"kind":"lay"`,
 	)
 	if strings.Contains(got, `"feedDaysLeft"`) || strings.Contains(got, `"hall":"`) {
 		t.Errorf("a hall's summary has no feed days left and names no hall: %s", got)

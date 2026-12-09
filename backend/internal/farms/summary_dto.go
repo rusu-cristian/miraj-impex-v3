@@ -1,6 +1,7 @@
 package farms
 
 import (
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/alerts"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/calc"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/httpx"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/num"
@@ -16,15 +17,17 @@ import (
 // SummaryResponse is the Rezumat summary of a farm, or of a section or hall
 // (GET /api/sections/{id}/summary, plan M6-D10: no tiles, no feed days
 // left). Stats and Tiles are heterogeneous lists (keyed by id / by shape)
-// of the typed items below. Alerts are M8: [] until then (M2 Q3). Latest
+// of the typed items below. Alerts are the §5.11 / §5.12 alert items of the
+// caller's role (M8-D5), [] unless the summary is of today and of an open
+// cycle (M8 Q5). Latest
 // are the Jurnal's newest rows of the shown cycle up to the period's last
 // day (§5.13, Q10; a section's: the rows touching it).
 type SummaryResponse struct {
-	Readout *Readout     `json:"readout"` // null without a value to show (no cycle, no egg entry, no weighing)
-	Stats   []Stat       `json:"stats"`
-	Tiles   []Tile       `json:"tiles"`
-	Alerts  []any        `json:"alerts"`
-	Latest  []JournalRow `json:"latest"`
+	Readout *Readout      `json:"readout"` // null without a value to show (no cycle, no egg entry, no weighing)
+	Stats   []Stat        `json:"stats"`
+	Tiles   []Tile        `json:"tiles"`
+	Alerts  []alerts.Item `json:"alerts"`
+	Latest  []JournalRow  `json:"latest"`
 }
 
 // Stat is one item of SummaryResponse.Stats: AliveStat, CumMortalityStat,

@@ -385,7 +385,119 @@
       "label": "goală din 14.11.2026 · H7.1, H7.2"
     }
   ],
-  "alerts": [],
+  "alerts": [
+    {
+      "kind": "lay",
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț"
+      },
+      "date": "2026-11-18",
+      "sapt": 59,
+      "lamp": "abatere",
+      "title": "H5 · ouat 45,3% · ghid 57,6% · −12,3 pct",
+      "sub": "18.11.2026 · SAPT 59 · sub ghid din 01.11.2026",
+      "link": {
+        "label": "Vezi producția",
+        "to": "farm",
+        "farmId": "<farm:hirbovat>",
+        "tab": "productie",
+        "sectionId": "<section:hirbovat/H5>"
+      },
+      "sectionId": "<section:hirbovat/H5>",
+      "section": "H5",
+      "value": 45.3024,
+      "guide": 57.6,
+      "diff": -12.2976,
+      "since": "2026-11-01"
+    },
+    {
+      "kind": "lay",
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț"
+      },
+      "date": "2026-11-18",
+      "sapt": 59,
+      "lamp": "abatere",
+      "title": "H6 · ouat 34,9% · ghid 57,6% · −22,7 pct",
+      "sub": "18.11.2026 · SAPT 59 · sub ghid din 01.11.2026",
+      "link": {
+        "label": "Vezi producția",
+        "to": "farm",
+        "farmId": "<farm:hirbovat>",
+        "tab": "productie",
+        "sectionId": "<section:hirbovat/H6>"
+      },
+      "sectionId": "<section:hirbovat/H6>",
+      "section": "H6",
+      "value": 34.9179,
+      "guide": 57.6,
+      "diff": -22.6821,
+      "since": "2026-11-01"
+    },
+    {
+      "kind": "missing",
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț"
+      },
+      "date": "2026-11-13",
+      "sapt": 58,
+      "lamp": "lipsa",
+      "title": "H7.1 · hrană ♀ – lipsă",
+      "sub": "13.11.2026 · SAPT 58",
+      "link": {
+        "label": "Deschide secțiunea",
+        "to": "section",
+        "sectionId": "<section:hirbovat/H7.1>"
+      },
+      "sectionId": "<section:hirbovat/H7.1>",
+      "section": "H7.1",
+      "sex": "F",
+      "form": "feed-daily"
+    },
+    {
+      "kind": "missing",
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț"
+      },
+      "date": "2026-11-13",
+      "sapt": 58,
+      "lamp": "lipsa",
+      "title": "H7.2 · hrană ♀ – lipsă",
+      "sub": "13.11.2026 · SAPT 58",
+      "link": {
+        "label": "Deschide secțiunea",
+        "to": "section",
+        "sectionId": "<section:hirbovat/H7.2>"
+      },
+      "sectionId": "<section:hirbovat/H7.2>",
+      "section": "H7.2",
+      "sex": "F",
+      "form": "feed-daily"
+    },
+    {
+      "kind": "unpriced",
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț"
+      },
+      "date": "2026-11-18",
+      "lamp": "informatie",
+      "title": "Hrană · 4 livrări fără preț · 18 160 kg",
+      "sub": "17.02–12.11.2026 · așteaptă prețul",
+      "link": {
+        "label": "Adaugă prețurile",
+        "to": "prices"
+      },
+      "count": 4,
+      "kg": 18160,
+      "from": "2026-02-17",
+      "to": "2026-11-12"
+    }
+  ],
   "latest": [
     {
       "entryId": "<entry:hirbovat/sale/2026-11-18>",

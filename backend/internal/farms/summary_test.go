@@ -153,13 +153,13 @@ func TestBuildSummaryLayingFarm(t *testing.T) {
 			`{"hall":"H6","sections":[{"code":"H6.1","alive":{"F":5,"M":10},"deathsWeek":{"F":0,"M":0},"gToday":{"F":200,"M":140},"weight":null,"lamps":["abatere"],"layHall":60}]},`+
 			`{"hall":"H7","emptySince":"2026-11-14","label":"goală din 14.11.2026 · H7"}]`,
 		// The latest records are the Jurnal's (TestBuildSummaryLatest).
-		`"alerts":[],"latest":[{"entryId":`,
+		`"latest":[{"entryId":`, // the alerts are M8's (TestSummaryAlertsSeeded)
 	)
 
 	// Before 12:00 the gap is not shown yet (missing.from_hour).
 	in := f.input(owner(), f.hirbovat, nil)
 	in.Now = time.Date(2026, time.November, 18, 11, 59, 0, 0, timex.Chisinau)
-	if got := f.summaryJSON(t, in); strings.Contains(got, `"lipsa"`) {
+	if got := f.summaryJSON(t, in); strings.Contains(beforeAlerts(got), `"lipsa"`) {
 		t.Errorf("lipsă before missing.from_hour: %s", got)
 	}
 
@@ -370,6 +370,7 @@ func TestBuildSummaryWithoutGuide(t *testing.T) {
 	)
 	// The feed days left compare no guide: their own lamps are left out here.
 	got = regexp.MustCompile(`\{"id":"feedDaysLeft".*?\]\}`).ReplaceAllString(got, "")
+	got = beforeAlerts(got)
 	if strings.Contains(got, `"abatere"`) || strings.Contains(got, `"status"`) {
 		t.Errorf("no guide, no comparison: %s", got)
 	}
@@ -573,4 +574,11 @@ func TestSummaryHandler(t *testing.T) {
 			}
 		})
 	}
+}
+
+// beforeAlerts is the summary JSON up to its alerts: the readout, stats and
+// tiles, whose lamps these tests look at (the alerts carry their own).
+func beforeAlerts(got string) string {
+	before, _, _ := strings.Cut(got, `"alerts":`)
+	return before
 }

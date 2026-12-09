@@ -1225,3 +1225,80 @@ func TestM7FarmTypePanics(t *testing.T) {
 	}()
 	_ = farmTypeWord(dbq.FarmType("bogus"))
 }
+
+// TestM8Strings checks the M8 copy against its examples (boards and SPEC §5.11,
+// §5.12, §7.7). U+202F is the thousands space, U+2212 the minus, U+2013 the dash.
+func TestM8Strings(t *testing.T) {
+	dec := decimal.RequireFromString
+	nov18 := mustDay(t, "2026-11-18")
+	nov13 := mustDay(t, "2026-11-13")
+	lastG := decimal.NewFromInt(155)
+	h5Sapt59 := 59
+	for _, tc := range []struct{ name, got, want string }{
+		{"AlertLayTitle", AlertLayTitle("H5", dec("45.3"), dec("57.6"), dec("-12.3")), "H5 · ouat 45,3% · ghid 57,6% · −12,3 pct"},
+		{"AlertLaySub", AlertLaySub(nov18, 59, mustDay(t, "2026-11-01")), "18.11.2026 · SAPT 59 · sub ghid din 01.11.2026"},
+		{"AlertFeedTitle", AlertFeedTitle("H5.2", "M", dec("173"), dec("156"), dec("11")), "H5.2 ♂ · 173 g · ghid 156 g · +11%"},
+		{"AlertDaySub", AlertDaySub(nov18, 59), "18.11.2026 · SAPT 59"},
+		{"AlertMissingFeedTitle", AlertMissingFeedTitle("H7.1", "F"), "H7.1 · hrană ♀ – lipsă"},
+		{"AlertMissingDailyTitle", AlertMissingDailyTitle("H5.1"), "H5.1 · zilnic – lipsă"},
+		{"AlertStockDaysTitle", AlertStockDaysTitle("Breeder 2", dec("3.8")), "Breeder 2 · 3,8 zile"},
+		{"AlertStockDaysSub", AlertStockDaysSub(nov18, mustDay(t, "2026-11-22")), "18.11.2026 · se termină 22.11.2026"},
+		{"AlertStockNegativeTitle", AlertStockNegativeTitle("Breeder 2", dec("-1240")), "Breeder 2 · stoc −1 240 kg · sub 0"},
+		{"AlertStockNegativeSub", AlertStockNegativeSub(nov18), "18.11.2026 · consumul depășește livrările"},
+		{"AlertUnpricedTitle plural", AlertUnpricedTitle(4, dec("18160")), "Hrană · 4 livrări fără preț · 18 160 kg"},
+		{"AlertUnpricedTitle singular", AlertUnpricedTitle(1, dec("9000")), "Hrană · 1 livrare fără preț · 9 000 kg"},
+		{"AlertUnpricedSub", AlertUnpricedSub(mustDay(t, "2026-02-17"), mustDay(t, "2026-11-12")), "17.02–12.11.2026 · așteaptă prețul"},
+		{"LinkSeeProduction", LinkSeeProduction(), "Vezi producția"},
+		{"LinkSeeFeed", LinkSeeFeed(), "Vezi hrana"},
+		{"LinkOpenSection", LinkOpenSection(), "Deschide secțiunea"},
+		{"LinkOpenStock", LinkOpenStock(), "Deschide stocul"},
+		{"LinkAddPrices", LinkAddPrices(), "Adaugă prețurile"},
+		{"AlertsNone", AlertsNone(), "nimic de verificat"},
+		{"AlertsEmptyFarm", AlertsEmptyFarm("Telița", mustDay(t, "2026-02-28")), "Telița e goală din 28.02.2026; alertele apar cu ciclul nou."},
+		{"AlertsSub plural", AlertsSub(4, ScopeAllFarms(), nov18), "4 alerte · toate fermele · 18.11.2026"},
+		{"AlertsSub singular", AlertsSub(1, ScopeYourFarms(), nov18), "1 alertă · fermele tale · 18.11.2026"},
+		{"AlertsSub empty manager", AlertsSub(0, "Telița", nov18), "Telița · 18.11.2026"},
+		{"MissingFeedTitle hens", MissingFeedTitle("H7.1", "F"), "H7.1 · Hrană zilnică ♀ găini"},
+		{"MissingFeedTitle roosters", MissingFeedTitle("H7.2", "M"), "H7.2 · Hrană zilnică ♂ cocoși"},
+		{"MissingDailyTitle", MissingDailyTitle("H5.1"), "H5.1 · Zilnic"},
+		{"MissingFeedSub with lastG", MissingFeedSub(nov13, 58, "F", 4224, &lastG), "13.11.2026 · SAPT 58 · ♀ 4 224 în viață · ieri 155 g"},
+		{"MissingFeedSub without lastG", MissingFeedSub(nov13, 58, "F", 4224, nil), "13.11.2026 · SAPT 58 · ♀ 4 224 în viață"},
+		{"MissingDailySub", MissingDailySub(nov13, 58, 4224, 120), "13.11.2026 · SAPT 58 · ♀ 4 224 · ♂ 120 în viață"},
+		{"MissingLockedSub", MissingLockedSub(nov13, 58), "13.11.2026 · SAPT 58 · zi trecută · o completează managerul"},
+		{"MissingLockedTag", MissingLockedTag(), "blocat"},
+		{"MissingAction", MissingAction(), "Completează"},
+		{"MissingNone", MissingNone(), "nimic lipsă"},
+		{"MissingEmptyFarm", MissingEmptyFarm("Telița", mustDay(t, "2026-02-28")), "Telița e goală din 28.02.2026. Aici apar doar secțiunile cu păsări."},
+		{"MissingSub from hour", MissingSub("Hîrbovăț", time.Date(2026, 11, 18, 12, 30, 0, 0, timex.Chisinau), 12, true, 7), "Hîrbovăț · azi de la 12:00 · ultimele 7 zile"},
+		{"MissingSub before hour", MissingSub("Hîrbovăț", time.Date(2026, 11, 18, 10, 40, 0, 0, timex.Chisinau), 12, false, 7), "Hîrbovăț · 10:40 · ultimele 7 zile"},
+		{"HomeHeaderVet", HomeHeaderVet(nov18, []HeaderFarm{{Name: "Hîrbovăț", Sapt: &h5Sapt59}}), "18.11.2026 · Hîrbovăț · SAPT 59"},
+		{"HomeHeaderVet farm without cycle", HomeHeaderVet(nov18, []HeaderFarm{{Name: "Telița"}}), "18.11.2026 · Telița"},
+		{"HomeHeaderVet several farms", HomeHeaderVet(nov18, []HeaderFarm{{Name: "Hîrbovăț", Sapt: &h5Sapt59}, {Name: "Telița"}}), "18.11.2026 · Hîrbovăț · SAPT 59 · Telița"},
+		{"HomeHeaderManager", HomeHeaderManager("Seria 2026", nov18, []HeaderFarm{{Name: "Hîrbovăț", Sapt: &h5Sapt59}}), "Seria 2026 · 18.11.2026 · Hîrbovăț SAPT 59"},
+		{"HomeHeaderEmpty", HomeHeaderEmpty("Telița", nov18), "Telița · 18.11.2026"},
+		{"HomeHeaderOwner plural", HomeHeaderOwner("Seria 2026", nov18, 2), "Seria 2026 · 18.11.2026 · 2 ferme"},
+		{"HomeHeaderOwner singular", HomeHeaderOwner("Seria 2026", nov18, 1), "Seria 2026 · 18.11.2026 · 1 fermă"},
+		{"HomeHeaderOwner no series", HomeHeaderOwner("", nov18, 2), "18.11.2026 · 2 ferme"},
+		{"EntryKeyDaily", EntryKeyDaily(), "Zilnic"},
+		{"EntryHintDaily", EntryHintDaily(), "Mortalitate, sacrificare, ouă"},
+		{"EntryKeyFeedDaily", EntryKeyFeedDaily(), "Hrană zilnică"},
+		{"EntryHintFeedDaily", EntryHintFeedDaily(), "Grame pe găină și cocoș"},
+		{"EntryKeyWeighing", EntryKeyWeighing(), "Cântărire"},
+		{"EntryHintWeighing", EntryHintWeighing(), "Greutate, CV, uniformitate"},
+		{"EntryKeyTransfer", EntryKeyTransfer(), "Transfer"},
+		{"EntryHintTransfer", EntryHintTransfer(), "Între secțiuni sau ferme"},
+		{"EntryKeySale", EntryKeySale(), "Vânzare"},
+		{"EntryHintSale", EntryHintSale(), "Păsări vândute pe secțiuni"},
+		{"EntryKeyDelivery", EntryKeyDelivery(), "Livrare hrană"},
+		{"EntryHintDelivery", EntryHintDelivery(), "Kg pe tip de hrană"},
+		{"EntryKeysEmptyFarm", EntryKeysEmptyFarm("Telița", mustDay(t, "2026-02-28")), "Telița e goală din 28.02.2026. Intrările se deschid cu ciclul nou."},
+		{"UnpricedOldest", UnpricedOldest(mustDay(t, "2026-02-17")), "Cea mai veche din 17.02.2026. Kg fără preț nu intră în cost."},
+		{"UnpricedAllPriced", UnpricedAllPriced(), "Toate livrările au preț."},
+		{"NoFarmAccess", NoFarmAccess(), "Nu ai acces la nicio fermă."},
+		{"NoFarmAccessHint", NoFarmAccessHint(), "Cere proprietarului să te adauge la ferma la care lucrezi."},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, tc.got, tc.want)
+		}
+	}
+}

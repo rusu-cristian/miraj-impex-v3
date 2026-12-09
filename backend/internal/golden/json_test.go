@@ -30,6 +30,7 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/entries"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/farms"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/golden"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/home"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/periodtable"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/httpx"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/messages"
@@ -623,6 +624,9 @@ func TestViewerResponsesHaveNoPricesOrNullLists(t *testing.T) {
 		},
 		"series page Seria 2026": func(*testing.T) (any, error) { return f.seriesPage(ctx, viewer, f.seria2026) },
 		"series page Seria 2025": func(*testing.T) (any, error) { return f.seriesPage(ctx, viewer, f.seria2025) },
+		"home": func(*testing.T) (any, error) {
+			return home.Build(ctx, f.db, home.Input{Principal: viewer, Today: golden.AsOf, Now: golden.Now})
+		},
 	}
 	for _, tc := range f.tableCases() {
 		if strings.Contains(tc.query, f.telita.String()) {
@@ -649,6 +653,41 @@ func TestViewerResponsesHaveNoPricesOrNullLists(t *testing.T) {
 			}
 			if len(found) > 0 {
 				t.Errorf("a viewer response carries prices %q", found)
+			}
+		})
+	}
+}
+
+// TestVetHomeHasNoPricesOrNullLists builds GET /api/home for a vet of
+// Hîrbovăț, for a vet of the empty Telița and for a vet without farms, and
+// walks it as the viewer's responses are: no price field (D200) and no null
+// list (§7.0a).
+func TestVetHomeHasNoPricesOrNullLists(t *testing.T) {
+	f := newFixture(t)
+	vets := map[string]auth.Principal{
+		"vet of Hîrbovăț":   vet(f.hirbovat),
+		"vet of Telița":     vet(f.telita),
+		"vet without farms": vet(),
+	}
+	for name, p := range vets {
+		t.Run(name, func(t *testing.T) {
+			res, err := home.Build(t.Context(), f.db, home.Input{Principal: p, Today: golden.AsOf, Now: golden.Now})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p := nullContainers(res); len(p) > 0 {
+				t.Errorf("null lists at %q", p)
+			}
+			b, err := httpx.Marshal(res)
+			if err != nil {
+				t.Fatal(err)
+			}
+			found, err := priceFields(b)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(found) > 0 {
+				t.Errorf("a vet response carries prices %q", found)
 			}
 		})
 	}

@@ -1,0 +1,73 @@
+{
+  "role": "manager",
+  "header": "Telița · 18.11.2026",
+  "alerts": {
+    "sub": "Telița · 18.11.2026",
+    "items": [],
+    "empty": {
+      "label": "nimic de verificat",
+      "hint": "Telița e goală din 28.02.2026; alertele apar cu ciclul nou."
+    }
+  },
+  "missing": {
+    "sub": "Telița · azi de la 12:00 · ultimele 7 zile",
+    "rows": [],
+    "empty": {
+      "label": "nimic lipsă",
+      "hint": "Telița e goală din 28.02.2026. Aici apar doar secțiunile cu păsări."
+    }
+  },
+  "feedDays": [
+    {
+      "farm": "Telița",
+      "lamp": "oprit",
+      "reason": "fără ciclu deschis",
+      "sub": "ultimul ciclu: Seria 2026, închis pe 28.02.2026"
+    }
+  ],
+  "entryKeys": [
+    {
+      "key": "daily",
+      "label": "Zilnic",
+      "hint": "Mortalitate, sacrificare, ouă",
+      "enabled": false,
+      "reason": "Telița e goală din 28.02.2026. Intrările se deschid cu ciclul nou."
+    },
+    {
+      "key": "feed-daily",
+      "label": "Hrană zilnică",
+      "hint": "Grame pe găină și cocoș",
+      "enabled": false,
+      "reason": "Telița e goală din 28.02.2026. Intrările se deschid cu ciclul nou."
+    },
+    {
+      "key": "weighing",
+      "label": "Cântărire",
+      "hint": "Greutate, CV, uniformitate",
+      "enabled": false,
+      "reason": "Telița e goală din 28.02.2026. Intrările se deschid cu ciclul nou."
+    },
+    {
+      "key": "transfer",
+      "label": "Transfer",
+      "hint": "Între secțiuni sau ferme",
+      "enabled": false,
+      "reason": "Telița e goală din 28.02.2026. Intrările se deschid cu ciclul nou."
+    },
+    {
+      "key": "sale",
+      "label": "Vânzare",
+      "hint": "Păsări vândute pe secțiuni",
+      "enabled": false,
+      "reason": "Telița e goală din 28.02.2026. Intrările se deschid cu ciclul nou."
+    },
+    {
+      "key": "delivery",
+      "label": "Livrare hrană",
+      "hint": "Kg pe tip de hrană",
+      "enabled": true
+    }
+  ],
+  "today": [],
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

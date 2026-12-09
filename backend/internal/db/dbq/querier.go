@@ -14,6 +14,17 @@ import (
 )
 
 type Querier interface {
+	// Alerts of one farm (SPEC §5.11, §5.12, M8-D6, M8-D8). Package internal/alerts.
+	// Per bird-holding section (a section without children) × sex × day of [from_day, to_day] (§5.3, §5.7, §5.11):
+	// birds at the start and end of the day, whether a live mortality row was entered, and the day's live allocation:
+	// fed or not and the typed g (null for a migrated kg-only row). One row per section × sex × day, even a day
+	// without events (the grid is dense), newest day first, then in tree order (hall, then compartment), ♀ before ♂.
+	// Equal, day by day, to CalcSectionFeedDay (the equivalence test). Reads the sparse delta view only: no dense view
+	// and no database "today" (ARC-6). The running sum has one row per day in each partition, so the `rows` frame is exact.
+	AlertsSectionWindow(ctx context.Context, arg AlertsSectionWindowParams) ([]AlertsSectionWindowRow, error)
+	// The unpriced deliveries of the asked farms, per farm × feed type (M8-D8): the S12 list of PricesUnpriced (live
+	// delivery and entry, no total, not inside a cycle of a closed series), counted and summed. Order: farm, type.
+	AlertsUnpriced(ctx context.Context, farmIds []uuid.UUID) ([]AlertsUnpricedRow, error)
 	// Feed consumed by a farm per feed type over [from_day, to_day] (§5.7, §5.8): Σ allocation kg (the migrated kg, else
 	// g × birds at the start of the day / 1000), the birds from one running sum over v_section_sex_delta as in
 	// CalcStockEnd. Types without an allocation in the range are absent.

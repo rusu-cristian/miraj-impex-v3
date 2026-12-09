@@ -57,7 +57,10 @@ type matrixRow struct {
 	// stockFarms: a 200 body's stock[].farm are exactly the caller's farms, in
 	// name order (GET /api/reports/feed: a viewer sees only their farms).
 	stockFarms bool
-	want       map[caller]int
+	// homeBody: a 200 body is Acasă (M8): every farm it names is one of the
+	// caller's, a vet's has no alerts block and a viewer's no unpriced block.
+	homeBody bool
+	want     map[caller]int
 	// code is the error.code a caller's refusal must carry, where the status
 	// alone can't tell (403 FORBIDDEN vs FARM_FORBIDDEN).
 	code map[caller]string
@@ -186,6 +189,14 @@ var authMatrix = []matrixRow{
 
 	// The shell bootstrap (M2 D7): every active session, scoped to its farms.
 	{route: "GET /api/bootstrap", want: map[caller]int{
+		anonymous: 401, vet: 200, viewer: 200, manager: 200, owner: 200,
+		revoked: 401, expired: 401, deactivated: 401,
+	}},
+
+	// Acasă (§7.7, M8): every active session, scoped to its farms. What each
+	// role sees is the service's (D86-D89, D200); the matrix checks the farms
+	// named and the blocks a role never gets.
+	{route: "GET /api/home", homeBody: true, want: map[caller]int{
 		anonymous: 401, vet: 200, viewer: 200, manager: 200, owner: 200,
 		revoked: 401, expired: 401, deactivated: 401,
 	}},
@@ -914,6 +925,9 @@ func TestAuthMatrix(t *testing.T) {
 					if row.stockFarms && mc.name == "" && r.status == http.StatusOK {
 						checkStockFarms(t, accounts[c], r)
 					}
+					if row.homeBody && mc.name == "" && r.status == http.StatusOK {
+						checkHome(t, c, accounts[c], r)
+					}
 					if (c == viewer || c == vet) && r.status == http.StatusOK {
 						noPrices(t, name+" as "+string(c), r) // D2: never sent
 					}
@@ -1071,6 +1085,95 @@ func checkStockFarms(t *testing.T, a account, r response) {
 	}
 	if !slices.Equal(farms, a.farms) {
 		t.Errorf("stock farms %q, want the caller's %q", farms, a.farms)
+	}
+}
+
+// checkHome fails unless every farm an Acasă body names is one of a's farms
+// (alert and missing-row farms, stock rows, farm cards, the manager's and
+// vet's header), the vet body has no alerts key and the viewer body no
+// unpriced key (D89, D200). Owner and viewer bodies list their farms in the
+// farm cards, in name order.
+func checkHome(t *testing.T, c caller, a account, r response) {
+	t.Helper()
+	var b map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(r.body), &b); err != nil {
+		t.Fatalf("body %q: %v", r.body, err)
+	}
+	if _, has := b["alerts"]; has && c == vet {
+		t.Errorf("vet body has an alerts block: %s", r.body)
+	}
+	if _, has := b["unpriced"]; has && c == viewer {
+		t.Errorf("viewer body has an unpriced block: %s", r.body)
+	}
+	known := func(name string) bool { return slices.Contains(a.farms, name) }
+	check := func(what, name string) {
+		if !known(name) {
+			t.Errorf("%s names %q, not one of the caller's farms %q: %s", what, name, a.farms, r.body)
+		}
+	}
+	var cards []struct {
+		Farm struct {
+			Name string `json:"name"`
+		} `json:"farm"`
+	}
+	if raw, ok := b["farms"]; ok {
+		if err := json.Unmarshal(raw, &cards); err != nil {
+			t.Fatalf("farms %s: %v", raw, err)
+		}
+		var names []string
+		for _, f := range cards {
+			names = append(names, f.Farm.Name)
+		}
+		if !slices.Equal(names, a.farms) {
+			t.Errorf("farm cards %q, want the caller's %q", names, a.farms)
+		}
+	}
+	for _, key := range []string{"alerts", "missing"} {
+		var blk struct {
+			Items []struct {
+				Farm struct {
+					Name string `json:"name"`
+				} `json:"farm"`
+			} `json:"items"`
+			Rows []struct {
+				Farm struct {
+					Name string `json:"name"`
+				} `json:"farm"`
+			} `json:"rows"`
+		}
+		if raw, ok := b[key]; ok {
+			if err := json.Unmarshal(raw, &blk); err != nil {
+				t.Fatalf("%s %s: %v", key, raw, err)
+			}
+		}
+		for _, i := range blk.Items {
+			check(key, i.Farm.Name)
+		}
+		for _, i := range blk.Rows {
+			check(key, i.Farm.Name)
+		}
+	}
+	for _, key := range []string{"stock", "feedDays"} {
+		var rows []struct {
+			Farm string `json:"farm"`
+		}
+		if raw, ok := b[key]; ok {
+			if err := json.Unmarshal(raw, &rows); err != nil {
+				t.Fatalf("%s %s: %v", key, raw, err)
+			}
+		}
+		for _, s := range rows {
+			check(key, s.Farm)
+		}
+	}
+	if raw, ok := b["header"]; ok && c != owner {
+		var h string
+		_ = json.Unmarshal(raw, &h)
+		for _, name := range []string{"Hîrbovăț", "Telița", "Cojușna"} {
+			if strings.Contains(h, name) && !known(name) {
+				t.Errorf("header %q names %q, not one of the caller's farms", h, name)
+			}
+		}
 	}
 }
 

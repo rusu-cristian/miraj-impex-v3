@@ -3,7 +3,9 @@ package golden_test
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -11,28 +13,55 @@ import (
 	"testing"
 )
 
-// The golden files of M7 (plan M7 T16 criterion 2 and 3). m7NewGoldens are
-// the nine JSON files M7 adds under testdata/entries/. m7BaseGoldens are the
-// 58 files that the base commit 9e25ef6 (M6) has, with their SHA-256: M7
-// never rewrites one of them, so a -update run over the M7 test can't change
-// them (plan M7 criterion 3). A new file in testdata/ is listed in one of the
-// two maps, or this test fails.
+// The golden files, as of M8 (plan M8 T9 criterion 5). baseGoldens are the
+// files the commit 4eabda7 (M7) has, with their SHA-256, except the two that
+// M8 changes on purpose (changedGoldens): a -update run never rewrites one of
+// them unnoticed. newGoldens are the files M8 adds. A new file in testdata/
+// is listed here, or TestGoldenFilesListed fails.
 
-var m7NewGoldens = []string{
-	"entries/cycle_new_dryrun_hirbovat.json",
-	"entries/entry_read_sale_1811.json",
-	"entries/form_sale_hirbovat.json",
-	"entries/form_sale_hirbovat_replay.json",
-	"entries/form_transfer_manager.json",
-	"entries/form_transfer_owner.json",
-	"entries/sale_confirm_required.json",
-	"entries/sale_dryrun_partial_replay.json",
-	"entries/transfer_dryrun_ciclu_nou.json",
+var changedGoldens = []string{
+	"farms/section_summary_h5.json",
+	"farms/summary_hirbovat.json",
 }
 
-var m7BaseGoldens = map[string]string{
+var newGoldens = []string{
+	"home/home_manager.json",
+	"home/home_manager_1040.json",
+	"home/home_manager_telita.json",
+	"home/home_nofarm.json",
+	"home/home_owner.json",
+	"home/home_vet.json",
+	"home/home_vet_telita.json",
+	"home/home_viewer.json",
+}
+
+// priceFree are the new files a viewer or a vet gets (D89, D200): they carry
+// no price key.
+var priceFree = []string{
+	"home/home_nofarm.json",
+	"home/home_vet.json",
+	"home/home_vet_telita.json",
+	"home/home_viewer.json",
+}
+
+// m8NullableKeys are the keys the M8 files write as null on purpose, on top
+// of the M7 ones: an open cycle's endDate, a chart point or readout value
+// without a figure, a section without a weight, and an entry without a time
+// or author. Any other null is a list the encoder should have written as [].
+var m8NullableKeys = append([]string{"at", "author", "endDate", "value", "weight"}, m7NullableKeys...)
+
+var baseGoldens = map[string]string{
 	"entries/correction_preview_17.json":                       "b77977adc16231f7cd278bfa13eff0113552cc7a31d81b19439cab325f90978b",
+	"entries/cycle_new_dryrun_hirbovat.json":                   "dc6e1dadf7b52c86c78d63db0580bc55b008719b7b6456f3765a48f978ed1c36",
 	"entries/entry_daily_17_owner.json":                        "f93214e3a187389a45df8e965fc5416e57e73df3395a226418962751560aed88",
+	"entries/entry_read_sale_1811.json":                        "143ee13bfa5e85dcfb917b20cf7718218cf14144e45bface0d19b4f89feb7b3d",
+	"entries/form_sale_hirbovat.json":                          "b1de04ca27977079c250a325787c67d300cfaa6772ddaba98e9e8b8b0e4d9e9a",
+	"entries/form_sale_hirbovat_replay.json":                   "1b2aada2ad44e4bd212798f6bdeb6c90df8cabe36ed8505de6e0228eb4a6ab79",
+	"entries/form_transfer_manager.json":                       "e5fe949e2909b908fd508feb43849556b5be9760bdb582e035f0cbfcd595faf2",
+	"entries/form_transfer_owner.json":                         "e5fe949e2909b908fd508feb43849556b5be9760bdb582e035f0cbfcd595faf2",
+	"entries/sale_confirm_required.json":                       "6b25504c7514eb0e0afbb3e49bd8666bbc51c0eaece11e69fe4f0f3ba5973fe1",
+	"entries/sale_dryrun_partial_replay.json":                  "b4ff66b8db203ecdbbe19734c16fbbb2d07ea53f54e0662e7cf1d13e35583e67",
+	"entries/transfer_dryrun_ciclu_nou.json":                   "a3d3d9a994ba33ee14608a647ca6004915656bd34e4c251a87abc3ae2d639e3f",
 	"farms/bootstrap_owner.json":                               "9f8021702ee09b9558aa61d670d450ae72141ef01d3e0549e0e61d7bf1186181",
 	"farms/journal_hirbovat_owner.json":                        "a3004ec173c4868677c99a23fa13a66680e6f42ab2a7466623f85ce0ab907674",
 	"farms/journal_hirbovat_types_viewer.json":                 "ecb6ac035a1372dbc759b90cfd76ebcc5d614339d1104d1e7c5de4f807fbf97b",
@@ -41,8 +70,6 @@ var m7BaseGoldens = map[string]string{
 	"farms/section_page_h5.json":                               "16b3925634bbd2ac3beab185ec69fd23cb9f9dea127635df9c650e9b3aa780f2",
 	"farms/section_page_h51.json":                              "16de003e19e9970ca3e2239a8e6d7771f29f03ca8aa43ee11798f994ed2f5520",
 	"farms/section_page_h7.json":                               "0b3afefda1abd2bbe423bb5980e131aabd02ae5fb55596029a0ffbd4c5594896",
-	"farms/section_summary_h5.json":                            "4032e3e24d55cd2c2606417d470b4fa9ec2abef3d131ae9d6036059c4c4e542e",
-	"farms/summary_hirbovat.json":                              "20a2a64371437cd044eb01461d3ab0a880564b3201210f6feb04d06281f5e68c",
 	"farms/summary_hirbovat_seria2025.json":                    "2290cee584e7fb9e469a3503a00e056df09599d17815aa3d76d0dbdc59d58a12",
 	"farms/summary_telita.json":                                "76fd5e5f75d4301b5f582f5991773e430a63e4bda3ee257b8bc78c391e46ec37",
 	"forms/daily_hirbovat_17_vet.json":                         "b569fa16f5189898ea4a51111cb8858ee280fea752335e28ff3a4ecd8b380ae9",
@@ -91,16 +118,21 @@ var m7BaseGoldens = map[string]string{
 	"series/page_seria2026_viewer_hirbovat.json":               "56d3e3d8761eca7ee610c527387ffc7659282e56048936de702322a045807e16",
 }
 
-// TestM7GoldenFilesUnchanged fails when a pre-existing golden file differs
-// from its base bytes.
-func TestM7GoldenFilesUnchanged(t *testing.T) {
-	for name, want := range m7BaseGoldens {
+func readGolden(t *testing.T, name string) []byte {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join("testdata", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// TestBaseGoldenFilesUnchanged fails when a file of the M7 base differs from
+// its base bytes.
+func TestBaseGoldenFilesUnchanged(t *testing.T) {
+	for name, want := range baseGoldens {
 		t.Run(name, func(t *testing.T) {
-			b, err := os.ReadFile(filepath.Join("testdata", name))
-			if err != nil {
-				t.Fatal(err)
-			}
-			sum := sha256.Sum256(b)
+			sum := sha256.Sum256(readGolden(t, name))
 			if got := hex.EncodeToString(sum[:]); got != want {
 				t.Errorf("%s changed: sha256 %s, want the base %s", name, got, want)
 			}
@@ -108,40 +140,54 @@ func TestM7GoldenFilesUnchanged(t *testing.T) {
 	}
 }
 
-// TestM7GoldenFilesListed fails for a golden file that neither the base nor
-// M7 writes, so an unplanned new file is seen.
-func TestM7GoldenFilesListed(t *testing.T) {
+// TestGoldenFilesListed fails for a golden file that is neither a base, a
+// changed nor a new file, and for a listed file that is missing.
+func TestGoldenFilesListed(t *testing.T) {
 	err := filepath.WalkDir("testdata", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
 		name := strings.TrimPrefix(filepath.ToSlash(path), "testdata/")
-		_, base := m7BaseGoldens[name]
-		if !base && !slices.Contains(m7NewGoldens, name) {
-			t.Errorf("%s is neither a base golden file nor an M7 one", name)
+		_, base := baseGoldens[name]
+		if !base && !slices.Contains(changedGoldens, name) && !slices.Contains(newGoldens, name) {
+			t.Errorf("%s is neither a base, a changed nor an M8 golden file", name)
 		}
 		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name := range m7BaseGoldens {
+	listed := slices.Concat(slices.Collect(maps.Keys(baseGoldens)), changedGoldens, newGoldens)
+	for _, name := range listed {
 		if _, err := os.Stat(filepath.Join("testdata", name)); err != nil {
-			t.Errorf("base golden file %s: %v", name, err)
+			t.Errorf("golden file %s: %v", name, err)
 		}
 	}
 }
 
-// TestJSONGoldenM7Files walks each M7 golden file for null lists and price
-// keys (plan M7 criterion 2).
-func TestJSONGoldenM7Files(t *testing.T) {
-	for _, name := range m7NewGoldens {
+// TestChangedAndNewGoldenFiles walks each changed and new file for null lists
+// (§7.0a) and the viewer, vet and no-farm files for price keys (D89, D200).
+func TestChangedAndNewGoldenFiles(t *testing.T) {
+	for _, name := range slices.Concat(changedGoldens, newGoldens) {
 		t.Run(name, func(t *testing.T) {
-			b, err := os.ReadFile(filepath.Join("testdata", name))
+			b := readGolden(t, name)
+			var v any
+			if err := json.Unmarshal(b, &v); err != nil {
+				t.Fatal(err)
+			}
+			if p := nullLists(v, m8NullableKeys); len(p) > 0 {
+				t.Errorf("null lists at %q", p)
+			}
+			if !slices.Contains(priceFree, name) {
+				return
+			}
+			found, err := priceFields(b)
 			if err != nil {
 				t.Fatal(err)
 			}
-			checkM7File(t, b)
+			if len(found) > 0 {
+				t.Errorf("price keys at %q", found)
+			}
 		})
 	}
 }

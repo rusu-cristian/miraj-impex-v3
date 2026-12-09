@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/alerts"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/auth"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/calc"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db/dbq"
@@ -22,14 +23,15 @@ import (
 // the stats are the scope's: alive with its §5.5 base ("arrivals", from
 // outside the scope) and its sales, cumMortality over that base, its latest
 // weighing, its feed g today and, for a laying cycle, its lay today. Tiles
-// are [], feedDaysLeft is absent (a farm figure), alerts are [] (M8) and
+// are [], feedDaysLeft is absent (a farm figure), alerts are the section's lay, feed and missing
+// items for an open cycle today (M8, Q6) and
 // latest are the Jurnal rows touching the section. It does not check the
 // caller's access (the service does, on the section's farm). Its errors are
 // BuildSummary's, and ErrSectionNotFound for a missing section.
 func BuildSectionSummary(ctx context.Context, db dbq.DBTX, in SectionInput) (SummaryResponse, error) {
 	sec, err := loadSection(ctx, db, in.SectionID)
 	if err != nil {
-		return SummaryResponse{Stats: []Stat{}, Tiles: []Tile{}, Alerts: []any{}, Latest: []JournalRow{}}, err
+		return SummaryResponse{Stats: []Stat{}, Tiles: []Tile{}, Alerts: []alerts.Item{}, Latest: []JournalRow{}}, err
 	}
 	return buildSummary(ctx, db, in.farmInput(sec.farmID), &sec)
 }
