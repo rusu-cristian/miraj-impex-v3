@@ -2,3 +2,4 @@
 - [M4 review patterns](project_m4_review_patterns.md) — what held up in M4 and where to re-check scope, undo-token and cost-total logic
 - [M5 review patterns](project_m5_review_patterns.md) — change runner, updated_by overload, price audit rows without entry_id, reviewer sandbox limits
 - [M6 review patterns](project_m6_review_patterns.md) — leaf query seeds and rollup, Jurnal cursor edge cases (windowCursor, marks), series period residuals
+- [M7 review patterns](project_m7_review_patterns.md) — farmAfter nets to 0 for cross-farm transfers; planner and lock order held up

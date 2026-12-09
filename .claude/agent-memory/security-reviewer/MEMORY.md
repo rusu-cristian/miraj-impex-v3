@@ -5,5 +5,6 @@
 - [Trust boundaries M4](trust_boundaries_m4.md) — M4 additions: prices, undo token, cursor, series scoping
 - [Trust boundaries](trust_boundaries.md) — where CSRF, role/farm, edit-vs-correction, undo/restore and price controls live
 - [Review findings log](review_findings_log.md) — SEC findings per milestone and plan-accepted items not to re-raise
+- [Trust boundaries M7](trust_boundaries_m7.md) — M7 transfer/sale/cycle/guide routes: roles, peer-farm checks, buyer/note exposure, weak spots
 - [trust_boundaries M5](trust_boundaries_m5.md) — M5 additions
 - [Trust boundaries M6](trust_boundaries_m6.md) — M6 table/charts/section/Jurnal: lei gating via tabCtx.prices, farm checks, leaf SQL constants-only, cursor
