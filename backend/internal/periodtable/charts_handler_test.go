@@ -78,6 +78,7 @@ func TestChartsHandler(t *testing.T) {
 		{"tab=rezumat", caller(auth.Owner), "view=farm&tab=rezumat&farmId=" + f.farm.String(), 400, "VALIDATION", "tab", "out_of_range"},
 		{"no tab on the farm view", caller(auth.Owner), "view=farm&farmId=" + f.farm.String(), 400, "VALIDATION", "tab", "required"},
 		{"report-feed", caller(auth.Owner), "view=report-feed&farmId=" + f.farm.String(), 400, "VALIDATION", "view", "out_of_range"},
+		{"report-production", caller(auth.Owner), "view=report-production&farmId=" + f.farm.String(), 400, "VALIDATION", "view", "out_of_range"},
 		{"detail on the section view", caller(auth.Owner), sec + "&detail=halls", 400, "VALIDATION", "detail", "out_of_range"},
 		{"period on the series view", caller(auth.Owner), ser + "&period=weeks:4", 400, "VALIDATION", "period", "out_of_range"},
 		{"interval in the future", caller(auth.Viewer, f.farm), q + "&period=interval:2026-11-01,2026-11-20", 400, "VALIDATION", "period", "out_of_range"},

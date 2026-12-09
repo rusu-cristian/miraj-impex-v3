@@ -330,7 +330,7 @@ type Querier interface {
 	EntryRestoreHeader(ctx context.Context, id uuid.UUID) (int64, error)
 	// After a restore failed on a unique key (M3 D2, plan M5-D2): the first listed row of the entry whose key another
 	// live row holds now, with that row's entry, its creation time, author and source, the section's code and the row's
-	// sex ('' for an egg row) and table (bird | eggs | feed), in that table order. No row = nothing collides any more.
+	// sex ('' for an egg row) and table (bird | eggs | feed | weighing), in that table order. No row = nothing collides any more.
 	EntryRestoreHolder(ctx context.Context, arg EntryRestoreHolderParams) (EntryRestoreHolderRow, error)
 	// Un-deletes exactly the listed child rows of one entry (a delete's audit snapshot, plan M5-D7): rows soft-deleted
 	// earlier by an edit are not listed, so they stay deleted. A row whose key another entry took meanwhile fails the
@@ -338,7 +338,7 @@ type Querier interface {
 	// many rows changed.
 	EntryRestoreRows(ctx context.Context, arg EntryRestoreRowsParams) (int32, error)
 	// Soft-deletes the asked live child rows of one entry (plan M5-D7): deleted_at = the injected clock's instant on each
-	// row whose id is listed for its table. One statement over the four child tables; returns how many rows changed (the
+	// row whose id is listed for its table. One statement over the five child tables; returns how many rows changed (the
 	// caller checks it is every row it asked for, so a row deleted meanwhile is not silently skipped).
 	EntrySoftDeleteRows(ctx context.Context, arg EntrySoftDeleteRowsParams) (int32, error)
 	// Edit / Corectează PUT /api/entries/{id} and the undo of an update (SPEC §7.8, §6.15; plan M5-D5, D6, Q8).
@@ -363,6 +363,13 @@ type Querier interface {
 	// unless the row is put back as it was (the undo of an update): a row whose g is corrected is charged g × birds.
 	// Returns how many rows changed.
 	EntryUpdateFeedRows(ctx context.Context, arg EntryUpdateFeedRowsParams) (int64, error)
+	// Changes the live weighing row of one entry in place (M9-D5: the key stays, so does its weighing_uq entry): mean
+	// weight, CV, uniformity and sample size; a null clears an optional value. Returns how many rows changed (the caller
+	// checks it is 1).
+	EntryUpdateWeighingRow(ctx context.Context, arg EntryUpdateWeighingRowParams) (int64, error)
+	// The live weighing rows of one entry with their section's code and hall code (the entry's snapshot and `values`,
+	// M9-D5), in section order.
+	EntryWeighingRows(ctx context.Context, entryID uuid.UUID) ([]EntryWeighingRowsRow, error)
 	// The active feed types (§7.2), ordered by name_key. for_sex null = both sexes.
 	FarmsActiveFeedTypes(ctx context.Context) ([]FarmsActiveFeedTypesRow, error)
 	// One farm with its own guide (the guide its next cycle copies, B1).
@@ -410,6 +417,32 @@ type Querier interface {
 	GetReplay(ctx context.Context, clientRequestID uuid.UUID) (GetReplayRow, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (GetUserByIDRow, error)
 	GetUserByLogin(ctx context.Context, login string) (GetUserByLoginRow, error)
+	// The record types that have a live record dated in the window on the scope farms (farm_id narrows to one farm),
+	// from the record tables, plus ciclu / setari from the audit rows whose instant is in the window. from_day /
+	// to_day are the window's days (both included), from_at / to_at the same window as instants; all null = the whole
+	// history. Distinct ids, unordered (the caller sorts them in the S17 order).
+	HistoryChipTypes(ctx context.Context, arg HistoryChipTypesParams) ([]string, error)
+	// The number of listed rows HistoryRows filters to, without the cursor, and the instant of the oldest of them
+	// ('epoch' when there is none), for the span of the "all" period.
+	HistoryCount(ctx context.Context, arg HistoryCountParams) (HistoryCountRow, error)
+	// The banner inputs of the one-record view: the entry's record date, its farm's name and the summary of its latest
+	// audit row that has one (D178: Istoric names a save as the Jurnal does). No row when the entry does not exist or
+	// the caller (not the owner) has neither its farm nor its peer farm.
+	HistoryEntryHead(ctx context.Context, arg HistoryEntryHeadParams) (HistoryEntryHeadRow, error)
+	// Istoric modificări (SPEC §7.10, M9 T10): the read side of audit_log. Never selects old_values / new_values.
+	// Scope (M9-D7, Q9): the owner (owner = true) sees every row; a manager only rows whose farm_ids overlap his farms
+	// ($farms), minus the owner-only setup, series and user actions. Vets and viewers never reach these queries.
+	// Listed rows (A10): every action except a plain create; a create is listed only when it carries a voice transcript.
+	// Today is not read from the database: the window arrives as parameters (no app_today()).
+	// One page of listed audit rows, newest first, keyset on (at, id). from_at / to_at are the window's local-day
+	// bounds as instants (to_at exclusive), both null for the whole history. entry_id, user_id, farm_id and types are
+	// optional filters; cursor_at / cursor_id are the last row of the previous page. The row carries the series (placement
+	// date, age at placement) of the cycle of its first farm on record_date, for the SAPT (null without a cycle, a
+	// farm or a date). farm_names keeps the farm_ids order.
+	HistoryRows(ctx context.Context, arg HistoryRowsParams) ([]HistoryRowsRow, error)
+	// The "Utilizator" filter: every user who authored an audit row the caller can see (any period, listed or not;
+	// system rows have no user), by name.
+	HistoryUsers(ctx context.Context, arg HistoryUsersParams) ([]HistoryUsersRow, error)
 	// Failed attempts from an IP after `since`, and the latest of them (= `since` when there are none).
 	IPFailuresSince(ctx context.Context, arg IPFailuresSinceParams) (IPFailuresSinceRow, error)
 	// Audit log (SPEC §4.10), append-only: a setup or user row with no entry, farm scope or reason. `at` comes from
@@ -435,6 +468,9 @@ type Querier interface {
 	InsertReplay(ctx context.Context, arg InsertReplayParams) error
 	InsertSession(ctx context.Context, arg InsertSessionParams) (uuid.UUID, error)
 	InsertUser(ctx context.Context, arg InsertUserParams) (InsertUserRow, error)
+	// The one row of a Cântărire save (§4.8): cv, uniformity and sample are optional (D95). A key already live violates
+	// weighing_uq (23505, mapped after the transaction to 409 ALREADY_ENTERED, M3 D2). Returns the row id.
+	InsertWeighing(ctx context.Context, arg InsertWeighingParams) (uuid.UUID, error)
 	// The Jurnal of a farm (§7.5, plan M6-D9, Q10): one row per live entry with a live child row on the farm (a transfer
 	// shows on both farms, each with its own side), never a `migration` entry, plus the farm's cycle marks (start on
 	// start_date, end on end_date; not under a section filter, shown whatever the types). Keyset order: date desc, then
@@ -612,6 +648,30 @@ type Querier interface {
 	// none is), and the count and Σ kg of the unpriced ones. A type without a delivery on the loaded days has one row
 	// with a null date. Ordered by type name_key, id, then date.
 	TablesFeedDeliveries(ctx context.Context, arg TablesFeedDeliveriesParams) ([]TablesFeedDeliveriesRow, error)
+	// The live bird_event rows of the given entries with their section (code, hall code) in tree order, ♀ before ♂, then
+	// by type. qty is the signed stored delta.
+	TodayBirdRows(ctx context.Context, entryIds []uuid.UUID) ([]TodayBirdRowsRow, error)
+	// The live feed_delivery rows of the given entries with the feed type: kg and type, never a price (Introdus azi
+	// carries no lei for any role).
+	TodayDeliveryRows(ctx context.Context, entryIds []uuid.UUID) ([]TodayDeliveryRowsRow, error)
+	// The live egg_production rows of the given entries (one per egg unit) with the unit's code, in tree order. total_eggs
+	// is null until all four values are filled (D53).
+	TodayEggRows(ctx context.Context, entryIds []uuid.UUID) ([]TodayEggRowsRow, error)
+	// Introdus azi (SPEC §7.8, M9-D6, T12). Owned by entries/today*.go. Counts are derived, never read from here: the
+	// alive figures, the lay % and the stock come from the calc readers on the same snapshot.
+	// The caller's live entries created in [day_start, day_end) (the local day's instants, never the clock inside SQL),
+	// newest first, with the farm's name (and the peer farm's, for a transfer between farms) and the closed series of the
+	// entry's date (as EntryChangeLock: a closed series is read-only for everyone, §3.1). Served by entry_author_day_idx.
+	// updated_at is null for an entry never changed after its creation.
+	TodayEntries(ctx context.Context, arg TodayEntriesParams) ([]TodayEntriesRow, error)
+	// How many farms the caller has (the group title carries the farm's name when more than one, D99): every farm for
+	// the owner (all_farms), else the listed ones.
+	TodayFarmCount(ctx context.Context, arg TodayFarmCountParams) (int32, error)
+	// The live feed_allocation rows of the given entries with their section code and feed type name, in tree order,
+	// ♀ before ♂. kg_recorded is set only on imported rows (D163).
+	TodayFeedRows(ctx context.Context, entryIds []uuid.UUID) ([]TodayFeedRowsRow, error)
+	// The live weighing rows of the given entries with their section code, in tree order, ♀ before ♂.
+	TodayWeighingRows(ctx context.Context, entryIds []uuid.UUID) ([]TodayWeighingRowsRow, error)
 	// The closed series whose cycle holds day at a farm (empty when none, §3.1; closed_series_on, 0003), read under the
 	// farm lock so a concurrent close is seen.
 	TransferClosedSeries(ctx context.Context, arg TransferClosedSeriesParams) (string, error)
@@ -637,6 +697,30 @@ type Querier interface {
 	VerifyFarmDeliveries(ctx context.Context, farmID uuid.UUID) (VerifyFarmDeliveriesRow, error)
 	// §6.1 / M1-D4: the section × sex days that end below 0 (none expected), first ones first.
 	VerifyNegativeAlive(ctx context.Context) ([]VerifyNegativeAliveRow, error)
+	// The farm context of a Cântărire form or save on a day (§5.10, §6.9): the farm; the cycle whose [start_date,
+	// end_date] contains the day (an open cycle has no end) with its series (name, age parameters) and its guide
+	// snapshot id; the closed series whose cycle contains the day (closed_series_on, 0003; '' when none, §3.1); whether
+	// the farm has an open cycle now; and the end of the farm's latest closed cycle (the "empty since" of an empty
+	// farm). No row for an unknown farm.
+	WeighingContext(ctx context.Context, arg WeighingContextParams) (WeighingContextRow, error)
+	// Cântărire (SPEC §6.9, §7.8, M9-D3, D5). Owned by entries/weighing.go, entries/weighingform.go and, from T9,
+	// entries/kind_weighing.go and entries/weighing_update.go. The level-1 section codes come from SaleSections
+	// (sale.sql); the weighing arms of the soft delete, restore and restore-holder statements are in entrydelete.sql.
+	// Every leaf section of a farm (a section without children, retired ones included and flagged) with its birds per
+	// sex at the start (Σ deltas before the day) and at the end (Σ deltas up to and including the day) of the day, in
+	// tree order (hall, then compartment). A running sum over v_section_sex_delta with the explicit day (no app_today(),
+	// ARC-6). Used under the farm lock by the save (W1: no birds of that sex at the start or the end of the day) and by
+	// the form state (the sections it lists). Counts are never stored (D01).
+	WeighingFormSections(ctx context.Context, arg WeighingFormSectionsParams) ([]WeighingFormSectionsRow, error)
+	// The live weighing holding the (section, day, sex) key (the weighing_uq rule: a row not soft-deleted) with its
+	// values and its entry: id, kind, author id and name, creation instant, source and version instant
+	// (coalesce(updated_at, created_at), §12.5). An imported weighing has no author and source 'migration'. No row =
+	// the key is free. Read under the farm lock for W5, on the pool to name the holder of a weighing_uq violation, and
+	// by the form state (its `existing`).
+	WeighingOnKey(ctx context.Context, arg WeighingOnKeyParams) (WeighingOnKeyRow, error)
+	// The latest live weighing of a section × sex before a day, within the cycle that starts on or before it (the form's
+	// "Săpt. trecută" line, S8): its date and mean weight. No row = none yet in the cycle.
+	WeighingPrevious(ctx context.Context, arg WeighingPreviousParams) (WeighingPreviousRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

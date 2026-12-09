@@ -135,6 +135,7 @@ union all select c.id, 'cycle:' || f.name_key || '/' || s.year
 union all select s.id, 'section:' || f.name_key || '/' || s.code from section s join farm f on f.id = s.farm_id
 union all select id, 'guide:' || name_key from guide
 union all select id, 'feedType:' || name_key from feed_type
+union all select id, 'user:' || login from app_user
 union all select id, token from (
   select id, token, count(*) over (partition by token) as n from (
     select e.id, 'entry:' || f.name_key || '/' || e.kind::text || '/' || to_char(e.date, 'YYYY-MM-DD') ||
@@ -624,6 +625,11 @@ func TestViewerResponsesHaveNoPricesOrNullLists(t *testing.T) {
 		},
 		"series page Seria 2026": func(*testing.T) (any, error) { return f.seriesPage(ctx, viewer, f.seria2026) },
 		"series page Seria 2025": func(*testing.T) (any, error) { return f.seriesPage(ctx, viewer, f.seria2025) },
+		"reports/production": func(*testing.T) (any, error) {
+			return reports.BuildProduction(ctx, f.db, reports.ProductionInput{
+				Principal: viewer, Query: reports.ProductionQuery{FarmID: &f.hirbovat}, Today: golden.AsOf, Now: golden.Now,
+			})
+		},
 		"home": func(*testing.T) (any, error) {
 			return home.Build(ctx, f.db, home.Input{Principal: viewer, Today: golden.AsOf, Now: golden.Now})
 		},
@@ -660,8 +666,9 @@ func TestViewerResponsesHaveNoPricesOrNullLists(t *testing.T) {
 
 // TestVetHomeHasNoPricesOrNullLists builds GET /api/home for a vet of
 // Hîrbovăț, for a vet of the empty Telița and for a vet without farms, and
-// walks it as the viewer's responses are: no price field (D200) and no null
-// list (§7.0a).
+// GET /api/forms/weighing and GET /api/entries/today for the seeded vet, and
+// walks them as the viewer's responses are: no price field (D200) and no
+// null list (§7.0a).
 func TestVetHomeHasNoPricesOrNullLists(t *testing.T) {
 	f := newFixture(t)
 	vets := map[string]auth.Principal{
@@ -683,6 +690,31 @@ func TestVetHomeHasNoPricesOrNullLists(t *testing.T) {
 				t.Fatal(err)
 			}
 			found, err := priceFields(b)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(found) > 0 {
+				t.Errorf("a vet response carries prices %q", found)
+			}
+		})
+	}
+
+	b := newBoard(t)
+	seededVet := seededPrincipal(t, b.d.App, "dr.ceban")
+	for name, path := range map[string]string{
+		"forms/weighing": "/api/forms/weighing?farmId=" + b.hirbovat.String() + "&sectionId=" + b.sectionOf(t, "hirbovat", "H5.1").String() + "&sex=F",
+		"entries/today":  "/api/entries/today",
+	} {
+		t.Run(name, func(t *testing.T) {
+			body := m7OK(t, b.do(t, seededVet, http.MethodGet, path, ""), http.StatusOK)
+			var v any
+			if err := json.Unmarshal(body, &v); err != nil {
+				t.Fatal(err)
+			}
+			if p := nullLists(v, m9NullableKeys); len(p) > 0 {
+				t.Errorf("null lists at %q", p)
+			}
+			found, err := priceFields(body)
 			if err != nil {
 				t.Fatal(err)
 			}

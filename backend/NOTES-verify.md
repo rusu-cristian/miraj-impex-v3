@@ -1600,3 +1600,186 @@ T3 entries are recorded from `.claude/team/backend/M8-verify-results.md` (T3's r
 | summary (now with alerts) | 198,4 | 205,6 |
 
 - Consequence: every p95 is under the 400 ms budget; no index migration and no cut of the farm cards.
+
+## M9
+
+### NFD marks of Romanian letters (textkey.ASCII)   status: verified (2026-12-09, T3)
+- SPEC: §10.2 (plan M9 verify item 3)
+- Library / version: golang.org/x/text v0.44.0 `unicode/norm`
+- Checked: a throwaway test printing `norm.NFD` of each letter and `unicode.Is(unicode.Mn, …)` of each part.
+- Finding: ș U+0219 → s + U+0326; ț U+021B → t + U+0326; î → i + U+0302; ă → a + U+0306; â → a + U+0302;
+  ş U+015F → s + U+0327; ţ U+0163 → t + U+0327. Every combining mark is in `unicode.Mn`; the base letters are not.
+- Consequence: `textkey.ASCII` drops the Mn runes and keeps case; `Key` now builds on it (same results, tests green);
+  `Slug` lower-cases and joins non-`[a-z0-9]` runs with `-`.
+
+### Weighing comparison vs the Greutate table       status: verified (2026-12-09, T3; closed by T16)
+- SPEC: §5.10, D157 (plan M9 verify item 8)
+- Checked: `calc.CompareWeight` table test on golden 32 figures (2 553 g vs guide 2 370 g at week 20).
+- Finding: DiffPct 7.72 at 2 dp, status abatere; exactly +5 % is in_norma. It uses the same `DeviationPct` and
+  `StatusOf` as `periodtable/tab_greutate.go`.
+- Consequence: equality with the table row on the seed is checked by `TestM9FiguresMatchGoldens` (`internal/golden/json_m9_test.go`): `calc.CompareWeight` on Telița H1 of 24.02.2026 is the Greutate row of golden 32 (+7,7 %, abatere).
+
+### excelize supply chain                           status: verified (2026-12-09, M9 T4)
+- SPEC: §10.1 (plan M9 verify item 1)
+- Library / version: `github.com/xuri/excelize/v2 v2.11.1`
+- Checked: `go list -m -versions` (v2.11.1 is the latest); `go list -m -json ...@v2.11.1` (Time 2026-11-02T00:16:17Z,
+  GoVersion 1.26.0); `go mod verify` ("all modules verified", sum.golang.org default, no GONOSUMDB / insecure flags);
+  `go mod tidy` leaves no further diff; LICENSE files in the module cache. govulncheck not run.
+- Finding: excelize is BSD-3-Clause. New indirect modules: `richardlehane/mscfb v1.0.9` (Apache-2.0),
+  `richardlehane/msoleps v1.0.6` (Apache-2.0), `tiendc/go-deepcopy v1.7.2` (MIT),
+  `xuri/efp v0.0.3-0.20260924042702-217b81952dec` (BSD-3-Clause), `xuri/nfp v0.0.2-0.20250530014748-2ddeb826f9a9`
+  (BSD-3-Clause), `golang.org/x/net v0.62.0` (BSD-3-Clause). `golang.org/x/text` stays v0.44.0 and
+  `golang.org/x/crypto` v0.58.0 (MVS). `go mod tidy` also lists `github.com/stretchr/testify` as direct: another M9
+  task's test imports it (not T4).
+- Consequence: `go.mod` requires excelize v2.11.1; `go.sum` has the `h1:` and `/go.mod` lines.
+
+### excelize StreamWriter API                       status: verified (2026-12-09, M9 T4)
+- SPEC: §10.1 (plan M9 verify item 2)
+- Library / version: `github.com/xuri/excelize/v2 v2.11.1`
+- Checked: `go doc` for each name, and the round-trip test `TestTableSheetRoundTrip` (reopen with `OpenReader`).
+- Finding: `(*File).NewStreamWriter(sheet)`, `(*StreamWriter).SetRow(cell string, values []interface{}, opts ...RowOpts)`
+  (an `excelize.Cell{StyleID, Formula, Value}` value carries the style), `MergeCell(topLeft, bottomRight)`,
+  `SetColWidth(min, max int, width float64)` (before the first `SetRow`), `Flush()`. `NewStyle(*Style)` takes
+  `CustomNumFmt *string` and `Font{Bold}`. `SetSheetName("Sheet1", name)` renames the default sheet, `NewSheet` adds
+  more, `(*File).Write(io.Writer)` and `Close()`. `CoordinatesToCellName(col, row)`. A `time.Time` value is stored as a
+  serial number (2026-11-17 → 46343) shown through the date style as "17.11.2026"; a nil `Cell.Value` leaves the cell
+  empty. A one-cell `MergeCell` is not used (groups of one leaf are not merged). Tests read `GetStyle(id)` for the
+  bold flag and the number format, and `GetCellValue(..., RawCellValue)` for the number.
+- Consequence: `internal/export` (workbook.go, table.go, rows.go) uses exactly these calls.
+
+### All weeks in one Build                           status: verified (2026-12-09, M9 T7)
+- SPEC: §7.14 (plan M9 verify item 4)
+- Library / version: `internal/periodtable`, `calc.Paginate`
+- Checked: `TestPageExportOwner` (seeded Hîrbovăț, period cycle, grain day): every sheet has the weeks of SAPT 20–59
+  (the Păsări foot is "Total SAPT 20–59"; the SAPT 20 day rows are present).
+- Finding: `FromSapt = 1` with `Before = nil` is clipped to the period's first week by `calc.Paginate`, so one
+  `periodtable.Build` per tab returns every week of the period, with no `count` cap. The export uses `1` rather than a
+  `period.SaptFrom` read first, which saves a probe build.
+- Consequence: no `Input.AllWeeks` flag is needed.
+
+### S14 rows against the board                       status: verified (2026-12-09, M9 T5)
+- SPEC: §7.4 view=report-production (plan M9 verify items 4 and 7)
+- Library / version: `internal/periodtable` (`reportproduction.go`)
+- Checked: `TestReportProductionSeeded`, `TestReportProductionSeria2025` (seeded Hîrbovăț, newest 4 weeks; whole cycle
+  with `FromSapt = period.SaptFrom`: 40 weeks, no `more`).
+- Finding: every figure of the SAPT 58 / 59 farm rows, the H5 / H6 / H7 rows and the foot matches the board and
+  goldens 20 and 24. One difference: the board's Mortalitate (36 / 8, foot 534 / 77) is mortality + culls (the
+  Rezumat "Morți"); the Păsări tab's own mortality.M is 7 (76 on the foot) with the cull in its own group. The report
+  adds the culls to its Mortalitate cells. The board's "4 din 40 săptămâni pe ecran" is screen-reader text; `more.label`
+  is the existing "… · 4 din 40".
+- Consequence: the hall rows are the hall Rollup of the same leaf pass as the farm rows (one SQL pass per page).
+
+### Golden 23 stat vs the readout table at SAPT 30   status: verified (2026-12-09, M9 T8)
+- SPEC: §7.11 Producție stats, golden 23 (plan M9 verify item 6)
+- Library / version: `internal/reports` (`production_stats.go`), `periodtable.Series`
+- Checked: `TestProductionOwnerSeeded` (seeded Hîrbovăț, the readout series and the peakLay stat).
+- Finding: the readout point of SAPT 30 and the stat hold the same exact ratio, 168 122 ÷ 186 088 = 90,3454…, so both
+  print 90,3 (guide 88,1, +2,2 pct). Nothing in the computed data gives the board's 90,4. The board's 90,4 on its
+  axis table is not reproduced by any basis tried; the board figure is the illustrative one.
+- Consequence: neither figure is changed. The readout series carries full precision and the client rounds it.
+- Same test, a second board difference: "fără 5 119 ouă fără masă" (eggWeightCycle) is the eggs of the days before the
+  first weighed day (15.03); counting every egg without a mass gives 5 616 (497 more after 15.03). The stat uses the
+  board's rule (days before the first weighed day).
+
+### sqlc types of the Istoric queries                status: verified (2026-12-09, M9 T10)
+- SPEC: §7.10 (plan M9 verify item 9)
+- Library / version: sqlc v1.31.1, `internal/db/dbq/history.sql.go`
+- Checked: the generated `HistoryRowsRow`, `HistoryCountRow`, `HistoryUsersRow`, `HistoryEntryHeadRow`.
+- Finding: `audit_log.id` → `int64`; `record_date` → `*timex.Day`; `farm_ids` / `record_types` stay parameters
+  (`[]uuid.UUID`, `[]string`); the row's `farm_names` is `[]string`; `changes` is `[]byte`. A scalar subquery
+  (`sapt(...)`) is typed non-null by sqlc and would fail on a row without a cycle, so the query returns the series
+  (`placement_date`, `age_at_placement_days`, both pointers through the left joins) and Go computes `calc.SAPT`.
+- Consequence: `history.toRow` is the one place that turns the stored row into the JSON row.
+
+### Seeded audit summary changes no golden             status: verified (2026-12-09, M9 T10)
+- SPEC: §4.10 D178 (plan M9-D14, verify item 10)
+- Library / version: `internal/migratehistory/seeddev.go`
+- Checked: `go test ./internal/golden/` after `seeddev.correction` sets `Summary` ("Mortalitate · 4 secțiuni") on the
+  two seeded rows; `go test ./internal/migratehistory/...`.
+- Finding: `TestGolden` and every JSON golden except `TestJSONGoldenM6Farms` pass unchanged. That one differs only in
+  the Jurnal `actions` of imported rows (8 lines `correct`/`delete` true → false), which is T13's change, not the
+  summary. No reader returned the null summary.
+- Consequence: none; the seeded rows now carry the Jurnal name Istoric shows.
+
+### EXPLAIN (ANALYZE) of the Istoric queries           status: verified (2026-12-09, M9 T10)
+- SPEC: §7.10 (plan M9 verify item 14)
+- Library / version: PostgreSQL 16, `db/queries/history.sql`
+- Checked: `explain (analyze)` of `HistoryRows` (owner, manager; window 22.10–18.11) and `HistoryChipTypes` (owner,
+  same window) on the dev seed through the il_app pool.
+- Finding: `HistoryRows` uses `audit_log_at_idx` (range on `at`) with an incremental sort on (at, id), then primary-key
+  and `cycle_no_overlap` lookups: 0.36 ms owner, 0.06 ms manager (the audit table has 4 rows on the seed). The
+  manager's `farm_ids &&` is a filter on the already narrowed window rows (the GIN index is not chosen at this size).
+  `HistoryChipTypes` reads `bird_event_farm_date_idx`, `egg_production_farm_date_idx`, `feed_allocation_farm_date_idx`,
+  `feed_delivery_farm_type_date_idx`, `weighing_farm_date_idx` and `audit_log_at_idx`, no sequential scan on
+  `bird_event` or any record table: 0.28 ms for 751 rows. The one `Seq Scan` is `farm` (2 rows) for the farm names.
+- Consequence: no index is needed; no `0004_*.sql`.
+
+### sqlc types of the Cântărire and Introdus azi queries   status: verified (2026-12-09, M9 T15)
+- SPEC: §12.3 (plan M9 verify item 9; the Istoric part is recorded above)
+- Library / version: sqlc v1.31.1, `internal/db/dbq/weighing.sql.go`, `today.sql.go`
+- Checked: the generated `InsertWeighing` params and the Today row types.
+- Finding: `weighing.avg_weight_g` → `decimal.Decimal`; `cv_pct`, `uniformity_pct` → `decimal.NullDecimal`; `sample_size` →
+  `*int32`. The Today queries return `uuid.UUID`, `Sex`, `BirdEventType`, `int32` (signed `qty`) and `decimal.Decimal` kg,
+  and no price column.
+- Consequence: `entries` converts the nullable weighing fields through `num.Num` pointers; nothing is hand-typed.
+
+### Jurnal rows that lost their actions               status: verified (2026-12-09, M9 T15)
+- SPEC: §7.5 (plan M9 verify item 11, M9-D2)
+- Library / version: `internal/farms` (T13), `GET /api/farms/{id}/journal` as the owner on the seed
+- Checked: a throwaway test walked every page of the default period of each farm and counted the rows that have an
+  `entryId` and all four actions false.
+- Finding: Hîrbovăț 34 rows, 5 of them imported transfers (`transfer`, source `migration`) with no actions; Telița 23
+  rows, 6 of them. They are the migration entries and the multi-pair transfers (6 of the 22 live transfers). The first
+  page of Hîrbovăț (15 rows) has none. The golden files that change are those of `TestJSONGoldenM6Farms` (8
+  `correct`/`delete` lines true → false) and the three `home/` files (`today`); T16 pastes the diffs.
+- Consequence: no other row kind changes; a simple transfer keeps its actions (`TestJournalSeededActionsUnserved`).
+
+### Introdus azi figures against the boards              status: verified (2026-12-09, M9 T15)
+- SPEC: §7.8 (plan M9 verify item 12, D98–D100)
+- Library / version: `internal/entries` (`today_seeded_test.go`)
+- Checked: `TestToday…` on the seed (clock 18.11.2026 12:00).
+- Finding: Dr. Ceban "3 salvări, 7 înregistrări"; H5.1 "în viață ♀ 4 263 · ♂ 342"; H5 "3 872 ouă", "incubabile 3 415 ·
+  ouat 45,3% · ghid 57,6% · −12,3 puncte abatere"; Hrană "8 din 8 rânduri · 2 457,9 kg", "♀ 160 g · ♂ 141–144 g"; Ion
+  Rusu "1 salvare, 1 înregistrare", Vânzare "salvat la 13:16 · ♀ −1 831 · ♂ −289", included although the clock reads
+  12:00 (it is listed by `created_at` on today's date).
+- Consequence: none; the figures are the boards'.
+
+### Content-Disposition of the export                  status: verified (2026-12-09, M9 T15)
+- SPEC: §7.14 (plan M9 verify item 13)
+- Library / version: `internal/export` (`filename.go`), `TestPageExportOwner`, `TestM9ExportContract`
+- Checked: the header of a real response.
+- Finding: `attachment; filename="Hirbovat-Pasari-SAPT20-59.xlsx"`. The name is ASCII (`textkey.Slug`), so no
+  `filename*` is sent. Content-Type is `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, and
+  Cache-Control is `no-store`.
+- Consequence: none.
+
+### M9 latency vs §11.6                                status: verified (2026-12-09, M9 T15)
+- SPEC: §11.6, §12.6 M9 "Done when" (plan M9 verify item 5)
+- Library / version: `BenchmarkFarmReads` (`cmd/api/contract_test.go`), seeded Hîrbovăț, owner unless named, over the
+  socket and the whole chain, the whole body read; `-benchtime 40x`, no `-race`, Apple M5 Max, local PostgreSQL 16.
+- Checked: `go test -run '^$' -bench 'FarmReads/(export|audit-owner|today-vet|reports-production|forms-weighing|journal$|home)'
+  -benchtime 40x ./cmd/api`.
+- Finding (p50 / p95, ms):
+
+  | Case | p50 | p95 | Budget |
+  |---|---|---|---|
+  | export-cycle-all-tabs (period=cycle, grain=day, five sheets) | 413 | 456 | 3 000 |
+  | export-production | 127 | 133 | 3 000 |
+  | export-feed | 139 | 142 | 3 000 |
+  | audit-owner | 1,5 | 1,9 | 400 |
+  | today-vet | 30 | 31 | 400 |
+  | reports-production | 65 | 69 | 400 |
+  | forms-weighing | 9,5 | 10 | 400 |
+  | journal (after T13) | 48 | 63 | 400 |
+  | home-owner / manager / vet / viewer | 190 / 113 / 49 / 209 | 201 / 116 / 50 / 275 | 400 |
+
+  Heap during one export of the whole cycle (`runtime.MemStats.HeapInuse`, sampled every 5 ms, server in the same
+  process): 4 600 KiB before, 17 744 KiB peak; the file is 126 KiB.
+- Consequence: no profile was needed; every sheet stays. Seed-sized only: the audit table has 4 rows.
+
+### Interim matrix failure                             status: verified (2026-12-09, M9 T15)
+- SPEC: §3.3 (plan M9 verify item 15)
+- Checked: `TestAuthMatrix`, `TestRoutesRecorded` after the routes were mounted and the rows added.
+- Finding: green. `TestAuthMatrix` has a row for each of the eight new routes (weighing form and save, today, audit,
+  production, the three exports) and a weighing case on `GET`, `PUT`, `DELETE /api/entries/{id}`.
+- Consequence: none.

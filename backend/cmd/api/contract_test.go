@@ -16,6 +16,7 @@ import (
 	"net/netip"
 	"net/url"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -470,6 +471,59 @@ var nullableFields = map[string]bool{
 	// M7 manual cycle and guide change (§7.9, D9, D10): the cycle's guide is
 	// null for "fără ghid".
 	"cycle.guide": true,
+
+	// M9 Cântărire form state (§7.8): no section picked yet.
+	"selected": true,
+
+	// M9 Cântărire (§7.8): CV, uniformity and sample size are optional, in
+	// the entry read and the form's saved row.
+	"values.cvPct":         true,
+	"values.uniformityPct": true,
+	"values.sampleSize":    true,
+
+	// M9 Introdus azi rows (§7.8): a row without a section (a Hrană zilnică
+	// or a Vânzare row names several), a meta line, a lamp, no later change.
+	"groups[].saves[].rows[].sectionId":  true,
+	"groups[].saves[].rows[].meta":       true,
+	"groups[].saves[].rows[].lamp":       true,
+	"groups[].saves[].rows[].modifiedAt": true,
+	"today[].saves[].rows[].sectionId":   true,
+	"today[].saves[].rows[].meta":        true,
+	"today[].saves[].rows[].lamp":        true,
+	"today[].saves[].rows[].modifiedAt":  true,
+
+	// M9 Introdus azi (§7.8, M9-D6): no saved entry, no sub line.
+	"sub": true,
+
+	// M9 Istoric (§7.10): the one-record banner, the cursor at the end, a row
+	// without a summary (a migration or seeded row), a Motiv or a transcript.
+	"banner":                 true,
+	"next":                   true,
+	"rows[].summary":         true,
+	"rows[].reason":          true,
+	"rows[].voiceTranscript": true,
+
+	// M9 Producție (§7.11): no open cycle (filters.cycleId); the table's
+	// cells, whose mortality cell is an object of two nullable counts ("–
+	// golire, nu mortalitate"), at the report's level and, for
+	// GET /api/table?view=report-production, at the table's.
+	"stats[].diff":                            true, // a stat without a guide
+	"filters.cycleId":                         true,
+	"table.more":                              true,
+	"table.start":                             true,
+	"table.totals.cells.*":                    true,
+	"table.totals.cells.mortality.*":          true,
+	"table.weeks[].cells.*":                   true,
+	"table.weeks[].cells.mortality.*":         true,
+	"table.weeks[].days[].cells.*":            true,
+	"table.weeks[].days[].cells.mortality.*":  true,
+	"table.weeks[].halls[].cells.*":           true,
+	"table.weeks[].halls[].cells.mortality.*": true,
+	"totals.cells.mortality.*":                true,
+	"weeks[].cells.mortality.*":               true,
+	"weeks[].days[].cells.mortality.*":        true,
+	"weeks[].halls[].cells.*":                 true,
+	"weeks[].halls[].cells.mortality.*":       true,
 }
 
 // init allows under the series page's farms[].stats[] every null
@@ -1776,7 +1830,53 @@ func BenchmarkFarmReads(b *testing.B) {
 	} {
 		runBenchCases(b, s, seededSession(b, s, h.login).token, []benchCase{{name: h.name, path: "/api/home"}})
 	}
+	// M9 (§11.6): the exports (the whole body is read, so the write is
+	// timed), Istoric, Introdus azi, Producție and the Cântărire form, before
+	// the writes above. The weekly export of a whole cycle with every sheet
+	// is the milestone's gate (≤ 3 s).
+	exportPage := "/api/export?format=xlsx&view=farm&farmId=" + hirb + "&period=cycle&grain=day"
+	logExportHeap(b, s, owner.token, exportPage)
+	runBenchCases(b, s, owner.token, []benchCase{
+		{name: "export-cycle-all-tabs", path: exportPage},
+		{name: "export-production", path: "/api/export/production?format=xlsx&farmId=" + hirb + "&period=cycle"},
+		{name: "export-feed", path: "/api/export/feed?format=xlsx&farmId=" + hirb + "&period=cycle"},
+		{name: "audit-owner", path: "/api/audit"},
+		{name: "reports-production", path: "/api/reports/production?farmId=" + hirb},
+		{name: "forms-weighing", path: "/api/forms/weighing?farmId=" + hirb + "&date=2026-11-18"},
+	})
+	runBenchCases(b, s, seededSession(b, s, "dr.ceban").token, []benchCase{{name: "today-vet", path: "/api/entries/today"}})
 	runBenchCases(b, s, owner.token, cases)
+}
+
+// logExportHeap logs the heap in use (runtime.MemStats.HeapInuse) before and
+// at its peak during one export of path, sampled every 5 ms (M9 verify item
+// 5; the server runs in this process). Not a gate.
+func logExportHeap(b *testing.B, s *stack, token, path string) {
+	b.Helper()
+	runtime.GC()
+	var ms runtime.MemStats
+	runtime.ReadMemStats(&ms)
+	before, peak := ms.HeapInuse, ms.HeapInuse
+	stop, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-stop:
+				return
+			case <-time.After(5 * time.Millisecond):
+				runtime.ReadMemStats(&ms)
+				peak = max(peak, ms.HeapInuse)
+			}
+		}
+	}()
+	r := s.do(b, call{method: http.MethodGet, path: path, cookie: token})
+	close(stop)
+	<-done
+	if r.status != http.StatusOK {
+		b.Fatalf("export: %s", r.text())
+	}
+	b.Logf("export heap: HeapInuse before %d KiB, peak %d KiB, file %d KiB", before>>10, peak>>10, len(r.body)>>10)
 }
 
 // ---------------------------------------------------------------------------

@@ -140,7 +140,8 @@ func TestParseQueryRefuses(t *testing.T) {
 
 		// Validate: what is served (M2 D2, M6 T3) and how parameters combine.
 		{"no view", "farmId=" + qFarm.String(), []issue{{"view", "required"}}},
-		{"view report-production (M9)", "view=report-production&farmId=" + qFarm.String(), []issue{{"view", "out_of_range"}}},
+		{"report-production takes no detail (M9)", "view=report-production&detail=halls&farmId=" + qFarm.String(), []issue{{"detail", "out_of_range"}}},
+		{"report-production takes no types (M9)", "view=report-production&types=oua&farmId=" + qFarm.String(), []issue{{"types", "out_of_range"}}},
 		{"unknown view", "view=ferma", []issue{{"view", "out_of_range"}}},
 		{"no farmId", "view=farm", []issue{{"farmId", "required"}}},
 		{"sectionId on the farm view", farmQ + "&sectionId=" + qOther.String(), []issue{{"sectionId", "out_of_range"}}},

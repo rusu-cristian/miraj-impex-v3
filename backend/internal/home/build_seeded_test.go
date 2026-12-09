@@ -30,6 +30,16 @@ func farmID(t *testing.T, db dbq.DBTX, key string) uuid.UUID {
 	return id
 }
 
+// userID is the seeded user with login.
+func userID(t *testing.T, db dbq.DBTX, login string) uuid.UUID {
+	t.Helper()
+	var id uuid.UUID
+	if err := db.QueryRow(t.Context(), `select id from app_user where login = $1`, login).Scan(&id); err != nil {
+		t.Fatalf("user %q: %v", login, err)
+	}
+	return id
+}
+
 // build runs home.Build for p at 18.11.2026 (the testdb clock, 12:00) or at now.
 func build(t *testing.T, db dbq.DBTX, p auth.Principal, now time.Time) (home.Response, []byte) {
 	t.Helper()
@@ -202,7 +212,7 @@ func TestHomeViewerSeeded(t *testing.T) {
 // TestHomeManagerSeeded: S2 manager (Ion Rusu, both farms).
 func TestHomeManagerSeeded(t *testing.T) {
 	d := testdb.NewSeeded(t)
-	p := auth.Principal{Role: auth.Manager, Name: "Ion Rusu", FarmIDs: []uuid.UUID{farmID(t, d.App, "hirbovat"), farmID(t, d.App, "telita")}}
+	p := auth.Principal{UserID: userID(t, d.App, "ion.rusu"), Role: auth.Manager, Name: "Ion Rusu", FarmIDs: []uuid.UUID{farmID(t, d.App, "hirbovat"), farmID(t, d.App, "telita")}}
 	_, body := build(t, d.App, p, testdb.Now())
 	eq(t, "keys", keysOf(t, body), []string{"role", "header", "alerts", "missing", "feedDays", "entryKeys", "today", "asOf"})
 	o := decode(t, body)
@@ -223,13 +233,15 @@ func TestHomeManagerSeeded(t *testing.T) {
 		t.Errorf("feedDays = %d rows, want 3", n)
 	}
 	eq(t, "entry keys", strs(list(t, o, "entryKeys"), "key"), []string{"daily", "feed-daily", "weighing", "transfer", "sale", "delivery"})
-	eq(t, "today", o["today"], []any{})
+	groups := list(t, o, "today")
+	eq(t, "today types", strs(groups, "type"), []string{"vanzare"})
+	eq(t, "today title", strs(groups, "title"), []string{"Hîrbovăț · Vânzare"})
 }
 
 // TestHomeVetSeeded: S2 vet on Hîrbovăț: no alerts, the 13.11 rows locked.
 func TestHomeVetSeeded(t *testing.T) {
 	d := testdb.NewSeeded(t)
-	p := auth.Principal{Role: auth.Vet, Name: "Dr. Ceban", FarmIDs: []uuid.UUID{farmID(t, d.App, "hirbovat")}}
+	p := auth.Principal{UserID: userID(t, d.App, "dr.ceban"), Role: auth.Vet, Name: "Dr. Ceban", FarmIDs: []uuid.UUID{farmID(t, d.App, "hirbovat")}}
 	_, body := build(t, d.App, p, testdb.Now())
 	eq(t, "keys", keysOf(t, body), []string{"role", "header", "missing", "entryKeys", "today", "asOf"})
 	o := decode(t, body)
@@ -248,6 +260,7 @@ func TestHomeVetSeeded(t *testing.T) {
 		}
 	}
 	eq(t, "entry keys", strs(list(t, o, "entryKeys"), "key"), []string{"daily", "feed-daily", "weighing"})
+	eq(t, "today types", strs(list(t, o, "today"), "type"), []string{"mortalitate", "oua", "hrana"})
 	walkKeys(o, func(k string) {
 		for _, bad := range priceKeys {
 			if strings.EqualFold(k, bad) {
@@ -281,6 +294,10 @@ func TestHomeEmptyFarmSeeded(t *testing.T) {
 		}
 		eq(t, "key "+k["key"].(string), []any{k["enabled"], k["reason"]}, []any{false, reason})
 	}
+
+	telita := auth.Principal{UserID: userID(t, d.App, "dr.ceban"), Role: auth.Vet, Name: "Dr. Ceban", FarmIDs: []uuid.UUID{farmID(t, d.App, "telita")}}
+	_, body = build(t, d.App, telita, testdb.Now())
+	eq(t, "telita vet today", decode(t, body)["today"], []any{})
 
 	vet := auth.Principal{Role: auth.Vet, Name: "Dr. Fără", FarmIDs: []uuid.UUID{}}
 	res, body := build(t, d.App, vet, testdb.Now())

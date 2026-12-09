@@ -24,8 +24,8 @@ import (
 // of PUT, Q6) and as its audit snapshot (D7), its PUT, the undo of its
 // update, its delete, undo and restore texts and the holder of a key a
 // restored row meets. Transfer and sale (M7, kind_transfer.go, kind_sale.go)
-// are in the table; weighing (M9), placement (M10) and the per-farm migration
-// entry are not yet: their routes answer 404, and nothing falls back to
+// and weighing (M9, kind_weighing.go) are in the table; placement (M10) and
+// the per-farm migration entry are not served: their routes answer 404, and nothing falls back to
 // another kind. Adding a kind = one table entry + its adapter file.
 
 // ErrKindNotServed: the entry's kind has no adapter yet (Q1); its routes
@@ -90,6 +90,7 @@ var kinds = map[dbq.EntryKind]kindAdapter{
 	dbq.EntryKindDelivery:  deliveryKind{},
 	dbq.EntryKindTransfer:  transferKind{},
 	dbq.EntryKindSale:      saleKind{},
+	dbq.EntryKindWeighing:  weighingKind{},
 }
 
 // adapterOf is kind's adapter; ErrKindNotServed for a kind without one.
@@ -106,6 +107,22 @@ func adapterOf(kind dbq.EntryKind) (kindAdapter, error) {
 func Served(kind dbq.EntryKind) bool {
 	_, ok := kinds[kind]
 	return ok
+}
+
+// EntryServable reports whether the entry routes serve entry id of kind
+// (M9-D2): its kind has an adapter and its live rows load as that kind's
+// shape (a transfer of several section pairs, and the per-farm migration
+// entry, are not served). It reads on db with the kind's own load and never
+// returns ErrKindNotServed: that is false.
+func EntryServable(ctx context.Context, db dbq.DBTX, id uuid.UUID, kind dbq.EntryKind) (bool, error) {
+	_, err := LoadStored(ctx, db, id, kind, uuid.Nil, timex.Day{})
+	switch {
+	case errors.Is(err, ErrKindNotServed):
+		return false, nil
+	case err != nil:
+		return false, err
+	}
+	return true, nil
 }
 
 // Create shapes without WriteMeta (Q6 `values`): what POST sends and PUT
@@ -179,6 +196,20 @@ type Snapshot struct {
 	EggProduction   []SnapshotEggs     `json:"eggProduction,omitempty"`
 	FeedAllocations []SnapshotFeed     `json:"feedAllocations,omitempty"`
 	FeedDeliveries  []SnapshotDelivery `json:"feedDeliveries,omitempty"`
+	Weighings       []SnapshotWeighing `json:"weighings,omitempty"`
+}
+
+// SnapshotWeighing is one weighing row (M9): the section × sex of its key and
+// the four editable values (null = empty).
+type SnapshotWeighing struct {
+	ID            uuid.UUID `json:"id"`
+	SectionID     uuid.UUID `json:"sectionId"`
+	Section       string    `json:"section"`
+	Sex           dbq.Sex   `json:"sex"`
+	AvgWeightG    num.Num   `json:"avgWeightG"`
+	CvPct         *num.Num  `json:"cvPct"`
+	UniformityPct *num.Num  `json:"uniformityPct"`
+	SampleSize    *int32    `json:"sampleSize"`
 }
 
 // SnapshotBird is one bird_event row. Qty is the stored signed delta
@@ -296,7 +327,7 @@ func (s StoredEntry) Code(sectionID uuid.UUID) string {
 // Live reports whether the entry still has a live child row.
 func (s StoredEntry) Live() bool {
 	r := s.Rows
-	return len(r.BirdEvents)+len(r.EggProduction)+len(r.FeedAllocations)+len(r.FeedDeliveries) > 0
+	return snapshotRows(r) > 0
 }
 
 // Values is the entry's create shape (Q6), its adapter's: DailyValues,

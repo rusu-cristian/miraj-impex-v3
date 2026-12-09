@@ -113,6 +113,8 @@ type matrixFarms struct {
 	telSale, transfer        uuid.UUID
 	transferVersion          string
 	saleVersion              string
+	weighing                 uuid.UUID // M9: a Cântărire of Hîrbovăț on 10.11 (♀ 2 500 g, section birds)
+	weighingVersion          string
 }
 
 // unknownFarm is a farm id that no farm has.
@@ -283,7 +285,10 @@ var authMatrix = []matrixRow{
 			code: map[caller]string{vet: httpx.CodeFarmForbidden, viewer: httpx.CodeFarmForbidden}},
 		matrixCase{name: "Vânzare Telița", path: entryPath(func(f matrixFarms) uuid.UUID { return f.telSale }, ""),
 			want: withSessions(map[caller]int{vet: 403, viewer: 200, manager: 200, owner: 200}),
-			code: map[caller]string{vet: httpx.CodeFarmForbidden}}),
+			code: map[caller]string{vet: httpx.CodeFarmForbidden}},
+		matrixCase{name: "Cântărire", path: entryPath(func(f matrixFarms) uuid.UUID { return f.weighing }, ""),
+			want: withSessions(map[caller]int{vet: 200, viewer: 403, manager: 200, owner: 200}),
+			code: map[caller]string{viewer: httpx.CodeFarmForbidden}}),
 	// The writes on the entry of 17.11 by another vet (Dr. Autor): the viewer
 	// is refused (403), the vet too (another's entry, 403 FORBIDDEN); the
 	// manager and the owner reach the service. PUT and DELETE are corrections
@@ -305,7 +310,11 @@ var authMatrix = []matrixRow{
 		matrixCase{name: "Vânzare Telița", path: entryPath(func(f matrixFarms) uuid.UUID { return f.telSale }, ""),
 			body: func(f matrixFarms) string { return saleCorrectionDryRun(f, f.saleVersion) },
 			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
-			code: map[caller]string{vet: httpx.CodeFarmForbidden, viewer: httpx.CodeForbidden}}),
+			code: map[caller]string{vet: httpx.CodeFarmForbidden, viewer: httpx.CodeForbidden}},
+		matrixCase{name: "Cântărire", path: entryPath(func(f matrixFarms) uuid.UUID { return f.weighing }, ""),
+			body: func(f matrixFarms) string { return weighingCorrectionDryRun(f, f.weighingVersion) },
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden}}),
 	entryRow("DELETE /api/entries/{id}", func(f matrixFarms) uuid.UUID { return f.entry },
 		func(matrixFarms) string { return `{"reason":"Introdusă de două ori","dryRun":true}` },
 		map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200},
@@ -317,7 +326,11 @@ var authMatrix = []matrixRow{
 		matrixCase{name: "Vânzare Telița", path: entryPath(func(f matrixFarms) uuid.UUID { return f.telSale }, ""),
 			body: func(matrixFarms) string { return `{"reason":"Introdusă de două ori","dryRun":true}` },
 			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
-			code: map[caller]string{vet: httpx.CodeFarmForbidden, viewer: httpx.CodeForbidden}}),
+			code: map[caller]string{vet: httpx.CodeFarmForbidden, viewer: httpx.CodeForbidden}},
+		matrixCase{name: "Cântărire", path: entryPath(func(f matrixFarms) uuid.UUID { return f.weighing }, ""),
+			body: func(matrixFarms) string { return `{"reason":"Introdusă de două ori","dryRun":true}` },
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeFarmForbidden}}),
 	// Undo and restore act only on the caller's own latest action of today
 	// (Q8): on Dr. Autor's create (the entry of 17.11) and his delete of
 	// today (the deleted entry) every writer is refused, 403 FORBIDDEN; on
@@ -410,6 +423,72 @@ var authMatrix = []matrixRow{
 				want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 404, owner: 404}),
 				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden,
 					manager: httpx.CodeNotFound, owner: httpx.CodeNotFound}}}},
+
+	// M9 Cântărire (§6.9, §7.8, M9-D3): vet, manager and owner on their
+	// farms, as Zilnic; the viewer never (403 FORBIDDEN). The form state of
+	// the matrix farm is 200; the save is a dry run of today on the section
+	// with birds (200, nothing written); on Telița the body's section is
+	// Hîrbovăț's (400). A vet's save of another day is 403 PAST_DAY_VET.
+	writerRow("GET /api/forms/weighing", http.StatusOK, http.StatusOK,
+		func(id uuid.UUID) string { return "/api/forms/weighing?farmId=" + id.String() + "&date=2026-11-18" }, nil),
+	withWeighingPastDay(writerRow("POST /api/entries/weighing", http.StatusOK, http.StatusBadRequest,
+		func(uuid.UUID) string { return weighingPath }, func(f matrixFarms, farm uuid.UUID) string {
+			return weighingDryRun(f, farm, "2026-11-18")
+		})),
+
+	// Introdus azi (§7.8, M9-D6): the caller's own saves of today; vet,
+	// manager and owner, the viewer never (403 FORBIDDEN).
+	{route: "GET /api/entries/today", want: withSessions(map[caller]int{vet: 200, viewer: 403, manager: 200, owner: 200}),
+		code: map[caller]string{viewer: httpx.CodeForbidden}},
+
+	// Istoric modificări (§7.10, M9-D7, D13): manager and owner only; a vet
+	// or a viewer is refused before any parameter is read (403 FORBIDDEN,
+	// whatever the farm filter). A manager's farm filter outside his farms is
+	// 403 FARM_FORBIDDEN; an unknown farm is 404 for the owner.
+	{route: "GET /api/audit", want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+		code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden},
+		also: []matrixCase{
+			{name: "Hîrbovăț", path: func(f matrixFarms) string { return "/api/audit?farmId=" + f.hirb.String() },
+				want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden}},
+			{name: "Cojușna", path: func(f matrixFarms) string { return "/api/audit?farmId=" + f.cojusna.String() },
+				want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 403, owner: 200}),
+				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden, manager: httpx.CodeFarmForbidden}},
+			{name: "unknown farm", path: func(matrixFarms) string { return "/api/audit?farmId=" + unknownFarm.String() },
+				want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 403, owner: 404}),
+				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden,
+					manager: httpx.CodeFarmForbidden, owner: httpx.CodeNotFound}}}},
+
+	// Rapoarte › Producție (§7.11, M9) and the three exports (§7.14, M9-D9):
+	// viewer, manager and owner on the farms they see, as the farm pages; the
+	// vet never (403 FORBIDDEN).
+	farmRow("GET /api/reports/production", func(id uuid.UUID) string { return "/api/reports/production?farmId=" + id.String() }),
+	farmRow("GET /api/export", func(id uuid.UUID) string { return "/api/export?format=xlsx&view=farm&farmId=" + id.String() }),
+	farmRow("GET /api/export/production", func(id uuid.UUID) string {
+		return "/api/export/production?format=xlsx&farmId=" + id.String()
+	}),
+	farmRow("GET /api/export/feed", func(id uuid.UUID) string { return "/api/export/feed?format=xlsx&farmId=" + id.String() }),
+}
+
+const weighingPath = "/api/entries/weighing"
+
+// weighingDryRun is a Cântărire dry run on farm and day that passes level 1:
+// ♀ 2 500 g in the matrix section with birds.
+func weighingDryRun(f matrixFarms, farm uuid.UUID, day string) string {
+	return `{"farmId":"` + farm.String() + `","date":"` + day + `","sectionId":"` + f.birds.String() +
+		`","sex":"F","avgWeightG":2500,"dryRun":true}`
+}
+
+// withWeighingPastDay adds the Cântărire dry run of 16.11 on Hîrbovăț: the
+// vet is refused (403 PAST_DAY_VET), the manager and the owner reach the dry
+// run (200); the viewer is refused by role first.
+func withWeighingPastDay(row matrixRow) matrixRow {
+	row.also = append(row.also, matrixCase{name: "16.11",
+		path: func(matrixFarms) string { return weighingPath },
+		body: func(f matrixFarms) string { return weighingDryRun(f, f.hirb, "2026-11-16") },
+		want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+		code: map[caller]string{vet: httpx.CodePastDayVet, viewer: httpx.CodeForbidden}})
+	return row
 }
 
 const dailyPath = "/api/entries/daily"
@@ -494,6 +573,14 @@ func saleDryRun(farm, section uuid.UUID) string {
 func transferCorrectionDryRun(f matrixFarms, ifVersion string) string {
 	return `{"ifVersion":"` + ifVersion + `","values":{"date":"2026-11-10","fromSectionId":"` + f.birds.String() +
 		`","toSectionId":"` + f.telSection.String() + `","F":2,"M":0},"reason":"Numărătoare refăcută","dryRun":true}`
+}
+
+// weighingCorrectionDryRun is a Corectează dry run of the matrix Cântărire
+// (♀ 2 500 → 2 600 g on 10.11) at version ifVersion, with a Motiv.
+func weighingCorrectionDryRun(f matrixFarms, ifVersion string) string {
+	return `{"ifVersion":"` + ifVersion + `","values":{"farmId":"` + f.hirb.String() + `","date":"2026-11-10","sectionId":"` +
+		f.birds.String() + `","sex":"F","avgWeightG":2600,"cvPct":null,"uniformityPct":null,"sampleSize":null},` +
+		`"reason":"Numărătoare refăcută","dryRun":true}`
 }
 
 // saleCorrectionDryRun is a Corectează dry run of the matrix Vânzare (♀ 1 →
@@ -1028,6 +1115,14 @@ func m7MatrixFixture(t *testing.T, s *stack, f *matrixFarms) {
 		values ($1, $2, $3, '2026-11-10', 'F', 'transfer', -1, $4), ($1, $5, $4, '2026-11-10', 'F', 'transfer', 1, $3)`,
 		f.transfer, f.hirb, f.birds, f.telSection, f.tel)
 	f.transferVersion = "2026-11-10T10:00:00.000000Z"
+
+	// M9: a Cântărire of the section with birds on 10.11, inserted as the
+	// service would have it.
+	f.weighing = id(`insert into entry (kind, farm_id, date, created_at)
+		values ('weighing', $1, '2026-11-10', '2026-11-10T11:00:00+02:00') returning id`, f.hirb)
+	s.exec(t, `insert into weighing (entry_id, farm_id, section_id, date, sex, avg_weight_g)
+		values ($1, $2, $3, '2026-11-10', 'F', 2500)`, f.weighing, f.hirb, f.birds)
+	f.weighingVersion = "2026-11-10T09:00:00.000000Z"
 }
 
 // errorCode is the error.code of an error envelope ("" for another body).

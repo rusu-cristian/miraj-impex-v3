@@ -236,8 +236,8 @@
       "corrected": null,
       "actions": {
         "edit": false,
-        "correct": true,
-        "delete": true
+        "correct": false,
+        "delete": false
       }
     },
     {
@@ -258,8 +258,8 @@
       "corrected": null,
       "actions": {
         "edit": false,
-        "correct": true,
-        "delete": true
+        "correct": false,
+        "delete": false
       }
     },
     {
@@ -280,8 +280,8 @@
       "corrected": null,
       "actions": {
         "edit": false,
-        "correct": true,
-        "delete": true
+        "correct": false,
+        "delete": false
       }
     },
     {
@@ -302,8 +302,8 @@
       "corrected": null,
       "actions": {
         "edit": false,
-        "correct": true,
-        "delete": true
+        "correct": false,
+        "delete": false
       }
     },
     {
@@ -349,8 +349,8 @@
       "corrected": null,
       "actions": {
         "edit": false,
-        "correct": true,
-        "delete": true
+        "correct": false,
+        "delete": false
       }
     },
     {
@@ -372,8 +372,8 @@
       "corrected": null,
       "actions": {
         "edit": false,
-        "correct": true,
-        "delete": true
+        "correct": false,
+        "delete": false
       }
     },
     {

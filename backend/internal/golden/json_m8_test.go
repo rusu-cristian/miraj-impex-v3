@@ -28,6 +28,9 @@ func TestJSONGoldenM8Home(t *testing.T) {
 	f := newFixture(t)
 	ctx := t.Context()
 	before := time.Date(2026, time.November, 18, 10, 40, 0, 0, golden.Now.Location())
+	// M9-D11: the vet and manager files are the seeded users', so that their
+	// Introdus azi block (`today`) has the saves of 18.11.
+	seededVet, seededManager := seededPrincipal(t, f.db, "dr.ceban"), seededPrincipal(t, f.db, "ion.rusu")
 	telitaManager := auth.Principal{Name: "Ion Rusu", Role: auth.Manager, FarmIDs: []uuid.UUID{f.telita}}
 	cases := []struct {
 		file string
@@ -35,13 +38,13 @@ func TestJSONGoldenM8Home(t *testing.T) {
 		now  time.Time
 	}{
 		{"home_owner.json", owner, golden.Now},
-		{"home_manager.json", f.manager(), golden.Now},
-		{"home_vet.json", vet(f.hirbovat), golden.Now},
+		{"home_manager.json", seededManager, golden.Now},
+		{"home_vet.json", seededVet, golden.Now},
 		{"home_viewer.json", f.viewer(), golden.Now},
 		{"home_vet_telita.json", vet(f.telita), golden.Now},
 		{"home_manager_telita.json", telitaManager, golden.Now},
 		{"home_nofarm.json", vet(), golden.Now},
-		{"home_manager_1040.json", f.manager(), before},
+		{"home_manager_1040.json", seededManager, before},
 	}
 	for _, tc := range cases {
 		t.Run(tc.file, func(t *testing.T) {

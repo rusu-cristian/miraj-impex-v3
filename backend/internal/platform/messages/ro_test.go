@@ -1302,3 +1302,249 @@ func TestM8Strings(t *testing.T) {
 		}
 	}
 }
+
+func TestM9WeighingStrings(t *testing.T) {
+	d := func(s string) decimal.Decimal { return decimal.RequireFromString(s) }
+	feb24 := mustDay(t, "2026-02-24")
+	nov10 := mustDay(t, "2026-11-10")
+	nov18 := mustDay(t, "2026-11-18")
+	at := func(s string) time.Time {
+		v, err := time.Parse(time.RFC3339, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	g2370 := d("2370")
+	by, on := "Ion Rusu", nov18
+	for _, tc := range []struct{ name, got, want string }{
+		{"NoBirds M", WeighingNoBirds("H1", dbq.SexM, feb24), "H1 nu are cocoși pe 24.02.2026."},
+		{"NoBirds F", WeighingNoBirds("H1", dbq.SexF, feb24), "H1 nu are găini pe 24.02.2026."},
+		{"OneSex F", WeighingOneSexHint("H1", dbq.SexF), "H1 are doar găini."},
+		{"OneSex M", WeighingOneSexHint("H1", dbq.SexM), "H1 are doar cocoși."},
+		{"WeightRequired", WeighingWeightRequired(), "Scrie masa medie în grame."},
+		{"Pct uniformity", WeighingPctOutOfRange("H5.1", dbq.SexF, WeighUniformity, d("790")),
+			"H5.1 ♀: uniformitate 790% e peste limită. Scrie o valoare între 0 și 100%."},
+		{"Pct cv", WeighingPctOutOfRange("H5.1", dbq.SexF, WeighCV, d("120")),
+			"H5.1 ♀: CV 120% e peste limită. Scrie o valoare între 0 și 100%."},
+		{"Pct below", WeighingPctOutOfRange("H5.1", dbq.SexM, WeighCV, d("-0.5")),
+			"H5.1 ♂: CV −0,5% e sub limită. Scrie o valoare între 0 și 100%."},
+		{"SampleTooSmall", WeighingSampleTooSmall(), "Mărimea probei e cel puțin 1 pasăre."},
+		{"GuideWarning over", WeighingGuideWarning("H1", dbq.SexF, d("2553"), d("7.72"), g2370, 20, d("5")),
+			"H1 ♀: 2 553 g, cu 7,7% peste ghidul de 2 370 g de la sfârșitul SAPT 20 (prag ±5%). Verifică proba; poți salva."},
+		{"GuideWarning under", WeighingGuideWarning("H1", dbq.SexF, d("2200"), d("-7.17"), g2370, 20, d("5")),
+			"H1 ♀: 2 200 g, cu 7,2% sub ghidul de 2 370 g de la sfârșitul SAPT 20 (prag ±5%). Verifică proba; poți salva."},
+		{"GuideLine", WeighingGuideLine(20, &g2370), "ghid la sfârșitul SAPT 20: 2 370 g"},
+		{"GuideLine none", WeighingGuideLine(57, nil), "ghid la sfârșitul SAPT 57: – fără date în ghid"},
+		{"Saved", WeighingSaved("H5.1", dbq.SexF, d("3960")), "Cântărire salvată · H5.1 ♀ 3 960 g"},
+		{"AlreadyEntered", WeighingAlreadyEntered("H5.1", dbq.SexF, nov10, at("2026-11-10T09:15:00+02:00")),
+			"H5.1 ♀ are deja cântărirea introdusă pe 10.11.2026 la 09:15. Apasă Editează ca să schimbi valorile."},
+		{"LastWeek", WeighingPreviousLastWeek(), "Săpt. trecută"},
+		{"Earlier", WeighingPreviousEarlier(), "Cântărirea anterioară"},
+		{"ExistingNote", WeighingExistingNote("Ion Rusu", feb24, at("2026-02-24T09:10:00+02:00")), "Cântărit pe 24.02.2026 la 09:10 de Ion Rusu."},
+		{"ImportedNote", WeighingImportedNote(), "Importat din registru."},
+		{"Key avg", AuditKeyWeighing("H5.1", dbq.SexF, FieldWeighAvg), "H5.1 ♀ · masă medie"},
+		{"Key cv", AuditKeyWeighing("H5.1", dbq.SexF, FieldWeighCV), "H5.1 ♀ · CV"},
+		{"Key unif", AuditKeyWeighing("H5.1", dbq.SexM, FieldWeighUniformity), "H5.1 ♂ · uniformitate"},
+		{"Key sample", AuditKeyWeighing("H5.1", dbq.SexF, FieldWeighSample), "H5.1 ♀ · mărime probă"},
+		{"Corrected", WeighingCorrected("H5.1", dbq.SexF, FieldWeighAvg, ShownDec(d("3960"), 1), ShownDec(d("3980"), 1)),
+			"Corecție salvată · H5.1 ♀ masă medie 3 960 → 3 980 g"},
+		{"Corrected cv", WeighingCorrected("H5.1", dbq.SexF, FieldWeighCV, ShownEmpty(), ShownDec(d("8.95"), 2)),
+			"Corecție salvată · H5.1 ♀ CV – → 8,95"},
+		{"Reason missing", ReasonMissingChange(WeighingLabel("H5.1", dbq.SexF, FieldWeighAvg), ShownDec(d("3960"), 1), ShownDec(d("3980"), 1)),
+			"Motiv lipsă. Scrie de ce se schimbă H5.1 ♀ masă medie din 3 960 în 3 980 g; fără motiv corecția nu se salvează."},
+		{"DeleteEffect", WeighingDeleteEffect("Dr. Ceban", at("2026-11-10T09:15:00+02:00"), nil, nil, "H5.1", dbq.SexF, d("3960")),
+			"Se șterge cântărirea introdusă de Dr. Ceban la 09:15: H5.1 ♀ 3 960 g. Ștergerea rămâne în Istoric modificări."},
+		{"DeleteEffect corrected", WeighingDeleteEffect("Dr. Ceban", at("2026-11-10T09:15:00+02:00"), &by, &on, "H5.1", dbq.SexF, d("3960")),
+			"Se șterge cântărirea introdusă de Dr. Ceban la 09:15 și corectată de Ion Rusu pe 18.11.2026: H5.1 ♀ 3 960 g. Ștergerea rămâne în Istoric modificări."},
+		{"Deleted", WeighingDeleted(nov10, "H5.1", dbq.SexF), "Cântărire ștearsă · 10.11.2026 · H5.1 ♀"},
+		{"Undone", WeighingUndone("H5.1", dbq.SexF), "Cântărire anulată · H5.1 ♀"},
+		{"Restored", WeighingRestored("H5.1", dbq.SexF, d("3960")), "Cântărire restaurată · H5.1 ♀ 3 960 g"},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, tc.got, tc.want)
+		}
+	}
+}
+
+func TestM9TodayStrings(t *testing.T) {
+	d := func(s string) decimal.Decimal { return decimal.RequireFromString(s) }
+	dp := func(s string) *decimal.Decimal { v := d(s); return &v }
+	ip := func(n int) *int { return &n }
+	at := func(s string) time.Time {
+		v, err := time.Parse(time.RFC3339, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	for _, tc := range []struct{ name, got, want string }{
+		{"Sub plural", TodaySub("Dr. Ceban", 3, 7), "Dr. Ceban · 3 salvări, 7 înregistrări"},
+		{"Sub singular", TodaySub("Ion Rusu", 1, 1), "Ion Rusu · 1 salvare, 1 înregistrare"},
+		{"Sub de", TodaySub("Ion Rusu", 20, 20), "Ion Rusu · 20 de salvări, 20 de înregistrări"},
+		{"Note", TodayNote(), "Poți modifica sau șterge până la 23:59."},
+		{"Until", TodayUntil(), "23:59"},
+		{"Empty", TodayEmpty(), "Ce salvezi azi apare aici, pe tipuri; poți modifica sau șterge până la 23:59."},
+		{"GroupTitle", TodayGroupTitle("Hîrbovăț", "Vânzare"), "Hîrbovăț · Vânzare"},
+		{"HeadDaily", TodayHeadDaily(at("2026-11-18T08:15:00+02:00"), -3, 0), "Zilnic · salvat la 08:15 · ♀ −3 · ♂ 0"},
+		{"HeadEggs", TodayHeadEggs(at("2026-11-18T08:27:00+02:00"), 5914, dp("41.1")), "Zilnic · salvat la 08:27 · 5 914 ouă · ouat 41,1%"},
+		{"HeadEggs no lay", TodayHeadEggs(at("2026-11-18T08:27:00+02:00"), 5914, nil), "Zilnic · salvat la 08:27 · 5 914 ouă"},
+		{"HeadFeed", TodayHeadFeed(at("2026-11-18T08:44:00+02:00"), []TypeKg{{"Breeder 2", d("2303.2")}, {"Cocoși", d("154.7")}}),
+			"salvat la 08:44 · Breeder 2: 2 303,2 kg · Cocoși: 154,7 kg"},
+		{"HeadSale", TodayHeadSale(at("2026-11-18T13:16:00+02:00"), -1831, -289), "salvat la 13:16 · ♀ −1 831 · ♂ −289"},
+		{"HeadAt", TodayHeadAt(at("2026-11-18T09:15:00+02:00")), "salvat la 09:15"},
+		{"RowMortality", TodayRowMortality("H5.1", -1, 0), "H5.1 · Mortalitate · ♀ −1 · ♂ 0"},
+		{"Alive both", TodayAlive(ip(4263), ip(342)), "în viață ♀ 4 263 · ♂ 342"},
+		{"Alive ♀ only", TodayAlive(ip(4263), nil), "în viață ♀ 4 263"},
+		{"RowEggs", TodayRowEggs("H5", 3872), "H5 · Ouă · 3 872 ouă"},
+		{"EggsMeta off", TodayEggsMeta(3415, dp("45.3"), dp("57.6"), dp("-12.3"), true),
+			"incubabile 3 415 · ouat 45,3% · ghid 57,6% · −12,3 puncte abatere"},
+		{"EggsMeta ok", TodayEggsMeta(3415, dp("56.4"), dp("57.6"), dp("-1.2"), false),
+			"incubabile 3 415 · ouat 56,4% · ghid 57,6% · −1,2 puncte în normă"},
+		{"EggsMeta no guide", TodayEggsMeta(3415, dp("45.3"), nil, nil, false),
+			"incubabile 3 415 · ouat 45,3% · ghid – fără date în ghid"},
+		{"RowFeed", TodayRowFeed(8, 8, d("2457.9")), "Hrană zilnică · 8 din 8 rânduri · 2 457,9 kg"},
+		{"FeedMeta range", TodayFeedMeta(GRange{d("160"), d("160")}, GRange{d("141"), d("144")}), "♀ 160 g · ♂ 141–144 g"},
+		{"RowSale", TodayRowSale([]string{"H6.1", "H6.2"}, -1831, -289), "Vânzare · H6.1, H6.2 · ♀ −1 831 · ♂ −289"},
+		{"RowWeighing", TodayRowWeighing("H5.1", dbq.SexF, d("3960")), "H5.1 ♀ · Cântărire · 3 960 g"},
+		{"WeighingMeta", TodayWeighingMeta(20, dp("2370"), dp("7.72")), "ghid la sfârșitul SAPT 20: 2 370 g · +7,7%"},
+		{"WeighingMeta no guide", TodayWeighingMeta(57, nil, nil), "ghid la sfârșitul SAPT 57: – fără date în ghid"},
+		{"RowDelivery", TodayRowDelivery(d("9000"), "Breeder 2"), "Livrare · 9 000 kg Breeder 2"},
+		{"Stock", TodayStock("Hîrbovăț", d("25140")), "stoc Hîrbovăț: 25 140 kg"},
+		{"DatePrefix", TodayDatePrefix(mustDay(t, "2026-11-17")), "pe 17.11.2026 · "},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, tc.got, tc.want)
+		}
+		if strings.ContainsAny(tc.got, cedillas) {
+			t.Errorf("%s: cedilla letter in %q", tc.name, tc.got)
+		}
+	}
+}
+
+func TestM9HistoryProductionExportStrings(t *testing.T) {
+	d := func(s string) decimal.Decimal { return decimal.RequireFromString(s) }
+	day := func(s string) timex.Day { return mustDay(t, s) }
+	dayp := func(s string) *timex.Day { v := day(s); return &v }
+	at, err := time.Parse(time.RFC3339, "2026-11-18T13:20:00+02:00")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ name, got, want string }{
+		{"HistoryForbidden", HistoryForbidden(), "Nu ai acces la Istoric modificări."},
+		{"Sub 1", HistorySub(1, day("2026-10-22"), day("2026-11-18")), "1 modificare · 22.10–18.11.2026 · cele mai noi întâi"},
+		{"Sub 3", HistorySub(3, day("2026-10-22"), day("2026-11-18")), "3 modificări · 22.10–18.11.2026 · cele mai noi întâi"},
+		{"Sub 20", HistorySub(20, day("2026-10-22"), day("2026-11-18")), "20 de modificări · 22.10–18.11.2026 · cele mai noi întâi"},
+		{"Banner", HistoryBanner("Mortalitate · 4 secțiuni", dayp("2026-11-17"), "Hîrbovăț"),
+			"Vezi doar modificările înregistrării Mortalitate · 4 secțiuni · ziua 17.11.2026 · Hîrbovăț, din tot istoricul."},
+		{"Banner no day", HistoryBanner("Setări", nil, ""), "Vezi doar modificările înregistrării Setări, din tot istoricul."},
+		{"User vet", HistoryUser("Dr. Ceban", dbq.UserRoleVet), "Dr. Ceban · veterinar"},
+		{"User manager", HistoryUser("Ion Rusu", dbq.UserRoleManager), "Ion Rusu · manager"},
+		{"User owner", HistoryUser("Ana", dbq.UserRoleOwner), "Ana · proprietar"},
+		{"User viewer", HistoryUser("Ana", dbq.UserRoleViewer), "Ana · observator"},
+		{"You owner", HistoryYou(dbq.UserRoleOwner), "Proprietar (tu)"},
+		{"You manager", HistoryYou(dbq.UserRoleManager), "Manager (tu)"},
+		{"Action update", HistoryActionLabel("update", false), "corectat"},
+		{"Action update same day", HistoryActionLabel("update", true), "modificat"},
+		{"Action delete", HistoryActionLabel("delete", false), "șters"},
+		{"Action create", HistoryActionLabel("create", false), "adăugat cu vocea"},
+		{"Action auto close", HistoryActionLabel("cycle_auto_close", false), "ciclu închis automat"},
+		{"Action reactivate", HistoryActionLabel("user_reactivate", false), "utilizator reactivat"},
+		{"Type eroare_sexare", RecordTypeLabel("eroare_sexare"), "Eroare sexare"},
+		{"Type hrana", RecordTypeLabel("hrana"), "Hrană zilnică"},
+		{"Type pret", RecordTypeLabel("pret"), "Preț hrană"},
+		{"Type oua", RecordTypeLabel("oua"), "Ouă"},
+		{"Title", ProductionTitle("Hîrbovăț", "Seria 2026", PeriodWords{From: 56, To: 59}),
+			"Producție · Hîrbovăț · Seria 2026 · SAPT 56–59 · pe zile și hale"},
+		{"Title past cycle", ProductionTitle("Hîrbovăț", "Seria 2025", PeriodWords{From: 62, To: 65, OfFrom: 23, OfTo: 65}),
+			"Producție · Hîrbovăț · Seria 2025 · SAPT 62–65, ultimele 4 din SAPT 23–65 · pe zile și hale"},
+		{"GrowthFarm", ProductionGrowthFarm("Telița"), "Telița e fermă de creștere, fără ouă."},
+		{"FarmOptionGrowth", FarmOptionGrowth(), "creștere, fără ouă"},
+		{"NoLaying", ProductionNoLaying("Telița", &LastCycle{Series: "Seria 2026", Weeks: 21, Closed: day("2026-02-28")}),
+			"Producția (ouă, ouat, incubabile) se raportează pe fermele de ouat; ferma ta, Telița, e de creștere. " +
+				"Ultimul ciclu la Telița: Seria 2026, creștere, 21 săpt., încheiat pe 28.02.2026. " +
+				"Consumul și stocul de hrană sunt în Rapoarte › Hrană."},
+		{"NoLaying no cycle", ProductionNoLaying("Telița", nil),
+			"Producția (ouă, ouat, incubabile) se raportează pe fermele de ouat; ferma ta, Telița, e de creștere. " +
+				"Consumul și stocul de hrană sunt în Rapoarte › Hrană."},
+		{"NoLaying title", ProductionNoLayingTitle(), "fără ouat"},
+		{"LinkOpenFeedReport", LinkOpenFeedReport(), "Deschide raportul Hrană"},
+		{"ReasonEmptying", ReasonEmptyingNotMortality(), "– golire, nu mortalitate"},
+		{"Eggs label", StatEggsCycleLabel(), "Ouă în ciclu"},
+		{"Eggs span", StatEggsCycleSpan(day("2026-03-10"), day("2026-11-18")), "10.03–18.11.2026 · Cat. 1–3 + incubabile"},
+		{"Eggs first", StatEggsCycleFirst(day("2026-03-10"), 23), "primele ouă 10.03.2026 · SAPT 23"},
+		{"Peak label", StatPeakLayLabel(), "Vârf de ouat"},
+		{"Peak guide", StatPeakLayGuide(d("88.1"), d("2.2")), "ghid 88,1% · +2,2 pct"},
+		{"Peak where", StatPeakLayWhere(30, day("2026-04-28"), day("2026-05-04")), "SAPT 30 · 28.04–04.05.2026"},
+		{"Inc label", StatIncubableLabel(), "Incubabile în ciclu"},
+		{"No guide line", StatNoGuideLine(true), "ghid: – fără date în ghid"},
+		{"No guide line, no guide", StatNoGuideLine(false), "ghid: – fără ghid"},
+		{"Inc of", StatIncubableOf(4902522, 5073155), "4 902 522 din 5 073 155 ouă"},
+		{"Weight label", StatEggWeightLabel(), "Masă medie ou în ciclu"},
+		{"Weight line", StatEggWeightLine(day("2026-03-15"), 5119), "medie pe ouă · din 15.03 fără 5 119 ouă fără masă"},
+		{"Mortality label", StatCumMortalityLabel(), "Mortalitate cumulată ♀"},
+		{"Mortality guide", StatCumMortalityGuide(d("7.25"), false), "ghid ♀ 7,25% în normă"},
+		{"Mortality guide off", StatCumMortalityGuide(d("7.25"), true), "ghid ♀ 7,25% abatere"},
+		{"Mortality from", StatCumMortalityFrom(day("2026-02-22"), -1521, -1048), "din 22.02.2026 ♀ −1 521 · ♂ −1 048"},
+		{"Feed label", StatFeedLabel(), "Hrană ♀ în ciclu"},
+		{"Feed guide", StatFeedGuide(d("159.6"), d("-2.0"), false), "ghid 159,6 g · −2,0% în normă"},
+		{"Feed basis", StatFeedBasis(), "kg ÷ zile-găină hrănite"},
+		{"Note layout", NoteProductionLayout(), "Sub fiecare săptămână: zilele fermei, apoi halele pe săptămână (ouăle se numără pe hală; zilele pe hale sunt în Fermă › Producție)."},
+		{"Note sale", NoteProductionSale(day("2026-11-12")), "Mortalitate = morți reali; golirea din 12.11 e Vânzare."},
+		{"Note feed", NoteProductionFeed(), "Hrană ♀: zi = g din registru, săptămână = kg ÷ zile-găină hrănite. Masă ou = medie pe ouă."},
+		{"Note register", NoteRegisterFrom(day("2025-04-04"), 23), "Registrul are date din 04.04.2025 (SAPT 23)."},
+		{"Note no flock", NoteNoFlock("Seria 2025"), "Seria 2025 nu are efectiv în registru (nicio populare sau transfer): fără Găini și % ouat; grame de hrană nu există pentru acest ciclu. % Cat. 1–3 = ouăle categoriei ÷ ouă."},
+		{"Note emptying", NoteEmptyingNotMortality([]EmptiedHall{{"H5", day("2026-01-15")}, {"H6", day("2026-01-16")}, {"H7", day("2026-01-20")}}),
+			"Mortalitatea nu include golirea halelor (H5 din 15.01, H6 din 16.01, H7 din 20.01): în zilele de golire registrul trece la morți și păsările scoase, deci o zi sau o săptămână numai cu golire are –. Jos nu intră în ouă."},
+		{"Cycle line open", ExportCycleLine("Seria 2026", "Hîrbovăț", day("2026-02-22"), nil, 20, 59), "Seria 2026 · Hîrbovăț · 22.02.2026–azi · SAPT 20–59"},
+		{"Cycle line closed", ExportCycleLine("Seria 2025", "Hîrbovăț", day("2025-03-07"), dayp("2026-01-28"), 19, 65), "Seria 2025 · Hîrbovăț · 07.03.2025–28.01.2026 · SAPT 19–65"},
+		{"ExportedBy", ExportedBy("Ion Rusu", at), "Exportat de Ion Rusu · 18.11.2026, 13:20"},
+		{"EmptyCells board", ExportEmptyCells([]string{"H7 " + ExportReasonEmptySince(day("2026-11-14")), "H7.1, H7.2 ♀ 13–14.11.2026 " + ExportReasonNoFeed()}),
+			"Celule goale: H7 goală din 14.11.2026; H7.1, H7.2 ♀ 13–14.11.2026 fără hrană în registru."},
+		{"Reasons", strings.Join([]string{ExportReasonNoGuide(), ExportReasonNoWeighing(), ExportReasonMissing(), ExportReasonEmptying()}, "|"),
+			"fără date în ghid|fără cântărire|lipsă|golire, nu mortalitate"},
+		{"Heads", strings.Join([]string{ExportHeadDate(), ExportHeadAge(), ExportHeadSapt(), ExportHeadWeek()}, "|"), "Data|Vârstă (zile)|SAPT|Săptămâna"},
+		{"Status", ExportStatusOff() + "|" + ExportStatusOk(), "abatere|în normă"},
+		{"File words", strings.Join([]string{ExportFileSummary(), ExportFileBirds(), ExportFileFeed(), ExportFileWeight(), ExportFileProduction(), ExportFileAllFarms()}, "|"),
+			"Rezumat|Pasari|Hrana|Greutate|Productie|Toate-fermele"},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, tc.got, tc.want)
+		}
+		if strings.ContainsAny(tc.got, cedillas) {
+			t.Errorf("%s: cedilla letter in %q", tc.name, tc.got)
+		}
+	}
+}
+
+func TestM9SheetNames(t *testing.T) {
+	for _, name := range []string{
+		ExportSheetSummary(), ExportSheetBirds(), ExportSheetFeed(), ExportSheetWeight(), ExportSheetProduction(),
+		ExportSheetLayWeekly(), ExportSheetStats(), ExportSheetStock(), ExportSheetDeliveries(),
+		ExportSheetConsumption(), ExportSheetCost(),
+	} {
+		if n := len([]rune(name)); n == 0 || n > 31 || strings.ContainsAny(name, `[]:*?/\`) {
+			t.Errorf("sheet name %q is not a valid Excel sheet name", name)
+		}
+	}
+}
+
+func TestM9ExportHeaders(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		got  []string
+		want string
+	}{
+		{"Stock", ExportHeadersStock(), "Fermă|Tip hrană|Pentru|Stoc kg|Zile rămase|Medie zilnică kg|Epuizat la|Stare"},
+		{"Deliveries", ExportHeadersDeliveries(true), "Fermă|Data|Tip hrană|Pentru|Kg|Preț/kg (lei)|Total (lei)"},
+		{"Deliveries viewer", ExportHeadersDeliveries(false), "Fermă|Data|Tip hrană|Pentru|Kg"},
+		{"Cost", ExportHeadersCost(), "Ciclu|Perioadă|Livrări cu preț|Kg|Lei|Păsări ♀|Păsări ♂|Ouă|Lei/pasăre|Lei/ou|Motiv ou|Fără preț: livrări|Fără preț: kg|Fără preț: perioadă"},
+		{"LastCycle", []string{ExportHeadLastCycle()}, "Ultimul ciclu"},
+		{"Stats", ExportHeadersStats(), "Indicator|Valoare|Valoare ♂|Unitate|Detalii"},
+		{"Reason", []string{ExportHeadReason()}, "Motiv"},
+	} {
+		if got := strings.Join(tc.got, "|"); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}

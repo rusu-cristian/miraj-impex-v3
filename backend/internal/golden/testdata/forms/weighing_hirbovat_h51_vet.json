@@ -1,0 +1,99 @@
+{
+  "farm": {
+    "id": "<farm:hirbovat>",
+    "name": "Hîrbovăț"
+  },
+  "date": "2026-11-18",
+  "sapt": 59,
+  "lockedReason": null,
+  "sections": [
+    {
+      "sectionId": "<section:hirbovat/H5.1>",
+      "code": "H5.1",
+      "hallCode": "H5",
+      "sexes": [
+        "F",
+        "M"
+      ],
+      "alive": {
+        "F": 4263,
+        "M": 342
+      }
+    },
+    {
+      "sectionId": "<section:hirbovat/H5.2>",
+      "code": "H5.2",
+      "hallCode": "H5",
+      "sexes": [
+        "F",
+        "M"
+      ],
+      "alive": {
+        "F": 4281,
+        "M": 323
+      }
+    },
+    {
+      "sectionId": "<section:hirbovat/H6.1>",
+      "code": "H6.1",
+      "hallCode": "H6",
+      "sexes": [
+        "F",
+        "M"
+      ],
+      "alive": {
+        "F": 3542,
+        "M": 124
+      }
+    },
+    {
+      "sectionId": "<section:hirbovat/H6.2>",
+      "code": "H6.2",
+      "hallCode": "H6",
+      "sexes": [
+        "F",
+        "M"
+      ],
+      "alive": {
+        "F": 475,
+        "M": 5
+      }
+    },
+    {
+      "sectionId": "<section:hirbovat/H7.1>",
+      "code": "H7.1",
+      "hallCode": "H7",
+      "sexes": [],
+      "alive": {
+        "F": 0,
+        "M": 0
+      }
+    },
+    {
+      "sectionId": "<section:hirbovat/H7.2>",
+      "code": "H7.2",
+      "hallCode": "H7",
+      "sexes": [],
+      "alive": {
+        "F": 0,
+        "M": 0
+      }
+    }
+  ],
+  "selected": {
+    "sectionId": "<section:hirbovat/H5.1>",
+    "sex": "F",
+    "sexFixed": false,
+    "sexHint": null,
+    "alive": 4263,
+    "guide": null,
+    "guideLine": "ghid la sfârșitul SAPT 58: – fără date în ghid",
+    "previous": {
+      "date": "2026-11-10",
+      "avgWeightG": 3960,
+      "label": "Cântărirea anterioară"
+    },
+    "existing": null
+  },
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

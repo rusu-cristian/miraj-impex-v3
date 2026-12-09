@@ -1,0 +1,26 @@
+{
+  "filters": {
+    "farms": [
+      {
+        "id": "<farm:telita>",
+        "name": "Telița",
+        "laying": false,
+        "note": "creștere, fără ouă"
+      }
+    ],
+    "farmId": null,
+    "cycleId": null,
+    "period": {
+      "kind": "cycle"
+    }
+  },
+  "empty": {
+    "title": "fără ouat",
+    "text": "Producția (ouă, ouat, incubabile) se raportează pe fermele de ouat; ferma ta, Telița, e de creștere. Ultimul ciclu la Telița: Seria 2026, creștere, 21 săpt., încheiat pe 28.02.2026. Consumul și stocul de hrană sunt în Rapoarte › Hrană.",
+    "link": {
+      "label": "Deschide raportul Hrană",
+      "to": "/rapoarte/hrana"
+    }
+  },
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

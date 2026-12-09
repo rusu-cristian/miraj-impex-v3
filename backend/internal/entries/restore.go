@@ -110,7 +110,7 @@ func planRestore(ctx context.Context, tx *ChangeTx, removed removedRows) (Saved,
 	}
 	n, err := tx.Q.EntryRestoreRows(ctx, dbq.EntryRestoreRowsParams{
 		EntryID: e.ID, BirdIds: ids(rows.BirdEvents), EggIds: ids(rows.EggProduction), FeedIds: ids(rows.FeedAllocations),
-		DeliveryIds: ids(rows.FeedDeliveries),
+		DeliveryIds: ids(rows.FeedDeliveries), WeighingIds: ids(rows.Weighings),
 	})
 	if err != nil {
 		return Saved{Restored: rows}, err // a 23505 goes to OnConflict after the transaction (ARC-5)
@@ -177,6 +177,7 @@ func restoreHolder(ctx context.Context, q *dbq.Queries, _ *pgerr.ConstraintError
 	}
 	h, err := q.EntryRestoreHolder(ctx, dbq.EntryRestoreHolderParams{
 		EntryID: c.Entry.ID, BirdIds: ids(rows.BirdEvents), EggIds: ids(rows.EggProduction), FeedIds: ids(rows.FeedAllocations),
+		WeighingIds: ids(rows.Weighings),
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil

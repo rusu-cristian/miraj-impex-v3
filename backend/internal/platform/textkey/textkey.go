@@ -18,16 +18,42 @@ var unitWords = map[string]bool{"g": true, "%": true}
 // "%" removed. It fills name_key for farms, guides, feed types and series
 // (D111, D114, D116) and matches guide headers.
 func Key(s string) string {
-	var plain strings.Builder
-	for _, r := range norm.NFD.String(s) {
-		if !unicode.Is(unicode.Mn, r) {
-			plain.WriteRune(unicode.ToLower(r))
-		}
-	}
 	var b strings.Builder
-	for _, word := range strings.Fields(plain.String()) {
+	for _, word := range strings.Fields(strings.ToLower(ASCII(s))) {
 		if !unitWords[word] {
 			b.WriteString(word)
+		}
+	}
+	return b.String()
+}
+
+// ASCII returns s decomposed (NFD) without its combining marks, case kept:
+// "Hîrbovăț" → "Hirbovat", "Ştefan Ţara" → "Stefan Tara". It is for file
+// names and URL slugs, not for comparison (use Key).
+func ASCII(s string) string {
+	var b strings.Builder
+	for _, r := range norm.NFD.String(s) {
+		if !unicode.Is(unicode.Mn, r) {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// Slug is ASCII in lower case with every run of characters outside a-z0-9
+// turned into one "-", trimmed: "Telița creștere" → "telita-crestere".
+func Slug(s string) string {
+	var b strings.Builder
+	dash := false
+	for _, r := range strings.ToLower(ASCII(s)) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			if dash && b.Len() > 0 {
+				b.WriteByte('-')
+			}
+			dash = false
+			b.WriteRune(r)
+		} else {
+			dash = true
 		}
 	}
 	return b.String()

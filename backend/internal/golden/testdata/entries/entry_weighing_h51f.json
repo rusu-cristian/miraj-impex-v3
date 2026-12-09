@@ -1,0 +1,46 @@
+{
+  "entry": {
+    "id": "<entry:hirbovat/weighing/2026-11-10/09:15>",
+    "kind": "weighing",
+    "version": "<version>",
+    "farm": {
+      "id": "<farm:hirbovat>",
+      "name": "Hîrbovăț"
+    },
+    "date": "2026-11-10",
+    "sapt": 58,
+    "ageDays": 399,
+    "author": {
+      "name": "Dr. Ceban"
+    },
+    "createdAt": "2026-11-10T09:15:00+02:00",
+    "source": "manual",
+    "corrected": null
+  },
+  "values": {
+    "farmId": "<farm:hirbovat>",
+    "date": "2026-11-10",
+    "sectionId": "<section:hirbovat/H5.1>",
+    "sex": "F",
+    "avgWeightG": 3960,
+    "cvPct": 8.1,
+    "uniformityPct": 79,
+    "sampleSize": 60
+  },
+  "sections": [
+    {
+      "id": "<section:hirbovat/H5.1>",
+      "code": "H5.1",
+      "hallCode": "H5",
+      "retired": false
+    }
+  ],
+  "actions": {
+    "edit": false,
+    "correct": true,
+    "delete": true,
+    "undo": false,
+    "restore": false
+  },
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

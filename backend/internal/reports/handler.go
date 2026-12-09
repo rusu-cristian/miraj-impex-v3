@@ -22,13 +22,14 @@ type Handler struct {
 // NewHandler builds the reports handler.
 func NewHandler(svc *Service) *Handler { return &Handler{svc: svc} }
 
-// Routes registers GET /api/reports/feed on mux behind authed (the session
+// Routes registers GET /api/reports/feed and GET /api/reports/production on mux behind authed (the session
 // chain, SPEC §12.3) for viewer, manager and owner: vets never reach
 // Rapoarte (§3.3). The farm check and the role's response type (prices for
 // manager and owner only, M4 D2) are the service's.
 func (h *Handler) Routes(mux httpx.Router, authed httpx.Chain) {
 	reports := authed.Append(auth.RequireRole(auth.Viewer, auth.Manager, auth.Owner))
 	mux.Handle("GET /api/reports/feed", reports.ThenFunc(h.feed))
+	mux.Handle("GET /api/reports/production", reports.ThenFunc(h.production))
 }
 
 // Query parameters of GET /api/reports/feed.
@@ -111,6 +112,61 @@ func parseFeedQuery(values url.Values) (FeedQuery, error) {
 			v.Check(n >= 1 && n <= MaxLimit, paramLimit, httpx.IssueOutOfRange, messages.InvalidData()) {
 			q.Limit = n
 		}
+	}
+	return q, v.Err()
+}
+
+// Query parameters of GET /api/reports/production besides farmId and period.
+const paramCycleID = "cycleId"
+
+func (h *Handler) production(w http.ResponseWriter, r *http.Request) {
+	p, ok := auth.PrincipalFrom(r.Context())
+	if !ok {
+		httpx.WriteError(w, httpx.Unauthenticated())
+		return
+	}
+	q, err := parseProductionQuery(r.URL.Query())
+	if err != nil {
+		httpx.WriteError(w, err)
+		return
+	}
+	res, err := h.svc.Production(r.Context(), p, q)
+	if err != nil {
+		httpx.WriteError(w, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, res)
+}
+
+// parseProductionQuery reads the query string of GET /api/reports/production:
+// farmId and cycleId are uuids, period is the PeriodTable's (calc.ParsePeriod).
+// An unknown parameter is unknown_field (in name order), a repeated or
+// malformed one bad_type: a 400 VALIDATION as the feed's.
+func parseProductionQuery(values url.Values) (ProductionQuery, error) {
+	var v httpx.Validator
+	var q ProductionQuery
+	names := make([]string, 0, len(values))
+	for name := range values {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	for _, name := range names {
+		known := name == paramFarmID || name == paramCycleID || name == paramPeriod
+		v.Check(known, name, httpx.IssueUnknownField, messages.InvalidData())
+	}
+	for _, f := range []struct {
+		name string
+		dst  **uuid.UUID
+	}{{paramFarmID, &q.FarmID}, {paramCycleID, &q.CycleID}} {
+		if vals, ok := values[f.name]; ok && v.Check(len(vals) == 1, f.name, httpx.IssueBadType, messages.InvalidData()) {
+			id, err := uuid.Parse(vals[0])
+			if v.Check(err == nil, f.name, httpx.IssueBadType, messages.InvalidData()) {
+				*f.dst = &id
+			}
+		}
+	}
+	if vals, ok := values[paramPeriod]; ok && v.Check(len(vals) == 1, paramPeriod, httpx.IssueBadType, messages.InvalidData()) {
+		q.Period = calc.ParsePeriod(&v, paramPeriod, vals[0])
 	}
 	return q, v.Err()
 }

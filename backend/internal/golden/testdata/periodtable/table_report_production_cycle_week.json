@@ -1,0 +1,756 @@
+{
+  "scope": {
+    "view": "report-production",
+    "farmId": "<farm:hirbovat>",
+    "cycleId": "<cycle:hirbovat/2026>",
+    "seriesId": "<series:seria2026>",
+    "label": "Total fermă"
+  },
+  "period": {
+    "kind": "cycle",
+    "label": "Ciclul curent",
+    "saptFrom": 20,
+    "saptTo": 59,
+    "from": "2026-02-22",
+    "to": "2026-11-18",
+    "weeksTotal": 40
+  },
+  "chips": [
+    "mortalitate",
+    "sacrificare",
+    "transfer",
+    "vanzare",
+    "hrana",
+    "cantarire",
+    "oua"
+  ],
+  "groups": [
+    {
+      "id": "gaini",
+      "record": "oua",
+      "label": "Găini",
+      "scope": "farm",
+      "leaves": [
+        {
+          "id": "hens",
+          "kind": "level"
+        }
+      ]
+    },
+    {
+      "id": "ouat",
+      "record": "oua",
+      "label": "Ouat",
+      "scope": "farm",
+      "leaves": [
+        {
+          "id": "egg.total",
+          "label": "ouă",
+          "kind": "count"
+        },
+        {
+          "id": "egg.layPct",
+          "label": "% ouat",
+          "kind": "rate"
+        },
+        {
+          "id": "egg.guide",
+          "label": "ghid",
+          "kind": "guide"
+        },
+        {
+          "id": "egg.diffPts",
+          "label": "față de ghid",
+          "kind": "rate"
+        },
+        {
+          "id": "egg.state",
+          "label": "stare",
+          "kind": "status"
+        },
+        {
+          "id": "egg.cat1Pct",
+          "label": "% Cat. 1",
+          "kind": "rate"
+        },
+        {
+          "id": "egg.cat2Pct",
+          "label": "% Cat. 2",
+          "kind": "rate"
+        },
+        {
+          "id": "egg.cat3Pct",
+          "label": "% Cat. 3",
+          "kind": "rate"
+        }
+      ]
+    },
+    {
+      "id": "incubabile",
+      "record": "oua",
+      "label": "Incubabile",
+      "scope": "farm",
+      "leaves": [
+        {
+          "id": "egg.inc",
+          "label": "ouă",
+          "kind": "count"
+        },
+        {
+          "id": "egg.incPct",
+          "label": "%",
+          "kind": "rate"
+        }
+      ]
+    },
+    {
+      "id": "jos",
+      "record": "oua",
+      "label": "Jos",
+      "scope": "farm",
+      "leaves": [
+        {
+          "id": "egg.jos",
+          "label": "ouă",
+          "kind": "count"
+        },
+        {
+          "id": "egg.josPct",
+          "label": "%",
+          "kind": "rate"
+        }
+      ]
+    },
+    {
+      "id": "masaOu",
+      "record": "oua",
+      "label": "Masă ou g",
+      "scope": "farm",
+      "leaves": [
+        {
+          "id": "egg.weightG",
+          "kind": "rate"
+        }
+      ]
+    },
+    {
+      "id": "mortalitate",
+      "record": "mortalitate",
+      "label": "Mortalitate",
+      "scope": "farm",
+      "leaves": [
+        {
+          "id": "mortality.F",
+          "label": "♀",
+          "kind": "count"
+        },
+        {
+          "id": "mortality.M",
+          "label": "♂",
+          "kind": "count"
+        }
+      ]
+    },
+    {
+      "id": "vanzare",
+      "record": "vanzare",
+      "label": "Vânzare",
+      "scope": "farm",
+      "leaves": [
+        {
+          "id": "sold.F",
+          "label": "♀",
+          "kind": "count"
+        },
+        {
+          "id": "sold.M",
+          "label": "♂",
+          "kind": "count"
+        }
+      ]
+    },
+    {
+      "id": "gPasare",
+      "record": "hrana",
+      "label": "Hrană · g/pasăre",
+      "scope": "farm",
+      "leaves": [
+        {
+          "id": "feed.g.F",
+          "label": "♀ efectiv",
+          "kind": "rate"
+        },
+        {
+          "id": "feed.g.guide.F",
+          "label": "♀ ghid",
+          "kind": "guide"
+        }
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "sapt": 59,
+      "from": "2026-11-17",
+      "to": "2026-11-18",
+      "daysInRow": 2,
+      "partial": true,
+      "label": "SAPT 59 · 17.11–18.11 · 2 din 7 zile",
+      "cells": {
+        "egg.cat1Pct": 0.2795,
+        "egg.cat2Pct": 6.1664,
+        "egg.cat3Pct": 1.0757,
+        "egg.diffPts": -17.1975,
+        "egg.guide": 57.6,
+        "egg.inc": 10918,
+        "egg.incPct": 92.4784,
+        "egg.jos": 311,
+        "egg.josPct": 2.6343,
+        "egg.layPct": 40.4025,
+        "egg.total": 11806,
+        "egg.weightG": 66.0755,
+        "feed.g.F": 159.9979,
+        "feed.g.guide.F": 157,
+        "hens": 14826,
+        "mortality.F": 10,
+        "mortality.M": 0,
+        "sold.F": 2255,
+        "sold.M": 433
+      },
+      "status": {
+        "egg.layPct": "abatere",
+        "feed.g.F": "in_norma"
+      },
+      "halls": [
+        {
+          "code": "H5",
+          "sapt": 59,
+          "from": "2026-11-17",
+          "to": "2026-11-18",
+          "daysInRow": 2,
+          "partial": true,
+          "label": "H5",
+          "cells": {
+            "egg.cat1Pct": 0.2358,
+            "egg.cat2Pct": 6.7322,
+            "egg.cat3Pct": 0.7597,
+            "egg.diffPts": -12.943,
+            "egg.guide": 57.6,
+            "egg.inc": 7045,
+            "egg.incPct": 92.2724,
+            "egg.jos": 156,
+            "egg.josPct": 2.0432,
+            "egg.layPct": 44.657,
+            "egg.total": 7635,
+            "egg.weightG": 66.5915,
+            "feed.g.F": 159.9988,
+            "feed.g.guide.F": 157,
+            "hens": 8550,
+            "mortality.F": 6,
+            "mortality.M": 0,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "status": {
+            "egg.layPct": "abatere",
+            "feed.g.F": "in_norma"
+          }
+        },
+        {
+          "code": "H6",
+          "sapt": 59,
+          "from": "2026-11-17",
+          "to": "2026-11-18",
+          "daysInRow": 2,
+          "partial": true,
+          "label": "H6",
+          "cells": {
+            "egg.cat1Pct": 0.3596,
+            "egg.cat2Pct": 5.1307,
+            "egg.cat3Pct": 1.6543,
+            "egg.diffPts": -23.1972,
+            "egg.guide": 57.6,
+            "egg.inc": 3873,
+            "egg.incPct": 92.8554,
+            "egg.jos": 155,
+            "egg.josPct": 3.7161,
+            "egg.layPct": 34.4028,
+            "egg.total": 4171,
+            "egg.weightG": 65.131,
+            "feed.g.F": 159.9967,
+            "feed.g.guide.F": 157,
+            "hens": 6276,
+            "mortality.F": 4,
+            "mortality.M": 0,
+            "sold.F": 2255,
+            "sold.M": 433
+          },
+          "status": {
+            "egg.layPct": "abatere",
+            "feed.g.F": "in_norma"
+          }
+        },
+        {
+          "code": "H7",
+          "sapt": 59,
+          "from": "2026-11-17",
+          "to": "2026-11-18",
+          "daysInRow": 2,
+          "partial": true,
+          "label": "goală din 14.11.2026 · H7.1, H7.2",
+          "cells": {},
+          "reasons": {
+            "*": "empty_since:2026-11-14"
+          }
+        }
+      ]
+    },
+    {
+      "sapt": 58,
+      "from": "2026-11-10",
+      "to": "2026-11-16",
+      "daysInRow": 7,
+      "label": "SAPT 58 · 10.11–16.11",
+      "cells": {
+        "egg.cat1Pct": 0.2715,
+        "egg.cat2Pct": 2.6288,
+        "egg.cat3Pct": 0.8187,
+        "egg.diffPts": -28.425,
+        "egg.guide": 58.8,
+        "egg.inc": 45745,
+        "egg.incPct": 96.2809,
+        "egg.jos": 1221,
+        "egg.josPct": 2.5699,
+        "egg.layPct": 30.375,
+        "egg.total": 47512,
+        "egg.weightG": 66.6067,
+        "feed.g.F": 155.9155,
+        "feed.g.guide.F": 158,
+        "hens": 25408,
+        "mortality.F": 36,
+        "mortality.M": 8,
+        "sold.F": 10546,
+        "sold.M": 749
+      },
+      "status": {
+        "egg.layPct": "abatere",
+        "feed.g.F": "in_norma"
+      },
+      "halls": [
+        {
+          "code": "H5",
+          "sapt": 58,
+          "from": "2026-11-10",
+          "to": "2026-11-16",
+          "daysInRow": 7,
+          "label": "H5",
+          "cells": {
+            "egg.cat1Pct": 0.3173,
+            "egg.cat2Pct": 1.7715,
+            "egg.cat3Pct": 0.8814,
+            "egg.diffPts": -20.9118,
+            "egg.guide": 58.8,
+            "egg.inc": 22018,
+            "egg.incPct": 97.0298,
+            "egg.jos": 595,
+            "egg.josPct": 2.6221,
+            "egg.layPct": 37.8882,
+            "egg.total": 22692,
+            "egg.weightG": 66.185,
+            "feed.g.F": 158.5587,
+            "feed.g.guide.F": 158,
+            "hens": 8563,
+            "mortality.F": 13,
+            "mortality.M": 2,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "status": {
+            "egg.layPct": "abatere",
+            "feed.g.F": "in_norma"
+          }
+        },
+        {
+          "code": "H6",
+          "sapt": 58,
+          "from": "2026-11-10",
+          "to": "2026-11-16",
+          "daysInRow": 7,
+          "label": "H6",
+          "cells": {
+            "egg.cat1Pct": 0.2584,
+            "egg.cat2Pct": 4.186,
+            "egg.cat3Pct": 0.8441,
+            "egg.diffPts": -28.5614,
+            "egg.guide": 58.8,
+            "egg.inc": 16494,
+            "egg.incPct": 94.7115,
+            "egg.jos": 450,
+            "egg.josPct": 2.584,
+            "egg.layPct": 30.2386,
+            "egg.total": 17415,
+            "egg.weightG": 67.2947,
+            "feed.g.F": 155.0181,
+            "feed.g.guide.F": 158,
+            "hens": 8477,
+            "mortality.F": 12,
+            "mortality.M": 2,
+            "sold.F": 2189,
+            "sold.M": 110
+          },
+          "status": {
+            "egg.layPct": "abatere",
+            "feed.g.F": "in_norma"
+          }
+        },
+        {
+          "code": "H7",
+          "sapt": 58,
+          "from": "2026-11-10",
+          "to": "2026-11-16",
+          "daysInRow": 7,
+          "label": "H7",
+          "cells": {
+            "egg.cat1Pct": 0.1621,
+            "egg.cat2Pct": 1.5935,
+            "egg.cat3Pct": 0.5672,
+            "egg.diffPts": -39.7806,
+            "egg.guide": 58.8,
+            "egg.inc": 7233,
+            "egg.incPct": 97.6772,
+            "egg.jos": 176,
+            "egg.josPct": 2.3768,
+            "egg.layPct": 19.0194,
+            "egg.total": 7405,
+            "egg.weightG": 66.2808,
+            "feed.g.F": 151.6674,
+            "feed.g.guide.F": 158,
+            "hens": null,
+            "mortality.F": 11,
+            "mortality.M": 4,
+            "sold.F": 8357,
+            "sold.M": 639
+          },
+          "status": {
+            "egg.layPct": "abatere",
+            "feed.g.F": "in_norma"
+          },
+          "reasons": {
+            "hens": "empty_since:2026-11-14"
+          }
+        }
+      ]
+    },
+    {
+      "sapt": 57,
+      "from": "2026-11-03",
+      "to": "2026-11-09",
+      "daysInRow": 7,
+      "label": "SAPT 57 · 03.11–09.11",
+      "cells": {
+        "egg.cat1Pct": 0.191,
+        "egg.cat2Pct": 0.4611,
+        "egg.cat3Pct": 0.6054,
+        "egg.diffPts": -32.3081,
+        "egg.guide": 59.9,
+        "egg.inc": 48606,
+        "egg.incPct": 98.7425,
+        "egg.jos": 1750,
+        "egg.josPct": 3.5551,
+        "egg.layPct": 27.5919,
+        "egg.total": 49225,
+        "egg.weightG": 67.0782,
+        "feed.g.F": 130.5139,
+        "feed.g.guide.F": 158,
+        "hens": 25668,
+        "mortality.F": 260,
+        "mortality.M": 34,
+        "sold.F": 0,
+        "sold.M": 0
+      },
+      "status": {
+        "egg.layPct": "abatere",
+        "feed.g.F": "abatere"
+      },
+      "halls": [
+        {
+          "code": "H5",
+          "sapt": 57,
+          "from": "2026-11-03",
+          "to": "2026-11-09",
+          "daysInRow": 7,
+          "label": "H5",
+          "cells": {
+            "egg.cat1Pct": 0.2276,
+            "egg.cat2Pct": 0.5146,
+            "egg.cat3Pct": 0.6878,
+            "egg.diffPts": -26.2475,
+            "egg.guide": 59.9,
+            "egg.inc": 19920,
+            "egg.incPct": 98.5699,
+            "egg.jos": 767,
+            "egg.josPct": 3.7953,
+            "egg.layPct": 33.6525,
+            "egg.total": 20209,
+            "egg.weightG": 66.9159,
+            "feed.g.F": 134.1088,
+            "feed.g.guide.F": 158,
+            "hens": 8610,
+            "mortality.F": 47,
+            "mortality.M": 7,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "status": {
+            "egg.layPct": "abatere",
+            "feed.g.F": "abatere"
+          }
+        },
+        {
+          "code": "H6",
+          "sapt": 57,
+          "from": "2026-11-03",
+          "to": "2026-11-09",
+          "daysInRow": 7,
+          "label": "H6",
+          "cells": {
+            "egg.cat1Pct": 0.1896,
+            "egg.cat2Pct": 0.1693,
+            "egg.cat3Pct": 0.5146,
+            "egg.diffPts": -35.0744,
+            "egg.guide": 59.9,
+            "egg.inc": 14640,
+            "egg.incPct": 99.1265,
+            "egg.jos": 530,
+            "egg.josPct": 3.5886,
+            "egg.layPct": 24.8256,
+            "egg.total": 14769,
+            "egg.weightG": 67.888,
+            "feed.g.F": 134.3346,
+            "feed.g.guide.F": 158,
+            "hens": 8558,
+            "mortality.F": 81,
+            "mortality.M": 10,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "status": {
+            "egg.layPct": "abatere",
+            "feed.g.F": "abatere"
+          }
+        },
+        {
+          "code": "H7",
+          "sapt": 57,
+          "from": "2026-11-03",
+          "to": "2026-11-09",
+          "daysInRow": 7,
+          "label": "H7",
+          "cells": {
+            "egg.cat1Pct": 0.1404,
+            "egg.cat2Pct": 0.6879,
+            "egg.cat3Pct": 0.5826,
+            "egg.diffPts": -35.6955,
+            "egg.guide": 59.9,
+            "egg.inc": 14046,
+            "egg.incPct": 98.5892,
+            "egg.jos": 453,
+            "egg.josPct": 3.1796,
+            "egg.layPct": 24.2045,
+            "egg.total": 14247,
+            "egg.weightG": 66.4689,
+            "feed.g.F": 122.9847,
+            "feed.g.guide.F": 158,
+            "hens": 8500,
+            "mortality.F": 132,
+            "mortality.M": 17,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "status": {
+            "egg.layPct": "abatere",
+            "feed.g.F": "abatere"
+          }
+        }
+      ]
+    },
+    {
+      "sapt": 56,
+      "from": "2026-10-27",
+      "to": "2026-11-02",
+      "daysInRow": 7,
+      "label": "SAPT 56 · 27.10–02.11",
+      "cells": {
+        "egg.cat1Pct": 0.1815,
+        "egg.cat2Pct": 0.625,
+        "egg.cat3Pct": 0.8971,
+        "egg.diffPts": 4.0559,
+        "egg.guide": 61.1,
+        "egg.inc": 115920,
+        "egg.incPct": 98.2964,
+        "egg.jos": 4915,
+        "egg.josPct": 4.1678,
+        "egg.layPct": 65.1559,
+        "egg.total": 117929,
+        "egg.weightG": 67.4764,
+        "feed.g.F": 158.6132,
+        "feed.g.guide.F": 158,
+        "hens": 25896,
+        "mortality.F": 228,
+        "mortality.M": 35,
+        "sold.F": 0,
+        "sold.M": 0
+      },
+      "status": {
+        "egg.layPct": "abatere",
+        "feed.g.F": "in_norma"
+      },
+      "halls": [
+        {
+          "code": "H5",
+          "sapt": 56,
+          "from": "2026-10-27",
+          "to": "2026-11-02",
+          "daysInRow": 7,
+          "label": "H5",
+          "cells": {
+            "egg.cat1Pct": 0.1599,
+            "egg.cat2Pct": 0.5873,
+            "egg.cat3Pct": 0.8571,
+            "egg.diffPts": 4.9881,
+            "egg.guide": 61.1,
+            "egg.inc": 39375,
+            "egg.incPct": 98.3957,
+            "egg.jos": 1480,
+            "egg.josPct": 3.6984,
+            "egg.layPct": 66.0881,
+            "egg.total": 40017,
+            "egg.weightG": 67.1003,
+            "feed.g.F": 161.0015,
+            "feed.g.guide.F": 158,
+            "hens": 8661,
+            "mortality.F": 51,
+            "mortality.M": 13,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "status": {
+            "egg.layPct": "abatere",
+            "feed.g.F": "in_norma"
+          }
+        },
+        {
+          "code": "H6",
+          "sapt": 56,
+          "from": "2026-10-27",
+          "to": "2026-11-02",
+          "daysInRow": 7,
+          "label": "H6",
+          "cells": {
+            "egg.cat1Pct": 0.2023,
+            "egg.cat2Pct": 0.7934,
+            "egg.cat3Pct": 1.0569,
+            "egg.diffPts": 0.9132,
+            "egg.guide": 61.1,
+            "egg.inc": 36791,
+            "egg.incPct": 97.9474,
+            "egg.jos": 1672,
+            "egg.josPct": 4.4513,
+            "egg.layPct": 62.0132,
+            "egg.total": 37562,
+            "egg.weightG": 67.678,
+            "feed.g.F": 152.8933,
+            "feed.g.guide.F": 158,
+            "hens": 8674,
+            "mortality.F": 116,
+            "mortality.M": 11,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "status": {
+            "egg.layPct": "in_norma",
+            "feed.g.F": "in_norma"
+          }
+        },
+        {
+          "code": "H7",
+          "sapt": 56,
+          "from": "2026-10-27",
+          "to": "2026-11-02",
+          "daysInRow": 7,
+          "label": "H7",
+          "cells": {
+            "egg.cat1Pct": 0.1834,
+            "egg.cat2Pct": 0.5056,
+            "egg.cat3Pct": 0.7881,
+            "egg.diffPts": 6.2926,
+            "egg.guide": 61.1,
+            "egg.inc": 39754,
+            "egg.incPct": 98.5229,
+            "egg.jos": 1763,
+            "egg.josPct": 4.3693,
+            "egg.layPct": 67.3926,
+            "egg.total": 40350,
+            "egg.weightG": 67.6617,
+            "feed.g.F": 161.9845,
+            "feed.g.guide.F": 158,
+            "hens": 8561,
+            "mortality.F": 61,
+            "mortality.M": 11,
+            "sold.F": 0,
+            "sold.M": 0
+          },
+          "status": {
+            "egg.layPct": "abatere",
+            "feed.g.F": "in_norma"
+          }
+        }
+      ]
+    }
+  ],
+  "loaded": {
+    "saptFrom": 56,
+    "saptTo": 59,
+    "weeks": 4
+  },
+  "more": {
+    "before": 56,
+    "remaining": 36,
+    "label": "Încarcă încă 4 săptămâni · SAPT 56–59 · 4 din 40"
+  },
+  "start": null,
+  "totals": {
+    "label": "Total SAPT 56–59",
+    "cells": {
+      "egg.cat1Pct": 0.2075,
+      "egg.cat2Pct": 1.2986,
+      "egg.cat3Pct": 0.8266,
+      "egg.diffPts": -18.3079,
+      "egg.guide": 59.8595,
+      "egg.inc": 221189,
+      "egg.incPct": 97.6673,
+      "egg.jos": 8197,
+      "egg.josPct": 3.6194,
+      "egg.layPct": 41.5516,
+      "egg.total": 226472,
+      "egg.weightG": 67.1343,
+      "feed.g.F": 148.5282,
+      "feed.g.guide.F": 157.945,
+      "hens": 25896,
+      "mortality.F": 534,
+      "mortality.M": 77,
+      "sold.F": 12801,
+      "sold.M": 1182
+    },
+    "status": {
+      "egg.layPct": "abatere",
+      "feed.g.F": "in_norma"
+    }
+  },
+  "notes": [
+    "% ouat: zi = ouă ÷ găini la început de zi; săptămână și perioadă = ouă ÷ zile-găină. Găini = la început de zi (săptămâna: la începutul ei). Stare: ±3 pct față de ghid. % Cat. 1–3 = ouăle categoriei ÷ ouă.",
+    "Sub fiecare săptămână: zilele fermei, apoi halele pe săptămână (ouăle se numără pe hală; zilele pe hale sunt în Fermă › Producție).",
+    "Hrană ♀: zi = g din registru, săptămână = kg ÷ zile-găină hrănite. Masă ou = medie pe ouă."
+  ],
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

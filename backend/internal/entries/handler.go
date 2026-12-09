@@ -32,6 +32,8 @@ func (h *Handler) Routes(mux httpx.Router, authed httpx.Chain) {
 	h.transferSaveRoutes(mux, authed) // POST /api/entries/transfer
 	h.saleSaveRoutes(mux, authed)     // POST /api/entries/sale
 	h.moveFormRoutes(mux, authed)     // GET /api/forms/transfer, GET /api/forms/sale
+	h.weighingSaveRoutes(mux, authed) // GET /api/forms/weighing, POST /api/entries/weighing
+	h.todayRoutes(mux, authed)        // GET /api/entries/today
 	// One saved entry (M5: read, edit or correct, delete, undo, restore).
 	h.entryReadRoutes(mux, authed) // GET /api/entries/{id}
 	h.updateRoutes(mux, authed)    // PUT /api/entries/{id}

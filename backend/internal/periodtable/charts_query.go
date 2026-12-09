@@ -58,13 +58,13 @@ func ParseChartsQuery(values url.Values) (ChartsQuery, error) {
 
 // Validate checks q with the table's rules (TableQuery.Validate: ids per
 // view, period, cycleId and detail as the table takes them), and adds:
-//   - view report-feed has no charts → out_of_range on view;
+//   - views report-feed and report-production have no charts → out_of_range on view;
 //   - tab=rezumat → out_of_range on tab (its chart is the summary's readout);
 //   - the farm and section views need a tab (their table default is Rezumat)
 //     → required on tab; the series view defaults to pasari.
 func (q ChartsQuery) Validate(v *httpx.Validator) {
 	invalid := messages.InvalidData()
-	if q.View == viewReportFeed {
+	if q.View == viewReportFeed || q.View == viewReportProduction {
 		v.Add(paramView, httpx.IssueOutOfRange, invalid)
 		return
 	}

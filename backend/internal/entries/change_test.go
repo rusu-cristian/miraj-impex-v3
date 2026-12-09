@@ -213,7 +213,7 @@ func TestChangeRefusedBeforePlan(t *testing.T) {
 	deleted := f.zilnic()
 	f.exec(`update entry set deleted_at = $2, deleted_by = $3 where id = $1`, deleted, testdb.Now(), f.ion.UserID)
 	f.exec(`update bird_event set deleted_at = $2 where entry_id = $1`, deleted, testdb.Now())
-	weighing := f.entry(dbq.EntryKindWeighing, f.farmA, nov18, f.ion, at0815) // a kind not served yet (M9)
+	weighing := f.entry(dbq.EntryKindMigration, f.farmA, nov18, auth.Principal{}, at0815) // a kind not served yet (migration)
 	migration := f.entry(dbq.EntryKindMigration, f.farmA, nov1, auth.Principal{}, at0815)
 	alive := f.zilnic()
 	ran := false
@@ -229,7 +229,7 @@ func TestChangeRefusedBeforePlan(t *testing.T) {
 		{"unknown", f.ion, uuid.New(), dbq.AuditActionUpdate, 404, httpx.CodeNotFound},
 		{"deleted, update", f.ion, deleted, dbq.AuditActionUpdate, 404, httpx.CodeNotFound},
 		{"deleted, undo", f.ion, deleted, dbq.AuditActionUndo, 404, httpx.CodeNotFound},
-		{"weighing", f.ion, weighing, dbq.AuditActionDelete, 404, httpx.CodeNotFound},
+		{"unserved kind", f.ion, weighing, dbq.AuditActionDelete, 404, httpx.CodeNotFound},
 		{"migration", f.owner, migration, dbq.AuditActionUpdate, 404, httpx.CodeNotFound},
 		{"another farm", f.outsider, alive, dbq.AuditActionUpdate, 403, httpx.CodeFarmForbidden},
 	} {

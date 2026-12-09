@@ -434,6 +434,27 @@ func correctionChanges(section string, sex dbq.Sex, old, new int32) []audit.Chan
 	}}
 }
 
+// dailySummary is the Jurnal name of a seeded Zilnic entry that holds only
+// mortality rows ("Mortalitate · 4 secțiuni"), the audit summary of its rows
+// (D178, M9-D14): the same messages.JournalDaily call as the Jurnal's.
+func (s *seeder) dailySummary(entry uuid.UUID) (string, error) {
+	sections := map[uuid.UUID]bool{}
+	for _, e := range s.p.BirdEvents {
+		if e.EntryID == entry {
+			if e.Type != dbq.BirdEventTypeMortality {
+				return "", fmt.Errorf("migratehistory: seed: entry %s holds a %s row; only mortality is supported", entry, e.Type)
+			}
+			sections[e.SectionID] = true
+		}
+	}
+	for _, e := range s.p.EggProductions {
+		if e.EntryID == entry {
+			return "", fmt.Errorf("migratehistory: seed: entry %s holds egg rows; only mortality is supported", entry)
+		}
+	}
+	return messages.JournalDaily(len(sections), nil, nil, nil), nil
+}
+
 // correction applies the shared illustrative correction (RF08, D158a): the
 // vet's 17.11 Zilnic is corrected by the manager on 18.11, so the entry is
 // `corrected` and has two audit rows, its create and the update with the
@@ -481,10 +502,14 @@ func (s *seeder) correction(ev *eventsFile) error {
 		if err != nil {
 			return err
 		}
+		summary, err := s.dailySummary(entry.ID)
+		if err != nil {
+			return err
+		}
 		kind, day, reason := dbq.EntryKindDaily, c.Row.Date, c.Reason
 		base := dbq.InsertEntryAuditParams{
 			EntryID: entry.ID, EntryKind: &kind, RecordTypes: []string{"mortalitate"},
-			FarmIds: []uuid.UUID{s.farm}, RecordDate: &day, Source: dbq.RecordSourceManual,
+			FarmIds: []uuid.UUID{s.farm}, RecordDate: &day, Source: dbq.RecordSourceManual, Summary: &summary,
 		}
 		create, update := base, base
 		create.At, create.UserID, create.Action = created, author, dbq.AuditActionCreate

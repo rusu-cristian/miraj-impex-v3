@@ -58,7 +58,7 @@ func TestEntryReadRoute(t *testing.T) {
 	f.auditRow(e, dbq.AuditActionCreate, f.vet, at0815)
 	deleted := f.entry(dbq.EntryKindDaily, f.farmA, nov17, f.ion, at0815)
 	f.exec(`update entry set deleted_at = $2, deleted_by = $3 where id = $1`, deleted, testdb.Now(), f.ion.UserID)
-	weighing := f.entry(dbq.EntryKindWeighing, f.farmA, nov18, f.ion, at0815) // a kind not served yet (M9)
+	weighing := f.entry(dbq.EntryKindMigration, f.farmA, nov18, auth.Principal{}, at0815) // a kind not served yet (migration)
 
 	envelope := func(w *httptest.ResponseRecorder) httpx.APIError {
 		t.Helper()

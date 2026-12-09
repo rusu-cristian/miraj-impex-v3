@@ -1,6 +1,8 @@
 package farms
 
 import (
+	"context"
+	"fmt"
 	"slices"
 
 	"github.com/google/uuid"
@@ -17,7 +19,7 @@ import (
 // journalRow turns one JournalPage row into its wire row for p on today:
 // the name (messages.Journal*, Q10), the figures, the sections and the
 // actions.
-func journalRow(p auth.Principal, r dbq.JournalPageRow, today timex.Day) JournalRow {
+func journalRow(ctx context.Context, db dbq.DBTX, p auth.Principal, r dbq.JournalPageRow, today timex.Day) (JournalRow, error) {
 	row := JournalRow{Date: r.Date, Sections: []string{}}
 	if r.PlacementDate != nil && r.AgeAtPlacementDays != nil {
 		sapt := calc.SAPT(calc.SeriesAge{PlacementDate: *r.PlacementDate, AgeAtPlacementDays: int(*r.AgeAtPlacementDays)}, r.Date)
@@ -34,7 +36,7 @@ func journalRow(p auth.Principal, r dbq.JournalPageRow, today timex.Day) Journal
 		if *r.Mark == CycleMarkEnd {
 			row.Summary = messages.JournalCycleEnd(series)
 		}
-		return row
+		return row, nil
 	}
 
 	id := r.ID
@@ -63,8 +65,32 @@ func journalRow(p auth.Principal, r dbq.JournalPageRow, today timex.Day) Journal
 		meta.CreatedAt = *r.CreatedAt
 	}
 	a := entries.Actions(p, meta, today)
-	row.Actions = &JournalActions{Edit: a.Editable, Correct: a.Correctable, Delete: a.Editable || a.Correctable}
-	return row
+	act := JournalActions{Edit: a.Editable, Correct: a.Correctable, Delete: a.Editable || a.Correctable}
+	// An entry the routes do not serve gets no actions (M9-D2). Only the kinds
+	// that can be unserved are checked; migration and placement resolve
+	// without a query (not in the kinds table).
+	if (act.Edit || act.Correct || act.Delete) && needsServedCheck(kind) {
+		ok, err := entries.EntryServable(ctx, db, id, kind)
+		if err != nil {
+			return JournalRow{}, fmt.Errorf("farms: journal servable %s: %w", id, err)
+		}
+		if !ok {
+			act = JournalActions{}
+		}
+	}
+	row.Actions = &act
+	return row, nil
+}
+
+// needsServedCheck reports whether entries of kind may be unserved by the
+// entry routes: a transfer (several section pairs), the per-farm migration
+// entry, a placement.
+func needsServedCheck(kind dbq.EntryKind) bool {
+	switch kind {
+	case dbq.EntryKindTransfer, dbq.EntryKindMigration, dbq.EntryKindPlacement:
+		return true
+	}
+	return false
 }
 
 // journalName is an entry's Jurnal name (Q10). A Zilnic save with a

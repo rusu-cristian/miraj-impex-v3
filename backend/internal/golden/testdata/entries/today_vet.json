@@ -1,0 +1,137 @@
+{
+  "sub": "Dr. Ceban · 3 salvări, 7 înregistrări",
+  "note": "Poți modifica sau șterge până la 23:59.",
+  "until": "23:59",
+  "groups": [
+    {
+      "type": "mortalitate",
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț"
+      },
+      "title": "Mortalitate",
+      "saves": [
+        {
+          "entryId": "<entry:hirbovat/daily/2026-11-18/08:15>",
+          "kind": "daily",
+          "head": "Zilnic · salvat la 08:15 · ♀ −3 · ♂ 0",
+          "rows": [
+            {
+              "entryId": "<entry:hirbovat/daily/2026-11-18/08:15>",
+              "sectionId": "<section:hirbovat/H5.1>",
+              "label": "H5.1 · Mortalitate · ♀ −1 · ♂ 0",
+              "meta": "în viață ♀ 4 263 · ♂ 342",
+              "lamp": null,
+              "canEdit": true,
+              "canDelete": true,
+              "until": "23:59",
+              "modifiedAt": null
+            },
+            {
+              "entryId": "<entry:hirbovat/daily/2026-11-18/08:15>",
+              "sectionId": "<section:hirbovat/H5.2>",
+              "label": "H5.2 · Mortalitate · ♀ −2 · ♂ 0",
+              "meta": "în viață ♀ 4 281 · ♂ 323",
+              "lamp": null,
+              "canEdit": true,
+              "canDelete": true,
+              "until": "23:59",
+              "modifiedAt": null
+            },
+            {
+              "entryId": "<entry:hirbovat/daily/2026-11-18/08:15>",
+              "sectionId": "<section:hirbovat/H6.1>",
+              "label": "H6.1 · Mortalitate · ♀ 0 · ♂ 0",
+              "meta": "în viață ♀ 3 542 · ♂ 124",
+              "lamp": null,
+              "canEdit": true,
+              "canDelete": true,
+              "until": "23:59",
+              "modifiedAt": null
+            },
+            {
+              "entryId": "<entry:hirbovat/daily/2026-11-18/08:15>",
+              "sectionId": "<section:hirbovat/H6.2>",
+              "label": "H6.2 · Mortalitate · ♀ 0 · ♂ 0",
+              "meta": "în viață ♀ 475 · ♂ 5",
+              "lamp": null,
+              "canEdit": true,
+              "canDelete": true,
+              "until": "23:59",
+              "modifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "oua",
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț"
+      },
+      "title": "Ouă",
+      "saves": [
+        {
+          "entryId": "<entry:hirbovat/daily/2026-11-18/08:27>",
+          "kind": "daily",
+          "head": "Zilnic · salvat la 08:27 · 5 914 ouă · ouat 41,1%",
+          "rows": [
+            {
+              "entryId": "<entry:hirbovat/daily/2026-11-18/08:27>",
+              "sectionId": "<section:hirbovat/H5>",
+              "label": "H5 · Ouă · 3 872 ouă",
+              "meta": "incubabile 3 415 · ouat 45,3% · ghid 57,6% · −12,3 puncte abatere",
+              "lamp": "abatere",
+              "canEdit": true,
+              "canDelete": true,
+              "until": "23:59",
+              "modifiedAt": null
+            },
+            {
+              "entryId": "<entry:hirbovat/daily/2026-11-18/08:27>",
+              "sectionId": "<section:hirbovat/H6>",
+              "label": "H6 · Ouă · 2 042 ouă",
+              "meta": "incubabile 1 893 · ouat 34,9% · ghid 57,6% · −22,7 puncte abatere",
+              "lamp": "abatere",
+              "canEdit": true,
+              "canDelete": true,
+              "until": "23:59",
+              "modifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hrana",
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț"
+      },
+      "title": "Hrană zilnică",
+      "saves": [
+        {
+          "entryId": "<entry:hirbovat/feed_daily/2026-11-18>",
+          "kind": "feed_daily",
+          "head": "salvat la 08:44 · Breeder 2: 2 303,2 kg · Cocoși: 154,7 kg",
+          "rows": [
+            {
+              "entryId": "<entry:hirbovat/feed_daily/2026-11-18>",
+              "sectionId": null,
+              "label": "Hrană zilnică · 8 din 8 rânduri · 2 457,9 kg",
+              "meta": "♀ 160 g · ♂ 141–144 g",
+              "lamp": null,
+              "canEdit": true,
+              "canDelete": true,
+              "until": "23:59",
+              "modifiedAt": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "empty": null,
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

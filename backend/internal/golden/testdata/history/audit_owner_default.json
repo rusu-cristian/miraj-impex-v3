@@ -1,0 +1,104 @@
+{
+  "period": {
+    "kind": "weeks",
+    "weeks": 4,
+    "from": "2026-10-22",
+    "to": "2026-11-18",
+    "label": "22.10–18.11.2026"
+  },
+  "sub": "1 modificare · 22.10–18.11.2026 · cele mai noi întâi",
+  "banner": null,
+  "chips": [
+    {
+      "type": "mortalitate",
+      "label": "Mortalitate"
+    },
+    {
+      "type": "sacrificare",
+      "label": "Sacrificare"
+    },
+    {
+      "type": "transfer",
+      "label": "Transfer"
+    },
+    {
+      "type": "vanzare",
+      "label": "Vânzare"
+    },
+    {
+      "type": "hrana",
+      "label": "Hrană zilnică"
+    },
+    {
+      "type": "livrare",
+      "label": "Livrare hrană"
+    },
+    {
+      "type": "pret",
+      "label": "Preț hrană"
+    },
+    {
+      "type": "cantarire",
+      "label": "Cântărire"
+    },
+    {
+      "type": "oua",
+      "label": "Ouă"
+    }
+  ],
+  "users": [
+    {
+      "id": "<user:dr.ceban>",
+      "label": "Dr. Ceban · veterinar"
+    },
+    {
+      "id": "<user:ion.rusu>",
+      "label": "Ion Rusu · manager"
+    },
+    {
+      "id": "<user:proprietar>",
+      "label": "Proprietar (tu)"
+    }
+  ],
+  "farms": [
+    {
+      "id": "<farm:hirbovat>",
+      "name": "Hîrbovăț"
+    },
+    {
+      "id": "<farm:telita>",
+      "name": "Telița"
+    }
+  ],
+  "rows": [
+    {
+      "id": 4,
+      "at": "<at>",
+      "user": {
+        "name": "Ion Rusu",
+        "role": "manager"
+      },
+      "action": "update",
+      "actionLabel": "corectat",
+      "entryId": "<entry:hirbovat/daily/2026-11-17/08:07>",
+      "summary": "Mortalitate · 4 secțiuni",
+      "recordDate": "2026-11-17",
+      "sapt": 59,
+      "farm": "Hîrbovăț",
+      "changes": [
+        {
+          "key": "H5.2 · găini moarte",
+          "old": 1,
+          "new": 3
+        }
+      ],
+      "reason": "Numărătoare refăcută: 2 găini găsite moarte sub hrănitoare.",
+      "source": "manual",
+      "voiceTranscript": null,
+      "link": "/ferme/hirbovat?zi=2026-11-17"
+    }
+  ],
+  "total": 1,
+  "next": null,
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

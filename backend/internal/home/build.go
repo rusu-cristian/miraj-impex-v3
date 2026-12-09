@@ -13,6 +13,7 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/auth"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/calc"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db/dbq"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/entries"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/farms"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/messages"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/num"
@@ -82,7 +83,7 @@ func Build(ctx context.Context, db dbq.DBTX, in Input) (Response, error) {
 	case auth.Manager:
 		return b.manager(ctx, db, asOf)
 	default:
-		return b.vet(asOf), nil
+		return b.vet(ctx, db, asOf)
 	}
 }
 
@@ -121,17 +122,25 @@ func (b builder) manager(ctx context.Context, db dbq.DBTX, asOf timex.LocalTime)
 	if err != nil {
 		return nil, err
 	}
+	today, err := entries.BuildToday(ctx, db, b.in.Principal, b.in.Today)
+	if err != nil {
+		return nil, err
+	}
 	return ManagerHome{
 		Role: auth.Manager, Header: b.headerManager(), Alerts: b.alertsBlock(), Missing: b.missingBlock(),
-		FeedDays: feedDays, EntryKeys: b.entryKeys(true), Today: []any{}, AsOf: asOf,
+		FeedDays: feedDays, EntryKeys: b.entryKeys(true), Today: today, AsOf: asOf,
 	}, nil
 }
 
-func (b builder) vet(asOf timex.LocalTime) VetHome {
+func (b builder) vet(ctx context.Context, db dbq.DBTX, asOf timex.LocalTime) (Response, error) {
+	today, err := entries.BuildToday(ctx, db, b.in.Principal, b.in.Today)
+	if err != nil {
+		return nil, err
+	}
 	return VetHome{
 		Role: auth.Vet, Header: messages.HomeHeaderVet(b.in.Today, b.headerFarms(false)), Missing: b.missingBlock(),
-		EntryKeys: b.entryKeys(false), Today: []any{}, AsOf: asOf,
-	}
+		EntryKeys: b.entryKeys(false), Today: today, AsOf: asOf,
+	}, nil
 }
 
 // shared reads the track, the stock rows and the farm cards of the owner's

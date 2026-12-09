@@ -27,7 +27,7 @@ where e.id = sqlc.arg(id)::uuid;
 
 -- name: EntrySoftDeleteRows :one
 -- Soft-deletes the asked live child rows of one entry (plan M5-D7): deleted_at = the injected clock's instant on each
--- row whose id is listed for its table. One statement over the four child tables; returns how many rows changed (the
+-- row whose id is listed for its table. One statement over the five child tables; returns how many rows changed (the
 -- caller checks it is every row it asked for, so a row deleted meanwhile is not silently skipped).
 with b as (
   update bird_event set deleted_at = sqlc.arg(now)::timestamptz
@@ -45,9 +45,13 @@ with b as (
   update feed_delivery set deleted_at = sqlc.arg(now)::timestamptz
   where entry_id = sqlc.arg(entry_id)::uuid and id = any(sqlc.arg(delivery_ids)::uuid[]) and deleted_at is null
   returning 1
+), w as (
+  update weighing set deleted_at = sqlc.arg(now)::timestamptz
+  where entry_id = sqlc.arg(entry_id)::uuid and id = any(sqlc.arg(weighing_ids)::uuid[]) and deleted_at is null
+  returning 1
 )
 select ((select count(*) from b) + (select count(*) from g) + (select count(*) from fa)
-        + (select count(*) from fd))::integer as changed;
+        + (select count(*) from fd) + (select count(*) from w))::integer as changed;
 
 -- name: EntryRestoreRows :one
 -- Un-deletes exactly the listed child rows of one entry (a delete's audit snapshot, plan M5-D7): rows soft-deleted
@@ -70,9 +74,13 @@ with b as (
   update feed_delivery set deleted_at = null
   where entry_id = sqlc.arg(entry_id)::uuid and id = any(sqlc.arg(delivery_ids)::uuid[]) and deleted_at is not null
   returning 1
+), w as (
+  update weighing set deleted_at = null
+  where entry_id = sqlc.arg(entry_id)::uuid and id = any(sqlc.arg(weighing_ids)::uuid[]) and deleted_at is not null
+  returning 1
 )
 select ((select count(*) from b) + (select count(*) from g) + (select count(*) from fa)
-        + (select count(*) from fd))::integer as changed;
+        + (select count(*) from fd) + (select count(*) from w))::integer as changed;
 
 -- name: EntryDeleteHeader :execrows
 -- Marks a live entry deleted (§4.7 soft delete): deleted_at = the injected clock's instant, deleted_by = the caller,
@@ -94,7 +102,7 @@ where id = sqlc.arg(id)::uuid
 -- name: EntryRestoreHolder :one
 -- After a restore failed on a unique key (M3 D2, plan M5-D2): the first listed row of the entry whose key another
 -- live row holds now, with that row's entry, its creation time, author and source, the section's code and the row's
--- sex ('' for an egg row) and table (bird | eggs | feed), in that table order. No row = nothing collides any more.
+-- sex ('' for an egg row) and table (bird | eggs | feed | weighing), in that table order. No row = nothing collides any more.
 select x.holder_entry_id, x.code, x.sex, x.tbl, n.created_at, n.created_by, n.source
 from (
   select o.entry_id as holder_entry_id, s.code, b.sex::text as sex, 'bird'::text as tbl, 1 as ord
@@ -117,6 +125,13 @@ from (
        and o.deleted_at is null and o.id <> fa.id
   join section s on s.id = fa.section_id
   where fa.entry_id = sqlc.arg(entry_id)::uuid and fa.id = any(sqlc.arg(feed_ids)::uuid[])
+  union all
+  select o.entry_id, s.code, w.sex::text, 'weighing'::text, 4
+  from weighing w
+  join weighing o on o.section_id = w.section_id and o.date = w.date and o.sex = w.sex
+       and o.deleted_at is null and o.id <> w.id
+  join section s on s.id = w.section_id
+  where w.entry_id = sqlc.arg(entry_id)::uuid and w.id = any(sqlc.arg(weighing_ids)::uuid[])
 ) x
 join entry n on n.id = x.holder_entry_id
 order by x.ord, x.code, x.sex

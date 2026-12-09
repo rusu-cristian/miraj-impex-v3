@@ -75,8 +75,11 @@ const (
 // as documented on them.
 func Build(ctx context.Context, db dbq.DBTX, in Input) (TableResponse, error) {
 	q := in.Query
-	if q.View == viewReportFeed {
+	switch q.View {
+	case viewReportFeed:
 		return buildReportFeed(ctx, db, in)
+	case viewReportProduction:
+		return buildReportProduction(ctx, db, in)
 	}
 	name, err := tabOf(q)
 	if err != nil {

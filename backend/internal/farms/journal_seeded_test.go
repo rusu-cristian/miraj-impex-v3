@@ -372,3 +372,43 @@ func priceKey(key string) bool {
 	return k == "lei" || strings.HasPrefix(k, "price") || strings.HasPrefix(k, "total") ||
 		strings.Contains(key, "Lei") || strings.Contains(key, "Price")
 }
+
+// T13 (M9-D2): a Jurnal row the entry routes do not serve has no actions:
+// a multi-pair transfer, an imported row; a servable transfer keeps them.
+func TestJournalSeededActionsUnserved(t *testing.T) {
+	d := testdb.NewSeeded(t)
+	farm, _ := seria2025(t, d.App)
+	in := farms.JournalInput{FarmID: farm, Principal: seededPrincipal(t, d.App, "ion.rusu"), Types: []string{"transfer"}, Limit: farms.JournalMaxLimit}
+	res := seededJournal(t, d.App, in)
+	rows := res.Rows
+	for res.NextCursor != nil {
+		res = seededNext(t, d.App, in, res)
+		rows = append(rows, res.Rows...)
+	}
+	multi, imported, simple := 0, 0, 0
+	for _, r := range rows {
+		if r.EntryID == nil {
+			continue
+		}
+		switch {
+		case strings.Contains(r.Summary, "secțiuni"):
+			multi++
+			if r.Actions == nil || *r.Actions != (farms.JournalActions{}) {
+				t.Errorf("%s: multi-pair actions = %+v", seededLine(r), r.Actions)
+			}
+		case r.Source == dbq.RecordSourceMigration:
+			imported++
+			if r.Actions == nil || *r.Actions != (farms.JournalActions{}) {
+				t.Errorf("%s: imported actions = %+v", seededLine(r), r.Actions)
+			}
+		default:
+			simple++
+			if r.Actions == nil || !r.Actions.Correct {
+				t.Errorf("%s: simple transfer actions = %+v, want correct", seededLine(r), r.Actions)
+			}
+		}
+	}
+	if multi == 0 || simple == 0 {
+		t.Fatalf("multi %d, imported %d, simple %d among %v", multi, imported, simple, seededLines(rows))
+	}
+}

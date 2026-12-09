@@ -1,0 +1,1357 @@
+{
+  "filters": {
+    "farms": [
+      {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț",
+        "laying": true,
+        "note": ""
+      },
+      {
+        "id": "<farm:telita>",
+        "name": "Telița",
+        "laying": false,
+        "note": "creștere, fără ouă"
+      }
+    ],
+    "farmId": "<farm:hirbovat>",
+    "cycleId": "<cycle:hirbovat/2025>",
+    "period": {
+      "kind": "cycle"
+    }
+  },
+  "title": "Producție · Hîrbovăț · Seria 2025 · SAPT 62–65, ultimele 4 din SAPT 23–65 · pe zile și hale",
+  "table": {
+    "scope": {
+      "view": "report-production",
+      "farmId": "<farm:hirbovat>",
+      "cycleId": "<cycle:hirbovat/2025>",
+      "seriesId": "<series:seria2025>",
+      "label": "Total fermă"
+    },
+    "period": {
+      "kind": "cycle",
+      "label": "Tot ciclul",
+      "saptFrom": 23,
+      "saptTo": 65,
+      "from": "2025-04-04",
+      "to": "2026-01-28",
+      "weeksTotal": 43
+    },
+    "chips": [
+      "mortalitate",
+      "oua"
+    ],
+    "groups": [
+      {
+        "id": "ouat",
+        "record": "oua",
+        "label": "Ouat",
+        "scope": "farm",
+        "leaves": [
+          {
+            "id": "egg.total",
+            "label": "ouă",
+            "kind": "count"
+          },
+          {
+            "id": "egg.cat1Pct",
+            "label": "% Cat. 1",
+            "kind": "rate"
+          },
+          {
+            "id": "egg.cat2Pct",
+            "label": "% Cat. 2",
+            "kind": "rate"
+          },
+          {
+            "id": "egg.cat3Pct",
+            "label": "% Cat. 3",
+            "kind": "rate"
+          }
+        ]
+      },
+      {
+        "id": "incubabile",
+        "record": "oua",
+        "label": "Incubabile",
+        "scope": "farm",
+        "leaves": [
+          {
+            "id": "egg.inc",
+            "label": "ouă",
+            "kind": "count"
+          },
+          {
+            "id": "egg.incPct",
+            "label": "%",
+            "kind": "rate"
+          }
+        ]
+      },
+      {
+        "id": "jos",
+        "record": "oua",
+        "label": "Jos",
+        "scope": "farm",
+        "leaves": [
+          {
+            "id": "egg.jos",
+            "label": "ouă",
+            "kind": "count"
+          },
+          {
+            "id": "egg.josPct",
+            "label": "%",
+            "kind": "rate"
+          }
+        ]
+      },
+      {
+        "id": "masaOu",
+        "record": "oua",
+        "label": "Masă ou g",
+        "scope": "farm",
+        "leaves": [
+          {
+            "id": "egg.weightG",
+            "kind": "rate"
+          }
+        ]
+      },
+      {
+        "id": "mortalitate",
+        "record": "mortalitate",
+        "label": "Mortalitate",
+        "scope": "farm",
+        "leaves": [
+          {
+            "id": "mortality.F",
+            "label": "♀",
+            "kind": "count"
+          },
+          {
+            "id": "mortality.M",
+            "label": "♂",
+            "kind": "count"
+          }
+        ]
+      }
+    ],
+    "weeks": [
+      {
+        "sapt": 65,
+        "from": "2026-01-23",
+        "to": "2026-01-28",
+        "daysInRow": 6,
+        "partial": true,
+        "label": "SAPT 65 · 23.01–28.01 · 6 din 7 zile",
+        "cells": {
+          "egg.cat1Pct": 0.1507,
+          "egg.cat2Pct": 1.4228,
+          "egg.cat3Pct": 0.703,
+          "egg.inc": 5838,
+          "egg.incPct": 97.7235,
+          "egg.jos": 194,
+          "egg.josPct": 3.2474,
+          "egg.total": 5974,
+          "egg.weightG": 69.8636,
+          "mortality.F": null,
+          "mortality.M": null
+        },
+        "reasons": {
+          "mortality.F": "emptying",
+          "mortality.M": "emptying"
+        },
+        "days": [
+          {
+            "date": "2026-01-23",
+            "ageDays": 448,
+            "sapt": 65,
+            "weekday": "Vi",
+            "cells": {
+              "egg.cat1Pct": 0.2454,
+              "egg.cat2Pct": 2.1472,
+              "egg.cat3Pct": 0.7975,
+              "egg.inc": 1578,
+              "egg.incPct": 96.8098,
+              "egg.jos": 68,
+              "egg.josPct": 4.1718,
+              "egg.total": 1630,
+              "egg.weightG": 69.5,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          },
+          {
+            "date": "2026-01-24",
+            "ageDays": 449,
+            "sapt": 65,
+            "weekday": "Sâ",
+            "cells": {
+              "egg.cat1Pct": 0,
+              "egg.cat2Pct": 1.8002,
+              "egg.cat3Pct": 0.9901,
+              "egg.inc": 1080,
+              "egg.incPct": 97.2097,
+              "egg.jos": 64,
+              "egg.josPct": 5.7606,
+              "egg.total": 1111,
+              "egg.weightG": 70,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          },
+          {
+            "date": "2026-01-25",
+            "ageDays": 450,
+            "sapt": 65,
+            "weekday": "Du",
+            "cells": {
+              "egg.cat1Pct": 0.1554,
+              "egg.cat2Pct": 1.1655,
+              "egg.cat3Pct": 0.777,
+              "egg.inc": 1260,
+              "egg.incPct": 97.9021,
+              "egg.jos": 38,
+              "egg.josPct": 2.9526,
+              "egg.total": 1287,
+              "egg.weightG": 70,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          },
+          {
+            "date": "2026-01-26",
+            "ageDays": 451,
+            "sapt": 65,
+            "weekday": "Lu",
+            "cells": {
+              "egg.cat1Pct": 0.2345,
+              "egg.cat2Pct": 0.9379,
+              "egg.cat3Pct": 0.3517,
+              "egg.inc": 840,
+              "egg.incPct": 98.476,
+              "egg.jos": 10,
+              "egg.josPct": 1.1723,
+              "egg.total": 853,
+              "egg.weightG": 70,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          },
+          {
+            "date": "2026-01-27",
+            "ageDays": 452,
+            "sapt": 65,
+            "weekday": "Ma",
+            "cells": {
+              "egg.cat1Pct": 0.1645,
+              "egg.cat2Pct": 0.8224,
+              "egg.cat3Pct": 0.3289,
+              "egg.inc": 600,
+              "egg.incPct": 98.6842,
+              "egg.jos": 8,
+              "egg.josPct": 1.3158,
+              "egg.total": 608,
+              "egg.weightG": 70,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          },
+          {
+            "date": "2026-01-28",
+            "ageDays": 453,
+            "sapt": 65,
+            "weekday": "Mi",
+            "cells": {
+              "egg.cat1Pct": 0,
+              "egg.cat2Pct": 0.4124,
+              "egg.cat3Pct": 0.6186,
+              "egg.inc": 480,
+              "egg.incPct": 98.9691,
+              "egg.jos": 6,
+              "egg.josPct": 1.2371,
+              "egg.total": 485,
+              "egg.weightG": 70,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          }
+        ],
+        "halls": [
+          {
+            "code": "H5",
+            "sapt": 65,
+            "from": "2026-01-23",
+            "to": "2026-01-28",
+            "daysInRow": 6,
+            "partial": true,
+            "label": "H5",
+            "cells": {
+              "egg.cat1Pct": null,
+              "egg.cat2Pct": null,
+              "egg.cat3Pct": null,
+              "egg.inc": null,
+              "egg.incPct": null,
+              "egg.jos": null,
+              "egg.josPct": null,
+              "egg.total": null,
+              "egg.weightG": null,
+              "mortality.F": null,
+              "mortality.M": null
+            }
+          },
+          {
+            "code": "H6",
+            "sapt": 65,
+            "from": "2026-01-23",
+            "to": "2026-01-28",
+            "daysInRow": 6,
+            "partial": true,
+            "label": "H6",
+            "cells": {
+              "egg.cat1Pct": null,
+              "egg.cat2Pct": null,
+              "egg.cat3Pct": null,
+              "egg.inc": null,
+              "egg.incPct": null,
+              "egg.jos": null,
+              "egg.josPct": null,
+              "egg.total": null,
+              "egg.weightG": null,
+              "mortality.F": null,
+              "mortality.M": null
+            }
+          },
+          {
+            "code": "H7",
+            "sapt": 65,
+            "from": "2026-01-23",
+            "to": "2026-01-28",
+            "daysInRow": 6,
+            "partial": true,
+            "label": "H7",
+            "cells": {
+              "egg.cat1Pct": 0.1507,
+              "egg.cat2Pct": 1.4228,
+              "egg.cat3Pct": 0.703,
+              "egg.inc": 5838,
+              "egg.incPct": 97.7235,
+              "egg.jos": 194,
+              "egg.josPct": 3.2474,
+              "egg.total": 5974,
+              "egg.weightG": 69.8636,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          }
+        ]
+      },
+      {
+        "sapt": 64,
+        "from": "2026-01-16",
+        "to": "2026-01-22",
+        "daysInRow": 7,
+        "label": "SAPT 64 · 16.01–22.01",
+        "cells": {
+          "egg.cat1Pct": 0.307,
+          "egg.cat2Pct": 1.8368,
+          "egg.cat3Pct": 1.0545,
+          "egg.inc": 36259,
+          "egg.incPct": 96.8017,
+          "egg.jos": 1128,
+          "egg.josPct": 3.0115,
+          "egg.total": 37457,
+          "egg.weightG": 69.7709,
+          "mortality.F": 19,
+          "mortality.M": 2
+        },
+        "days": [
+          {
+            "date": "2026-01-16",
+            "ageDays": 441,
+            "sapt": 64,
+            "weekday": "Vi",
+            "cells": {
+              "egg.cat1Pct": 0.2185,
+              "egg.cat2Pct": 2.175,
+              "egg.cat3Pct": 0.9782,
+              "egg.inc": 9285,
+              "egg.incPct": 96.6282,
+              "egg.jos": 335,
+              "egg.josPct": 3.4863,
+              "egg.total": 9609,
+              "egg.weightG": 70.129,
+              "mortality.F": 2,
+              "mortality.M": 0
+            }
+          },
+          {
+            "date": "2026-01-17",
+            "ageDays": 442,
+            "sapt": 64,
+            "weekday": "Sâ",
+            "cells": {
+              "egg.cat1Pct": 0.3483,
+              "egg.cat2Pct": 1.3786,
+              "egg.cat3Pct": 1.248,
+              "egg.inc": 6686,
+              "egg.incPct": 97.0251,
+              "egg.jos": 141,
+              "egg.josPct": 2.0461,
+              "egg.total": 6891,
+              "egg.weightG": 69.6676,
+              "mortality.F": 5,
+              "mortality.M": 0
+            }
+          },
+          {
+            "date": "2026-01-18",
+            "ageDays": 443,
+            "sapt": 64,
+            "weekday": "Du",
+            "cells": {
+              "egg.cat1Pct": 0.1917,
+              "egg.cat2Pct": 1.7425,
+              "egg.cat3Pct": 1.2023,
+              "egg.inc": 5559,
+              "egg.incPct": 96.8636,
+              "egg.jos": 175,
+              "egg.josPct": 3.0493,
+              "egg.total": 5739,
+              "egg.weightG": 70.0095,
+              "mortality.F": 4,
+              "mortality.M": 2
+            }
+          },
+          {
+            "date": "2026-01-19",
+            "ageDays": 444,
+            "sapt": 64,
+            "weekday": "Lu",
+            "cells": {
+              "egg.cat1Pct": 0.4836,
+              "egg.cat2Pct": 1.3701,
+              "egg.cat3Pct": 1.0075,
+              "egg.inc": 4821,
+              "egg.incPct": 97.1388,
+              "egg.jos": 101,
+              "egg.josPct": 2.0351,
+              "egg.total": 4963,
+              "egg.weightG": 69.6609,
+              "mortality.F": 8,
+              "mortality.M": 0
+            }
+          },
+          {
+            "date": "2026-01-20",
+            "ageDays": 445,
+            "sapt": 64,
+            "weekday": "Ma",
+            "cells": {
+              "egg.cat1Pct": 0.3229,
+              "egg.cat2Pct": 1.6146,
+              "egg.cat3Pct": 0.9257,
+              "egg.inc": 4512,
+              "egg.incPct": 97.1367,
+              "egg.jos": 119,
+              "egg.josPct": 2.5619,
+              "egg.total": 4645,
+              "egg.weightG": 69.4874,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          },
+          {
+            "date": "2026-01-21",
+            "ageDays": 446,
+            "sapt": 64,
+            "weekday": "Mi",
+            "cells": {
+              "egg.cat1Pct": 0.4521,
+              "egg.cat2Pct": 2.2925,
+              "egg.cat3Pct": 0.8718,
+              "egg.inc": 2985,
+              "egg.incPct": 96.3836,
+              "egg.jos": 116,
+              "egg.josPct": 3.7456,
+              "egg.total": 3097,
+              "egg.weightG": 69.1641,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          },
+          {
+            "date": "2026-01-22",
+            "ageDays": 447,
+            "sapt": 64,
+            "weekday": "Jo",
+            "cells": {
+              "egg.cat1Pct": 0.2388,
+              "egg.cat2Pct": 2.7855,
+              "egg.cat3Pct": 1.0346,
+              "egg.inc": 2411,
+              "egg.incPct": 95.9411,
+              "egg.jos": 141,
+              "egg.josPct": 5.6108,
+              "egg.total": 2513,
+              "egg.weightG": 69.6285,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          }
+        ],
+        "halls": [
+          {
+            "code": "H5",
+            "sapt": 64,
+            "from": "2026-01-16",
+            "to": "2026-01-22",
+            "daysInRow": 7,
+            "label": "H5",
+            "cells": {
+              "egg.cat1Pct": 0.3334,
+              "egg.cat2Pct": 2.0731,
+              "egg.cat3Pct": 0.7538,
+              "egg.inc": 6680,
+              "egg.incPct": 96.8397,
+              "egg.jos": 431,
+              "egg.josPct": 6.2482,
+              "egg.total": 6898,
+              "egg.weightG": 69.7339,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          },
+          {
+            "code": "H6",
+            "sapt": 64,
+            "from": "2026-01-16",
+            "to": "2026-01-22",
+            "daysInRow": 7,
+            "label": "H6",
+            "cells": {
+              "egg.cat1Pct": 0.1872,
+              "egg.cat2Pct": 2.3814,
+              "egg.cat3Pct": 1.0607,
+              "egg.inc": 9267,
+              "egg.incPct": 96.3706,
+              "egg.jos": 141,
+              "egg.josPct": 1.4663,
+              "egg.total": 9616,
+              "egg.weightG": 70.6795,
+              "mortality.F": null,
+              "mortality.M": null
+            },
+            "reasons": {
+              "mortality.F": "emptying",
+              "mortality.M": "emptying"
+            }
+          },
+          {
+            "code": "H7",
+            "sapt": 64,
+            "from": "2026-01-16",
+            "to": "2026-01-22",
+            "daysInRow": 7,
+            "label": "H7",
+            "cells": {
+              "egg.cat1Pct": 0.3533,
+              "egg.cat2Pct": 1.5089,
+              "egg.cat3Pct": 1.1507,
+              "egg.inc": 20312,
+              "egg.incPct": 96.9871,
+              "egg.jos": 556,
+              "egg.josPct": 2.6548,
+              "egg.total": 20943,
+              "egg.weightG": 69.3658,
+              "mortality.F": 19,
+              "mortality.M": 2
+            }
+          }
+        ]
+      },
+      {
+        "sapt": 63,
+        "from": "2026-01-09",
+        "to": "2026-01-15",
+        "daysInRow": 7,
+        "label": "SAPT 63 · 09.01–15.01",
+        "cells": {
+          "egg.cat1Pct": 0.3504,
+          "egg.cat2Pct": 1.8942,
+          "egg.cat3Pct": 1.0907,
+          "egg.inc": 68688,
+          "egg.incPct": 96.6647,
+          "egg.jos": 2228,
+          "egg.josPct": 3.1355,
+          "egg.total": 71058,
+          "egg.weightG": 69.9603,
+          "mortality.F": 211,
+          "mortality.M": 4
+        },
+        "days": [
+          {
+            "date": "2026-01-09",
+            "ageDays": 434,
+            "sapt": 63,
+            "weekday": "Vi",
+            "cells": {
+              "egg.cat1Pct": 0.3404,
+              "egg.cat2Pct": 2.1591,
+              "egg.cat3Pct": 1.2157,
+              "egg.inc": 9900,
+              "egg.incPct": 96.2848,
+              "egg.jos": 327,
+              "egg.josPct": 3.1803,
+              "egg.total": 10282,
+              "egg.weightG": 70.7175,
+              "mortality.F": 12,
+              "mortality.M": 1
+            }
+          },
+          {
+            "date": "2026-01-10",
+            "ageDays": 435,
+            "sapt": 63,
+            "weekday": "Sâ",
+            "cells": {
+              "egg.cat1Pct": 0.3222,
+              "egg.cat2Pct": 1.8162,
+              "egg.cat3Pct": 1.1913,
+              "egg.inc": 9900,
+              "egg.incPct": 96.6702,
+              "egg.jos": 334,
+              "egg.josPct": 3.2614,
+              "egg.total": 10241,
+              "egg.weightG": 69.906,
+              "mortality.F": 123,
+              "mortality.M": 1
+            }
+          },
+          {
+            "date": "2026-01-11",
+            "ageDays": 436,
+            "sapt": 63,
+            "weekday": "Du",
+            "cells": {
+              "egg.cat1Pct": 0.3397,
+              "egg.cat2Pct": 2.0579,
+              "egg.cat3Pct": 1.1648,
+              "egg.inc": 9935,
+              "egg.incPct": 96.4376,
+              "egg.jos": 327,
+              "egg.josPct": 3.1741,
+              "egg.total": 10302,
+              "egg.weightG": 69.9815,
+              "mortality.F": 14,
+              "mortality.M": 0
+            }
+          },
+          {
+            "date": "2026-01-12",
+            "ageDays": 437,
+            "sapt": 63,
+            "weekday": "Lu",
+            "cells": {
+              "egg.cat1Pct": 0.48,
+              "egg.cat2Pct": 1.9103,
+              "egg.cat3Pct": 1.0482,
+              "egg.inc": 9857,
+              "egg.incPct": 96.5615,
+              "egg.jos": 332,
+              "egg.josPct": 3.2524,
+              "egg.total": 10208,
+              "egg.weightG": 69.6854,
+              "mortality.F": 23,
+              "mortality.M": 1
+            }
+          },
+          {
+            "date": "2026-01-13",
+            "ageDays": 438,
+            "sapt": 63,
+            "weekday": "Ma",
+            "cells": {
+              "egg.cat1Pct": 0.2602,
+              "egg.cat2Pct": 1.701,
+              "egg.cat3Pct": 1.0506,
+              "egg.inc": 9693,
+              "egg.incPct": 96.9882,
+              "egg.jos": 266,
+              "egg.josPct": 2.6616,
+              "egg.total": 9994,
+              "egg.weightG": 69.7188,
+              "mortality.F": 16,
+              "mortality.M": 1
+            }
+          },
+          {
+            "date": "2026-01-14",
+            "ageDays": 439,
+            "sapt": 63,
+            "weekday": "Mi",
+            "cells": {
+              "egg.cat1Pct": 0.348,
+              "egg.cat2Pct": 1.8791,
+              "egg.cat3Pct": 0.9346,
+              "egg.inc": 9740,
+              "egg.incPct": 96.8383,
+              "egg.jos": 324,
+              "egg.josPct": 3.2213,
+              "egg.total": 10058,
+              "egg.weightG": 69.8135,
+              "mortality.F": 13,
+              "mortality.M": 0
+            }
+          },
+          {
+            "date": "2026-01-15",
+            "ageDays": 440,
+            "sapt": 63,
+            "weekday": "Jo",
+            "cells": {
+              "egg.cat1Pct": 0.361,
+              "egg.cat2Pct": 1.7247,
+              "egg.cat3Pct": 1.0228,
+              "egg.inc": 9663,
+              "egg.incPct": 96.8916,
+              "egg.jos": 318,
+              "egg.josPct": 3.1886,
+              "egg.total": 9973,
+              "egg.weightG": 69.8849,
+              "mortality.F": 10,
+              "mortality.M": 0
+            }
+          }
+        ],
+        "halls": [
+          {
+            "code": "H5",
+            "sapt": 63,
+            "from": "2026-01-09",
+            "to": "2026-01-15",
+            "daysInRow": 7,
+            "label": "H5",
+            "cells": {
+              "egg.cat1Pct": 0.496,
+              "egg.cat2Pct": 1.8867,
+              "egg.cat3Pct": 0.6907,
+              "egg.inc": 20909,
+              "egg.incPct": 96.9266,
+              "egg.jos": 1308,
+              "egg.josPct": 6.0634,
+              "egg.total": 21572,
+              "egg.weightG": 69.4256,
+              "mortality.F": 137,
+              "mortality.M": 2
+            }
+          },
+          {
+            "code": "H6",
+            "sapt": 63,
+            "from": "2026-01-09",
+            "to": "2026-01-15",
+            "daysInRow": 7,
+            "label": "H6",
+            "cells": {
+              "egg.cat1Pct": 0.3183,
+              "egg.cat2Pct": 2.2279,
+              "egg.cat3Pct": 1.1307,
+              "egg.inc": 23001,
+              "egg.incPct": 96.3231,
+              "egg.jos": 318,
+              "egg.josPct": 1.3317,
+              "egg.total": 23879,
+              "egg.weightG": 70.9992,
+              "mortality.F": 36,
+              "mortality.M": 2
+            }
+          },
+          {
+            "code": "H7",
+            "sapt": 63,
+            "from": "2026-01-09",
+            "to": "2026-01-15",
+            "daysInRow": 7,
+            "label": "H7",
+            "cells": {
+              "egg.cat1Pct": 0.2577,
+              "egg.cat2Pct": 1.5894,
+              "egg.cat3Pct": 1.3902,
+              "egg.inc": 24778,
+              "egg.incPct": 96.7626,
+              "egg.jos": 602,
+              "egg.josPct": 2.3509,
+              "egg.total": 25607,
+              "egg.weightG": 69.4419,
+              "mortality.F": 38,
+              "mortality.M": 0
+            }
+          }
+        ]
+      },
+      {
+        "sapt": 62,
+        "from": "2026-01-02",
+        "to": "2026-01-08",
+        "daysInRow": 7,
+        "label": "SAPT 62 · 02.01–08.01",
+        "cells": {
+          "egg.cat1Pct": 0.3621,
+          "egg.cat2Pct": 2.0398,
+          "egg.cat3Pct": 1.2613,
+          "egg.inc": 71033,
+          "egg.incPct": 96.3368,
+          "egg.jos": 1931,
+          "egg.josPct": 2.6189,
+          "egg.total": 73734,
+          "egg.weightG": 69.875,
+          "mortality.F": 154,
+          "mortality.M": 6
+        },
+        "days": [
+          {
+            "date": "2026-01-02",
+            "ageDays": 427,
+            "sapt": 62,
+            "weekday": "Vi",
+            "cells": {
+              "egg.cat1Pct": 0.3024,
+              "egg.cat2Pct": 2.0507,
+              "egg.cat3Pct": 1.3041,
+              "egg.inc": 10195,
+              "egg.incPct": 96.3428,
+              "egg.jos": 251,
+              "egg.josPct": 2.372,
+              "egg.total": 10582,
+              "egg.weightG": 69.7473,
+              "mortality.F": 24,
+              "mortality.M": 0
+            }
+          },
+          {
+            "date": "2026-01-03",
+            "ageDays": 428,
+            "sapt": 62,
+            "weekday": "Sâ",
+            "cells": {
+              "egg.cat1Pct": 0.4028,
+              "egg.cat2Pct": 2.0139,
+              "egg.cat3Pct": 1.2926,
+              "egg.inc": 10280,
+              "egg.incPct": 96.2907,
+              "egg.jos": 251,
+              "egg.josPct": 2.3511,
+              "egg.total": 10676,
+              "egg.weightG": 69.6529,
+              "mortality.F": 17,
+              "mortality.M": 1
+            }
+          },
+          {
+            "date": "2026-01-04",
+            "ageDays": 429,
+            "sapt": 62,
+            "weekday": "Du",
+            "cells": {
+              "egg.cat1Pct": 0.339,
+              "egg.cat2Pct": 1.893,
+              "egg.cat3Pct": 1.1396,
+              "egg.inc": 10260,
+              "egg.incPct": 96.6284,
+              "egg.jos": 292,
+              "egg.josPct": 2.75,
+              "egg.total": 10618,
+              "egg.weightG": 69.5588,
+              "mortality.F": 23,
+              "mortality.M": 0
+            }
+          },
+          {
+            "date": "2026-01-05",
+            "ageDays": 430,
+            "sapt": 62,
+            "weekday": "Lu",
+            "cells": {
+              "egg.cat1Pct": 0.4458,
+              "egg.cat2Pct": 1.8021,
+              "egg.cat3Pct": 1.3564,
+              "egg.inc": 10163,
+              "egg.incPct": 96.3957,
+              "egg.jos": 301,
+              "egg.josPct": 2.855,
+              "egg.total": 10543,
+              "egg.weightG": 69.8411,
+              "mortality.F": 11,
+              "mortality.M": 1
+            }
+          },
+          {
+            "date": "2026-01-06",
+            "ageDays": 431,
+            "sapt": 62,
+            "weekday": "Ma",
+            "cells": {
+              "egg.cat1Pct": 0.3856,
+              "egg.cat2Pct": 2.05,
+              "egg.cat3Pct": 1.3636,
+              "egg.inc": 10230,
+              "egg.incPct": 96.2009,
+              "egg.jos": 301,
+              "egg.josPct": 2.8305,
+              "egg.total": 10634,
+              "egg.weightG": 70.025,
+              "mortality.F": 21,
+              "mortality.M": 1
+            }
+          },
+          {
+            "date": "2026-01-07",
+            "ageDays": 432,
+            "sapt": 62,
+            "weekday": "Mi",
+            "cells": {
+              "egg.cat1Pct": 0.3281,
+              "egg.cat2Pct": 2.1907,
+              "egg.cat3Pct": 1.0712,
+              "egg.inc": 9990,
+              "egg.incPct": 96.41,
+              "egg.jos": 272,
+              "egg.josPct": 2.625,
+              "egg.total": 10362,
+              "egg.weightG": 69.7767,
+              "mortality.F": 30,
+              "mortality.M": 1
+            }
+          },
+          {
+            "date": "2026-01-08",
+            "ageDays": 433,
+            "sapt": 62,
+            "weekday": "Jo",
+            "cells": {
+              "egg.cat1Pct": 0.3295,
+              "egg.cat2Pct": 2.287,
+              "egg.cat3Pct": 1.2986,
+              "egg.inc": 9915,
+              "egg.incPct": 96.0849,
+              "egg.jos": 263,
+              "egg.josPct": 2.5487,
+              "egg.total": 10319,
+              "egg.weightG": 70.5395,
+              "mortality.F": 28,
+              "mortality.M": 2
+            }
+          }
+        ],
+        "halls": [
+          {
+            "code": "H5",
+            "sapt": 62,
+            "from": "2026-01-02",
+            "to": "2026-01-08",
+            "daysInRow": 7,
+            "label": "H5",
+            "cells": {
+              "egg.cat1Pct": 0.4109,
+              "egg.cat2Pct": 1.8603,
+              "egg.cat3Pct": 0.8793,
+              "egg.inc": 21918,
+              "egg.incPct": 96.8495,
+              "egg.jos": 1187,
+              "egg.josPct": 5.245,
+              "egg.total": 22631,
+              "egg.weightG": 69.5266,
+              "mortality.F": 73,
+              "mortality.M": 2
+            }
+          },
+          {
+            "code": "H6",
+            "sapt": 62,
+            "from": "2026-01-02",
+            "to": "2026-01-08",
+            "daysInRow": 7,
+            "label": "H6",
+            "cells": {
+              "egg.cat1Pct": 0.357,
+              "egg.cat2Pct": 2.264,
+              "egg.cat3Pct": 1.2091,
+              "egg.inc": 23703,
+              "egg.incPct": 96.1699,
+              "egg.jos": 342,
+              "egg.josPct": 1.3876,
+              "egg.total": 24647,
+              "egg.weightG": 70.7909,
+              "mortality.F": 41,
+              "mortality.M": 2
+            }
+          },
+          {
+            "code": "H7",
+            "sapt": 62,
+            "from": "2026-01-02",
+            "to": "2026-01-08",
+            "daysInRow": 7,
+            "label": "H7",
+            "cells": {
+              "egg.cat1Pct": 0.3251,
+              "egg.cat2Pct": 1.9844,
+              "egg.cat3Pct": 1.6367,
+              "egg.inc": 25412,
+              "egg.incPct": 96.0538,
+              "egg.jos": 402,
+              "egg.josPct": 1.5195,
+              "egg.total": 26456,
+              "egg.weightG": 69.3196,
+              "mortality.F": 40,
+              "mortality.M": 2
+            }
+          }
+        ]
+      }
+    ],
+    "loaded": {
+      "saptFrom": 62,
+      "saptTo": 65,
+      "weeks": 4
+    },
+    "more": {
+      "before": 62,
+      "remaining": 39,
+      "label": "Încarcă încă 4 săptămâni · SAPT 62–65 · 4 din 43"
+    },
+    "start": null,
+    "totals": {
+      "label": "Total SAPT 62–65",
+      "cells": {
+        "egg.cat1Pct": 0.34,
+        "egg.cat2Pct": 1.9248,
+        "egg.cat3Pct": 1.138,
+        "egg.inc": 181818,
+        "egg.incPct": 96.5971,
+        "egg.jos": 5481,
+        "egg.josPct": 2.912,
+        "egg.total": 188223,
+        "egg.weightG": 69.8861,
+        "mortality.F": 384,
+        "mortality.M": 12
+      }
+    },
+    "notes": [
+      "Sub fiecare săptămână: zilele fermei, apoi halele pe săptămână (ouăle se numără pe hală; zilele pe hale sunt în Fermă › Producție).",
+      "Registrul are date din 04.04.2025 (SAPT 23).",
+      "Seria 2025 nu are efectiv în registru (nicio populare sau transfer): fără Găini și % ouat; grame de hrană nu există pentru acest ciclu. % Cat. 1–3 = ouăle categoriei ÷ ouă.",
+      "Mortalitatea nu include golirea halelor (H5 din 15.01, H6 din 16.01, H7 din 20.01): în zilele de golire registrul trece la morți și păsările scoase, deci o zi sau o săptămână numai cu golire are –. Jos nu intră în ouă."
+    ],
+    "asOf": "2026-11-18T12:00:00+02:00"
+  },
+  "readout": {
+    "kind": "eggs",
+    "label": "SAPT 65",
+    "value": 5974,
+    "guide": null,
+    "series": [
+      {
+        "sapt": 23,
+        "value": 20308,
+        "guide": null
+      },
+      {
+        "sapt": 24,
+        "value": 84785,
+        "guide": null
+      },
+      {
+        "sapt": 25,
+        "value": 140015,
+        "guide": null
+      },
+      {
+        "sapt": 26,
+        "value": 156206,
+        "guide": null
+      },
+      {
+        "sapt": 27,
+        "value": 159175,
+        "guide": null
+      },
+      {
+        "sapt": 28,
+        "value": 158733,
+        "guide": null
+      },
+      {
+        "sapt": 29,
+        "value": 157402,
+        "guide": null
+      },
+      {
+        "sapt": 30,
+        "value": 155298,
+        "guide": null
+      },
+      {
+        "sapt": 31,
+        "value": 145708,
+        "guide": null
+      },
+      {
+        "sapt": 32,
+        "value": 140964,
+        "guide": null
+      },
+      {
+        "sapt": 33,
+        "value": 144491,
+        "guide": null
+      },
+      {
+        "sapt": 34,
+        "value": 144335,
+        "guide": null
+      },
+      {
+        "sapt": 35,
+        "value": 142301,
+        "guide": null
+      },
+      {
+        "sapt": 36,
+        "value": 142577,
+        "guide": null
+      },
+      {
+        "sapt": 37,
+        "value": 138210,
+        "guide": null
+      },
+      {
+        "sapt": 38,
+        "value": 135089,
+        "guide": null
+      },
+      {
+        "sapt": 39,
+        "value": 127157,
+        "guide": null
+      },
+      {
+        "sapt": 40,
+        "value": 102732,
+        "guide": null
+      },
+      {
+        "sapt": 41,
+        "value": 104823,
+        "guide": null
+      },
+      {
+        "sapt": 42,
+        "value": 110488,
+        "guide": null
+      },
+      {
+        "sapt": 43,
+        "value": 112582,
+        "guide": null
+      },
+      {
+        "sapt": 44,
+        "value": 111428,
+        "guide": null
+      },
+      {
+        "sapt": 45,
+        "value": 108320,
+        "guide": null
+      },
+      {
+        "sapt": 46,
+        "value": 107487,
+        "guide": null
+      },
+      {
+        "sapt": 47,
+        "value": 106399,
+        "guide": null
+      },
+      {
+        "sapt": 48,
+        "value": 103016,
+        "guide": null
+      },
+      {
+        "sapt": 49,
+        "value": 102255,
+        "guide": null
+      },
+      {
+        "sapt": 50,
+        "value": 99965,
+        "guide": null
+      },
+      {
+        "sapt": 51,
+        "value": 98372,
+        "guide": null
+      },
+      {
+        "sapt": 52,
+        "value": 98080,
+        "guide": null
+      },
+      {
+        "sapt": 53,
+        "value": 94794,
+        "guide": null
+      },
+      {
+        "sapt": 54,
+        "value": 92552,
+        "guide": null
+      },
+      {
+        "sapt": 55,
+        "value": 90252,
+        "guide": null
+      },
+      {
+        "sapt": 56,
+        "value": 87337,
+        "guide": null
+      },
+      {
+        "sapt": 57,
+        "value": 84924,
+        "guide": null
+      },
+      {
+        "sapt": 58,
+        "value": 82053,
+        "guide": null
+      },
+      {
+        "sapt": 59,
+        "value": 78793,
+        "guide": null
+      },
+      {
+        "sapt": 60,
+        "value": 75399,
+        "guide": null
+      },
+      {
+        "sapt": 61,
+        "value": 73907,
+        "guide": null
+      },
+      {
+        "sapt": 62,
+        "value": 73734,
+        "guide": null
+      },
+      {
+        "sapt": 63,
+        "value": 71058,
+        "guide": null
+      },
+      {
+        "sapt": 64,
+        "value": 37457,
+        "guide": null
+      },
+      {
+        "sapt": 65,
+        "value": 5974,
+        "guide": null
+      }
+    ]
+  },
+  "stats": [
+    {
+      "id": "eggsCycle",
+      "label": "Ouă în ciclu",
+      "value": 4606935,
+      "unit": "eggs",
+      "guide": null,
+      "diff": null,
+      "lines": [
+        "04.04.2025–28.01.2026 · Cat. 1–3 + incubabile",
+        "primele ouă 04.04.2025 · SAPT 23"
+      ]
+    },
+    {
+      "id": "incubableCycle",
+      "label": "Incubabile în ciclu",
+      "value": 94.8861,
+      "unit": "pct",
+      "guide": null,
+      "diff": null,
+      "lines": [
+        "4 371 341 din 4 606 935 ouă",
+        "ghid: – fără date în ghid"
+      ]
+    },
+    {
+      "id": "eggWeightCycle",
+      "label": "Masă medie ou în ciclu",
+      "value": 61.9677,
+      "unit": "g",
+      "guide": null,
+      "diff": null,
+      "lines": [
+        "medie pe ouă · din 09.04 fără 9 314 ouă fără masă"
+      ]
+    }
+  ],
+  "empty": null,
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

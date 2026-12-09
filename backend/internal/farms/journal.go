@@ -177,7 +177,11 @@ func BuildJournal(ctx context.Context, db dbq.DBTX, in JournalInput) (JournalRes
 	}
 	res := JournalResponse{Rows: make([]JournalRow, 0, n), AsOf: timex.At(in.Now)}
 	for _, r := range rows[:n] {
-		res.Rows = append(res.Rows, journalRow(in.Principal, r, in.Today))
+		row, err := journalRow(ctx, db, in.Principal, r, in.Today)
+		if err != nil {
+			return JournalResponse{}, err
+		}
+		res.Rows = append(res.Rows, row)
 	}
 	if len(rows) > n {
 		next := windowCursor(from)
@@ -210,7 +214,11 @@ func Latest(ctx context.Context, db dbq.DBTX, p auth.Principal, farmID uuid.UUID
 	}
 	out := make([]JournalRow, 0, len(rows))
 	for _, r := range rows {
-		out = append(out, journalRow(p, r, today))
+		row, err := journalRow(ctx, db, p, r, today)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, row)
 	}
 	return out, nil
 }

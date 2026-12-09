@@ -202,7 +202,7 @@ func (w undoRows) apply(ctx context.Context, tx *ChangeTx) error {
 	if n := snapshotRows(w.restore); n > 0 {
 		got, err := tx.Q.EntryRestoreRows(ctx, dbq.EntryRestoreRowsParams{
 			EntryID: tx.Entry.ID, BirdIds: ids(w.restore.BirdEvents), EggIds: ids(w.restore.EggProduction), FeedIds: []uuid.UUID{},
-			DeliveryIds: []uuid.UUID{},
+			DeliveryIds: []uuid.UUID{}, WeighingIds: []uuid.UUID{},
 		})
 		if err != nil {
 			return err

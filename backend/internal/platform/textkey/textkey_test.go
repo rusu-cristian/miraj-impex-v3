@@ -41,3 +41,26 @@ func TestKeyCollisions(t *testing.T) {
 		t.Error("different names share a key")
 	}
 }
+
+func TestASCIIAndSlug(t *testing.T) {
+	for _, tc := range []struct {
+		name, in, ascii, slug string
+	}{
+		{"comma below", "Hîrbovăț", "Hirbovat", "hirbovat"},
+		{"comma below Telița", "Telița", "Telita", "telita"},
+		// Cedilla forms as escapes: Ş U+015E, Ţ U+0162.
+		{"cedilla, case kept", "Ştefan Ţara", "Stefan Tara", "stefan-tara"},
+		{"slug joins runs", "Telița creștere", "Telita crestere", "telita-crestere"},
+		{"slug trims", "  -Seria 2026 / H5.1- ", "  -Seria 2026 / H5.1- ", "seria-2026-h5-1"},
+		{"empty", "", "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ASCII(tc.in); got != tc.ascii {
+				t.Errorf("ASCII(%q) = %q, want %q", tc.in, got, tc.ascii)
+			}
+			if got := Slug(tc.in); got != tc.slug {
+				t.Errorf("Slug(%q) = %q, want %q", tc.in, got, tc.slug)
+			}
+		})
+	}
+}

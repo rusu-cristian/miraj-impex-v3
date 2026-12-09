@@ -179,6 +179,35 @@
       "enabled": true
     }
   ],
-  "today": [],
+  "today": [
+    {
+      "type": "vanzare",
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț"
+      },
+      "title": "Hîrbovăț · Vânzare",
+      "saves": [
+        {
+          "entryId": "<entry:hirbovat/sale/2026-11-18>",
+          "kind": "sale",
+          "head": "salvat la 13:16 · ♀ −1 831 · ♂ −289",
+          "rows": [
+            {
+              "entryId": "<entry:hirbovat/sale/2026-11-18>",
+              "sectionId": null,
+              "label": "Vânzare · H6.1, H6.2 · ♀ −1 831 · ♂ −289",
+              "meta": "în viață ♀ 12 561 · ♂ 794",
+              "lamp": null,
+              "canEdit": true,
+              "canDelete": true,
+              "until": "23:59",
+              "modifiedAt": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "asOf": "2026-11-18T10:40:00+02:00"
 }

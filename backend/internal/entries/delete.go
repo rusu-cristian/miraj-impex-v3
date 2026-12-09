@@ -256,6 +256,7 @@ func planRemoval(ctx context.Context, tx *ChangeTx, rm entryRemoval) (Saved, err
 	if n, err := tx.Q.EntrySoftDeleteRows(ctx, dbq.EntrySoftDeleteRowsParams{
 		Now: tx.Now, EntryID: e.ID, BirdIds: ids(rows.BirdEvents), EggIds: ids(rows.EggProduction),
 		FeedIds: ids(rows.FeedAllocations), DeliveryIds: ids(rows.FeedDeliveries),
+		WeighingIds: ids(rows.Weighings),
 	}); err != nil {
 		return Saved{}, fmt.Errorf("entries: soft-delete rows: %w", err)
 	} else if int(n) != snapshotRows(rows) {

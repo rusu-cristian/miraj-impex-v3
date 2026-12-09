@@ -2503,3 +2503,846 @@ func pick(cond bool, a, b string) string {
 	}
 	return b
 }
+
+// Cântărire, Introdus azi (SPEC §5.10, §6.9, §6.15, §7.8, M9).
+
+// WeighField is a percentage field of a weighing, for WeighingPctOutOfRange.
+type WeighField string
+
+// The optional percentage fields of a Cântărire.
+const (
+	WeighCV         WeighField = "cv"
+	WeighUniformity WeighField = "uniformity"
+)
+
+// WeighingField is an editable value of a weighing, named as in the JSON body.
+type WeighingField string
+
+// The editable Cântărire values.
+const (
+	FieldWeighAvg        WeighingField = "avgWeightG"
+	FieldWeighCV         WeighingField = "cvPct"
+	FieldWeighUniformity WeighingField = "uniformityPct"
+	FieldWeighSample     WeighingField = "sampleSize"
+)
+
+// WeighingNoBirds is W1, a section without birds of that sex on the date:
+// "H1 nu are cocoși pe 24.02.2026." (proposed)
+func WeighingNoBirds[S ~string](section string, sex S, date timex.Day) string {
+	return section + " nu are " + fmtx.SexWord(sex) + " pe " + fmtx.Day(date) + "."
+}
+
+// WeighingOneSexHint is the S8 hint of a section with one sex: "H1 are doar
+// găini." / "H1 are doar cocoși." (♂ proposed)
+func WeighingOneSexHint[S ~string](section string, sex S) string {
+	return section + " are doar " + fmtx.SexWord(sex) + "."
+}
+
+// WeighingWeightRequired is W2, the 400 on avgWeightG: "Scrie masa medie în
+// grame."
+func WeighingWeightRequired() string { return "Scrie masa medie în grame." }
+
+// WeighingPctOutOfRange is W3, CV or uniformity outside 0–100: "H5.1 ♀:
+// uniformitate 790% e peste limită. Scrie o valoare între 0 și 100%." CV reads
+// "H5.1 ♀: CV 120% e peste limită. …" and a value below 0 "… e sub limită. …".
+// (CV and "sub" proposed) v is shown as sent (up to 2 decimals).
+func WeighingPctOutOfRange[S ~string](section string, sex S, field WeighField, v decimal.Decimal) string {
+	name := "CV"
+	if field == WeighUniformity {
+		name = "uniformitate"
+	}
+	side := "peste"
+	if v.Sign() < 0 {
+		side = "sub"
+	}
+	return section + " " + sexSign(sex) + ": " + name + " " + fmtx.DecUpTo(v, 2) + "% e " + side +
+		" limită. Scrie o valoare între 0 și 100%."
+}
+
+// WeighingSampleTooSmall is A13, a sample size below 1: "Mărimea probei e cel
+// puțin 1 pasăre." (proposed)
+func WeighingSampleTooSmall() string { return "Mărimea probei e cel puțin 1 pasăre." }
+
+// WeighingGuideWarning is the W4 warning: "H1 ♀: 2 553 g, cu 7,7% peste
+// ghidul de 2 370 g de la sfârșitul SAPT 20 (prag ±5%). Verifică proba; poți
+// salva." ("sub ghidul" for a negative diffPct, proposed). guideWeek is the
+// SAPT − 1 of §5.10; the text shows |diffPct| with 1 decimal.
+func WeighingGuideWarning[S ~string](section string, sex S, g, diffPct, guideG decimal.Decimal, guideWeek int, tolPct decimal.Decimal) string {
+	side := "peste"
+	if diffPct.Sign() < 0 {
+		side = "sub"
+	}
+	return section + " " + sexSign(sex) + ": " + fmtx.DecUpTo(g, 1) + " g, cu " + fmtx.Dec(diffPct.Abs(), 1) + "% " +
+		side + " ghidul de " + fmtx.DecUpTo(guideG, 1) + " g de la sfârșitul " + fmtx.WeekLabel(guideWeek) +
+		" (prag ±" + fmtx.DecUpTo(tolPct, 1) + "%). Verifică proba; poți salva."
+}
+
+// WeighingGuideLine is the guide line of the form: "ghid la sfârșitul SAPT
+// 20: 2 370 g", "ghid la sfârșitul SAPT 57: – fără date în ghid" (guideG nil).
+func WeighingGuideLine(week int, guideG *decimal.Decimal) string {
+	head := "ghid la sfârșitul " + fmtx.WeekLabel(week) + ": "
+	if guideG == nil {
+		return head + "– fără date în ghid"
+	}
+	return head + fmtx.DecUpTo(*guideG, 1) + " g"
+}
+
+// WeighingSaved is the Toast of a saved weighing: "Cântărire salvată · H5.1 ♀
+// 3 960 g".
+func WeighingSaved[S ~string](section string, sex S, g decimal.Decimal) string {
+	return "Cântărire salvată · " + section + " " + sexSign(sex) + " " + fmtx.DecUpTo(g, 1) + " g"
+}
+
+// WeighingAlreadyEntered is the 409 ALREADY_ENTERED (W5): "H5.1 ♀ are deja
+// cântărirea introdusă pe 10.11.2026 la 09:15. Apasă Editează ca să schimbi
+// valorile." (proposed, the feed pattern; at = the owning entry's creation time)
+func WeighingAlreadyEntered[S ~string](section string, sex S, date timex.Day, at time.Time) string {
+	return section + " " + sexSign(sex) + " are deja cântărirea introdusă pe " + fmtx.Day(date) + " la " +
+		fmtx.TimeOfDay(at) + ". Apasă Editează ca să schimbi valorile."
+}
+
+// WeighingPreviousLastWeek labels the previous weighing when it is 7 days
+// back: "Săpt. trecută" (S8 board).
+func WeighingPreviousLastWeek() string { return "Săpt. trecută" }
+
+// WeighingPreviousEarlier labels any other previous weighing: "Cântărirea
+// anterioară". (proposed)
+func WeighingPreviousEarlier() string { return "Cântărirea anterioară" }
+
+// WeighingExistingNote is the note of the weighing already on the key:
+// "Cântărit pe 24.02.2026 la 09:10 de Ion Rusu." (proposed)
+func WeighingExistingNote(author string, date timex.Day, at time.Time) string {
+	return "Cântărit pe " + fmtx.Day(date) + " la " + fmtx.TimeOfDay(at) + " de " + author + "."
+}
+
+// WeighingImportedNote is the note of an imported weighing: "Importat din
+// registru." (proposed)
+func WeighingImportedNote() string { return "Importat din registru." }
+
+// AuditKeyWeighing is the `changes[].key` of a weighing value: "H5.1 ♀ · masă
+// medie", "· CV", "· uniformitate", "· mărime probă". (proposed)
+func AuditKeyWeighing[S ~string](section string, sex S, field WeighingField) string {
+	return section + " " + sexSign(sex) + " · " + weighingFieldWord(field)
+}
+
+func weighingFieldWord(f WeighingField) string {
+	switch f {
+	case FieldWeighAvg:
+		return "masă medie"
+	case FieldWeighCV:
+		return "CV"
+	case FieldWeighUniformity:
+		return "uniformitate"
+	case FieldWeighSample:
+		return "mărime probă"
+	default:
+		panic("messages: unknown weighing field " + string(f))
+	}
+}
+
+// WeighingLabel is a weighing value for the correction Toasts and the Motiv
+// sentence: "H5.1 ♀ masă medie" (in g), "H5.1 ♀ CV", "H5.1 ♀ uniformitate",
+// "H5.1 ♀ mărime probă". (proposed)
+func WeighingLabel[S ~string](section string, sex S, field WeighingField) Label {
+	s := section + " " + sexSign(sex) + " " + weighingFieldWord(field)
+	l := Label{subject: s, motiv: s}
+	if field == FieldWeighAvg {
+		l.unit = "g"
+	}
+	return l
+}
+
+// WeighingCorrected is the Toast of a correction of one weighing value:
+// "Corecție salvată · H5.1 ♀ masă medie 3 960 → 3 980 g". Several values use
+// CorrectionsSaved ("Corecție salvată · 2 valori"). (proposed)
+func WeighingCorrected[S ~string](section string, sex S, field WeighingField, from, to Shown) string {
+	return CorrectionSaved(WeighingLabel(section, sex, field), from, to)
+}
+
+// WeighingDeleteEffect is the delete Dialog of a weighing: "Se șterge
+// cântărirea introdusă de Dr. Ceban la 09:15: H5.1 ♀ 3 960 g. Ștergerea
+// rămâne în Istoric modificări." Corrected (both correctedBy and correctedOn
+// set): "… la 09:15 și corectată de Ion Rusu pe 18.11.2026: …". (proposed)
+func WeighingDeleteEffect[S ~string](author string, at time.Time, correctedBy *string, correctedOn *timex.Day,
+	section string, sex S, g decimal.Decimal) string {
+	var c *Corrected
+	if correctedBy != nil && correctedOn != nil {
+		c = &Corrected{By: *correctedBy, On: *correctedOn}
+	}
+	return "Se șterge cântărirea " + introduced(author, at, c) + ": " + section + " " + sexSign(sex) + " " +
+		fmtx.DecUpTo(g, 1) + " g." + deleteStays
+}
+
+// WeighingDeleted is the Toast of a deleted weighing: "Cântărire ștearsă ·
+// 10.11.2026 · H5.1 ♀". (proposed)
+func WeighingDeleted[S ~string](date timex.Day, section string, sex S) string {
+	return "Cântărire ștearsă · " + fmtx.Day(date) + " · " + section + " " + sexSign(sex)
+}
+
+// WeighingUndone is the Toast of an undone weighing: "Cântărire anulată · H5.1
+// ♀". (proposed)
+func WeighingUndone[S ~string](section string, sex S) string {
+	return "Cântărire anulată · " + section + " " + sexSign(sex)
+}
+
+// WeighingRestored is the Toast of a restored weighing: "Cântărire restaurată
+// · H5.1 ♀ 3 960 g". (proposed)
+func WeighingRestored[S ~string](section string, sex S, g decimal.Decimal) string {
+	return "Cântărire restaurată · " + section + " " + sexSign(sex) + " " + fmtx.DecUpTo(g, 1) + " g"
+}
+
+// Introdus azi (S15, D98–D100). The group titles are RecordTypeLabel.
+
+// TodaySub is the sub line: "Dr. Ceban · 3 salvări, 7 înregistrări", "Ion
+// Rusu · 1 salvare, 1 înregistrare".
+func TodaySub(author string, saves, records int) string {
+	return author + " · " + countNoun(saves, "1 salvare", "salvări") + ", " +
+		countNoun(records, "1 înregistrare", "înregistrări")
+}
+
+// TodayNote is the note under the sub line: "Poți modifica sau șterge până la
+// 23:59."
+func TodayNote() string { return "Poți modifica sau șterge până la " + TodayUntil() + "." }
+
+// TodayUntil is the time up to which a row can be changed: "23:59".
+func TodayUntil() string { return "23:59" }
+
+// TodayEmpty is the empty state: "Ce salvezi azi apare aici, pe tipuri; poți
+// modifica sau șterge până la 23:59."
+func TodayEmpty() string {
+	return "Ce salvezi azi apare aici, pe tipuri; poți modifica sau șterge până la " + TodayUntil() + "."
+}
+
+// TodayGroupTitle is a group title of a caller with several farms: "Hîrbovăț
+// · Vânzare".
+func TodayGroupTitle(farm, title string) string { return farm + " · " + title }
+
+// TodayHeadDaily is the head of a Zilnic save in the Mortalitate group:
+// "Zilnic · salvat la 08:15 · ♀ −3 · ♂ 0" (f, m = the signed sums).
+func TodayHeadDaily(at time.Time, f, m int) string {
+	return "Zilnic · salvat la " + fmtx.TimeOfDay(at) + " · " + sexTotals(f, m)
+}
+
+// TodayHeadEggs is the head of a Zilnic save in the Ouă group: "Zilnic ·
+// salvat la 08:27 · 5 914 ouă · ouat 41,1%" (lay nil: the last part is left out).
+func TodayHeadEggs(at time.Time, eggs int, lay *decimal.Decimal) string {
+	s := "Zilnic · salvat la " + fmtx.TimeOfDay(at) + " · " + fmtx.Int(int64(eggs)) + " ouă"
+	if lay != nil {
+		s += " · ouat " + fmtx.Percent(*lay)
+	}
+	return s
+}
+
+// TypeKg is the kg of one feed type, for TodayHeadFeed.
+type TypeKg struct {
+	Type string
+	Kg   decimal.Decimal
+}
+
+// TodayHeadFeed is the head of a Hrană zilnică save: "salvat la 08:44 ·
+// Breeder 2: 2 303,2 kg · Cocoși: 154,7 kg".
+func TodayHeadFeed(at time.Time, byType []TypeKg) string {
+	parts := []string{"salvat la " + fmtx.TimeOfDay(at)}
+	for _, t := range byType {
+		parts = append(parts, t.Type+": "+fmtx.Dec(t.Kg, 1)+" kg")
+	}
+	return strings.Join(parts, " · ")
+}
+
+// TodayHeadSale is the head of a Vânzare save: "salvat la 13:16 · ♀ −1 831 ·
+// ♂ −289" (f, m = the signed sums).
+func TodayHeadSale(at time.Time, f, m int) string {
+	return "salvat la " + fmtx.TimeOfDay(at) + " · " + sexTotals(f, m)
+}
+
+// TodayHeadAt is the head of a Transfer, Cântărire or Livrare save: "salvat la
+// 09:15". (proposed)
+func TodayHeadAt(at time.Time) string { return "salvat la " + fmtx.TimeOfDay(at) }
+
+// TodayRowMortality is a compartment row of the Mortalitate group: "H5.1 ·
+// Mortalitate · ♀ −1 · ♂ 0".
+func TodayRowMortality(section string, f, m int) string {
+	return section + " · Mortalitate · " + sexTotals(f, m)
+}
+
+// TodayAlive is the meta of a bird row: "în viață ♀ 4 263 · ♂ 342" (a nil sex
+// is left out).
+func TodayAlive(f, m *int) string { return "în viață " + aliveList(f, m) }
+
+// TodayRowEggs is a hall row of the Ouă group: "H5 · Ouă · 3 872 ouă".
+func TodayRowEggs(hall string, eggs int) string {
+	return hall + " · Ouă · " + fmtx.Int(int64(eggs)) + " ouă"
+}
+
+// TodayEggsMeta is the meta of an eggs row: "incubabile 3 415 · ouat 45,3% ·
+// ghid 57,6% · −12,3 puncte abatere"; in the band "… · −1,2 puncte în normă"
+// (off false); without a guide "incubabile 3 415 · ouat 45,3% · ghid – fără
+// date în ghid". (the last two proposed) A nil lay is left out.
+func TodayEggsMeta(inc int, lay, guide, diffPts *decimal.Decimal, off bool) string {
+	parts := []string{"incubabile " + fmtx.Int(int64(inc))}
+	if lay != nil {
+		parts = append(parts, "ouat "+fmtx.Percent(*lay))
+	}
+	if guide == nil {
+		return strings.Join(append(parts, "ghid – fără date în ghid"), " · ")
+	}
+	parts = append(parts, "ghid "+fmtx.Percent(*guide))
+	if diffPts != nil {
+		parts = append(parts, fmtx.Signed(*diffPts, 1)+" puncte "+pick(off, "abatere", "în normă"))
+	}
+	return strings.Join(parts, " · ")
+}
+
+// TodayRowFeed is the row of a Hrană zilnică save: "Hrană zilnică · 8 din 8
+// rânduri · 2 457,9 kg".
+func TodayRowFeed(rows, expected int, kg decimal.Decimal) string {
+	return FeedDailySummary(rows, expected, kg)
+}
+
+// GRange is the g/pasăre of one sex over a save's rows, one value when
+// Min = Max.
+type GRange struct{ Min, Max decimal.Decimal }
+
+func (r GRange) String() string {
+	if r.Min.Equal(r.Max) {
+		return fmtx.DecUpTo(r.Min, 1) + " g"
+	}
+	return fmtx.DecUpTo(r.Min, 1) + fmtx.EnDash + fmtx.DecUpTo(r.Max, 1) + " g"
+}
+
+// TodayFeedMeta is the meta of the Hrană zilnică row: "♀ 160 g · ♂ 141–144 g".
+func TodayFeedMeta(f, m GRange) string {
+	return LeafHens() + " " + f.String() + " · " + LeafRoosters() + " " + m.String()
+}
+
+// TodayRowSale is the row of a Vânzare save: "Vânzare · H6.1, H6.2 · ♀
+// −1 831 · ♂ −289" (f, m = the signed sums).
+func TodayRowSale(sections []string, f, m int) string {
+	return "Vânzare · " + strings.Join(sections, ", ") + " · " + sexTotals(f, m)
+}
+
+// TodayRowWeighing is the row of a Cântărire save: "H5.1 ♀ · Cântărire · 3 960
+// g". (proposed)
+func TodayRowWeighing[S ~string](section string, sex S, g decimal.Decimal) string {
+	return section + " " + sexSign(sex) + " · Cântărire · " + fmtx.DecUpTo(g, 1) + " g"
+}
+
+// TodayWeighingMeta is the meta of a Cântărire row: WeighingGuideLine, plus "
+// · +7,7%" when there is a guide (diffPct non-nil). (proposed)
+func TodayWeighingMeta(week int, guideG, diffPct *decimal.Decimal) string {
+	s := WeighingGuideLine(week, guideG)
+	if guideG != nil && diffPct != nil {
+		s += " · " + fmtx.PercentDiff(*diffPct)
+	}
+	return s
+}
+
+// TodayRowDelivery is the row of a Livrare hrană save: "Livrare · 9 000 kg
+// Breeder 2". (proposed)
+func TodayRowDelivery(kg decimal.Decimal, feedType string) string {
+	return "Livrare · " + fmtx.DecUpTo(kg, 1) + " kg " + feedType
+}
+
+// TodayStock is the meta of a delivery row: "stoc Hîrbovăț: 25 140 kg".
+// (proposed)
+func TodayStock(farm string, kg decimal.Decimal) string {
+	return "stoc " + farm + ": " + fmtx.Dec(kg, 0) + " kg"
+}
+
+// TodayDatePrefix precedes the meta of a row dated before today: "pe
+// 17.11.2026 · ". (proposed)
+func TodayDatePrefix(day timex.Day) string { return "pe " + fmtx.Day(day) + " · " }
+
+// Istoric, Rapoarte Producție, export (SPEC §7.10, §7.11, §7.14, §10.1, M9).
+
+// HistoryForbidden is the 403 of Istoric for a vet or a viewer: "Nu ai acces la
+// Istoric modificări."
+func HistoryForbidden() string { return "Nu ai acces la Istoric modificări." }
+
+// HistorySub is the sub line of Istoric: "1 modificare · 22.10–18.11.2026 ·
+// cele mai noi întâi" ("3 modificări", "20 de modificări").
+func HistorySub(n int, from, to timex.Day) string {
+	return countNoun(n, "1 modificare", "modificări") + " · " + fmtx.Range(from, to) + " · cele mai noi întâi"
+}
+
+// HistoryBanner is the banner of the one-record view: "Vezi doar modificările
+// înregistrării Mortalitate · 4 secțiuni · ziua 17.11.2026 · Hîrbovăț, din tot
+// istoricul." (day nil and an empty farm are left out)
+func HistoryBanner(summary string, day *timex.Day, farm string) string {
+	dayText := ""
+	if day != nil {
+		dayText = "ziua " + fmtx.Day(*day)
+	}
+	return "Vezi doar modificările înregistrării " + joinDot(summary, dayText, farm) + ", din tot istoricul."
+}
+
+// roleWord is a role's Romanian word, lower case.
+func roleWord[R ~string](role R) string {
+	switch role {
+	case "owner":
+		return "proprietar"
+	case "manager":
+		return "manager"
+	case "vet":
+		return "veterinar"
+	case "viewer":
+		return "observator"
+	default:
+		panic("messages: unknown role " + string(role))
+	}
+}
+
+// HistoryUser is a user option of the Istoric filter: "Dr. Ceban · veterinar",
+// "Ion Rusu · manager", "… · proprietar", "… · observator". role is auth.Role
+// (a string type; messages cannot import auth).
+func HistoryUser[R ~string](name string, role R) string { return name + " · " + roleWord(role) }
+
+// HistoryYou is the caller's own option: "Proprietar (tu)", "Manager (tu)".
+func HistoryYou[R ~string](role R) string {
+	w := roleWord(role)
+	return strings.ToUpper(w[:1]) + w[1:] + " (tu)"
+}
+
+// HistoryActionLabel is the tag of an Istoric row: update "corectat" ("modificat"
+// when the author changed their own entry the same day), delete "șters", undo
+// "anulat", restore "restaurat", create (voice) "adăugat cu vocea", price_set
+// "preț adăugat", price_change "preț schimbat", cycle_start "ciclu nou",
+// cycle_guide_change "ghid schimbat", cycle_auto_open "ciclu deschis automat",
+// cycle_auto_close "ciclu închis automat", cycle_reopen "ciclu redeschis",
+// series_create "serie nouă", series_age_change "vârstă schimbată",
+// series_close "serie închisă", setup_change "setări schimbate", user_change
+// "utilizator schimbat", password_reset "parolă resetată", user_deactivate
+// "utilizator dezactivat", user_reactivate "utilizator reactivat". An action
+// not in the list is returned as is. (proposed, M9 Q10)
+func HistoryActionLabel(action string, sameDayAuthor bool) string {
+	switch action {
+	case "update":
+		return pick(sameDayAuthor, "modificat", "corectat")
+	case "delete":
+		return "șters"
+	case "undo":
+		return "anulat"
+	case "restore":
+		return "restaurat"
+	case "create":
+		return "adăugat cu vocea"
+	case "price_set":
+		return "preț adăugat"
+	case "price_change":
+		return "preț schimbat"
+	case "cycle_start":
+		return "ciclu nou"
+	case "cycle_guide_change":
+		return "ghid schimbat"
+	case "cycle_auto_open":
+		return "ciclu deschis automat"
+	case "cycle_auto_close":
+		return "ciclu închis automat"
+	case "cycle_reopen":
+		return "ciclu redeschis"
+	case "series_create":
+		return "serie nouă"
+	case "series_age_change":
+		return "vârstă schimbată"
+	case "series_close":
+		return "serie închisă"
+	case "setup_change":
+		return "setări schimbate"
+	case "user_change":
+		return "utilizator schimbat"
+	case "password_reset":
+		return "parolă resetată"
+	case "user_deactivate":
+		return "utilizator dezactivat"
+	case "user_reactivate":
+		return "utilizator reactivat"
+	default:
+		return action
+	}
+}
+
+// RecordTypeLabel is the chip and group name of a record type (S17 board):
+// mortalitate "Mortalitate", sacrificare "Sacrificare", eroare_sexare "Eroare
+// sexare", transfer "Transfer", populare "Populare", vanzare "Vânzare", hrana
+// "Hrană zilnică", livrare "Livrare hrană", pret "Preț hrană", cantarire
+// "Cântărire", oua "Ouă", ciclu "Ciclu", setari "Setări". An id not in the
+// list is returned as is.
+func RecordTypeLabel(t string) string {
+	switch t {
+	case "mortalitate":
+		return "Mortalitate"
+	case "sacrificare":
+		return "Sacrificare"
+	case "eroare_sexare":
+		return "Eroare sexare"
+	case "transfer":
+		return "Transfer"
+	case "populare":
+		return "Populare"
+	case "vanzare":
+		return "Vânzare"
+	case "hrana":
+		return "Hrană zilnică"
+	case "livrare":
+		return "Livrare hrană"
+	case "pret":
+		return "Preț hrană"
+	case "cantarire":
+		return "Cântărire"
+	case "oua":
+		return "Ouă"
+	case "ciclu":
+		return "Ciclu"
+	case "setari":
+		return "Setări"
+	default:
+		return t
+	}
+}
+
+// PeriodWords is the week span of a Producție title. From–To are the weeks of
+// the table; OfFrom–OfTo (0 when not shown) are the cycle's weeks of a past
+// cycle, which adds ", ultimele N din SAPT 23–65".
+type PeriodWords struct {
+	From, To     int
+	OfFrom, OfTo int
+}
+
+// ProductionTitle is the table caption: "Producție · Hîrbovăț · Seria 2026 ·
+// SAPT 56–59 · pe zile și hale", "Producție · Hîrbovăț · Seria 2025 · SAPT
+// 62–65, ultimele 4 din SAPT 23–65 · pe zile și hale".
+func ProductionTitle(farm, series string, p PeriodWords) string {
+	span := fmtx.WeekRange(p.From, p.To)
+	if p.OfTo > 0 {
+		span += ", ultimele " + strconv.Itoa(p.To-p.From+1) + " din " + fmtx.WeekRange(p.OfFrom, p.OfTo)
+	}
+	return "Producție · " + farm + " · " + series + " · " + span + " · pe zile și hale"
+}
+
+// ProductionGrowthFarm is the 400 on farmId for a growth farm: "Telița e fermă
+// de creștere, fără ouă." (proposed)
+func ProductionGrowthFarm(farm string) string { return farm + " e fermă de creștere, fără ouă." }
+
+// FarmOptionGrowth is the note of a growth farm in the farm select: "creștere,
+// fără ouă" (S14 board: "Telița creștere, fără ouă").
+func FarmOptionGrowth() string { return "creștere, fără ouă" }
+
+// LastCycle is the last cycle of a farm, for ProductionNoLaying.
+type LastCycle struct {
+	Series string
+	Weeks  int
+	Closed timex.Day
+}
+
+// ProductionNoLayingTitle is the title of the "no laying farm" state: "fără
+// ouat".
+func ProductionNoLayingTitle() string { return "fără ouat" }
+
+// ProductionNoLaying is the "no laying farm" text: "Producția (ouă, ouat,
+// incubabile) se raportează pe fermele de ouat; ferma ta, Telița, e de
+// creștere. Ultimul ciclu la Telița: Seria 2026, creștere, 21 săpt., încheiat
+// pe 28.02.2026. Consumul și stocul de hrană sunt în Rapoarte › Hrană." (the
+// "Ultimul ciclu" sentence is left out when last is nil)
+func ProductionNoLaying(farm string, last *LastCycle) string {
+	s := "Producția (ouă, ouat, incubabile) se raportează pe fermele de ouat; ferma ta, " + farm + ", e de creștere."
+	if last != nil {
+		s += " Ultimul ciclu la " + farm + ": " + last.Series + ", creștere, " + strconv.Itoa(last.Weeks) +
+			" săpt., încheiat pe " + fmtx.Day(last.Closed) + "."
+	}
+	return s + " Consumul și stocul de hrană sunt în Rapoarte › Hrană."
+}
+
+// LinkOpenFeedReport is the link of the "no laying farm" state: "Deschide
+// raportul Hrană".
+func LinkOpenFeedReport() string { return "Deschide raportul Hrană" }
+
+// ReasonEmptyingNotMortality is the reason of a mortality cell on an
+// emptying-only day: "– golire, nu mortalitate".
+func ReasonEmptyingNotMortality() string { return "– " + ExportReasonEmptying() }
+
+// Producție stats (S14 board). The label of "Mortalitate cumulată ♀" is the
+// summary stat's.
+
+// StatEggsCycleLabel is "Ouă în ciclu".
+func StatEggsCycleLabel() string { return "Ouă în ciclu" }
+
+// StatEggsCycleSpan is "10.03–18.11.2026 · Cat. 1–3 + incubabile".
+func StatEggsCycleSpan(from, to timex.Day) string {
+	return fmtx.Range(from, to) + " · Cat. 1–3 + incubabile"
+}
+
+// StatEggsCycleFirst is "primele ouă 10.03.2026 · SAPT 23".
+func StatEggsCycleFirst(day timex.Day, sapt int) string {
+	return "primele ouă " + fmtx.Day(day) + " · " + fmtx.WeekLabel(sapt)
+}
+
+// StatPeakLayLabel is "Vârf de ouat".
+func StatPeakLayLabel() string { return "Vârf de ouat" }
+
+// StatPeakLayGuide is "ghid 88,1% · +2,2 pct".
+func StatPeakLayGuide(guide, diffPts decimal.Decimal) string {
+	return "ghid " + fmtx.Percent(guide) + " · " + fmtx.Points(diffPts)
+}
+
+// StatPeakLayWhere is "SAPT 30 · 28.04–04.05.2026".
+func StatPeakLayWhere(sapt int, from, to timex.Day) string {
+	return fmtx.WeekLabel(sapt) + " · " + fmtx.Range(from, to)
+}
+
+// StatIncubableLabel is "Incubabile în ciclu".
+func StatIncubableLabel() string { return "Incubabile în ciclu" }
+
+// StatNoGuideLine is "ghid: – fără date în ghid" ("ghid: – fără ghid" for a
+// cycle without a guide).
+func StatNoGuideLine(cycleHasGuide bool) string { return "ghid: " + noGuide(cycleHasGuide) }
+
+// StatIncubableOf is "4 902 522 din 5 073 155 ouă".
+func StatIncubableOf(inc, eggs int) string {
+	return fmtx.Int(int64(inc)) + " din " + fmtx.Int(int64(eggs)) + " ouă"
+}
+
+// StatEggWeightLabel is "Masă medie ou în ciclu".
+func StatEggWeightLabel() string { return "Masă medie ou în ciclu" }
+
+// StatEggWeightLine is "medie pe ouă · din 15.03 fără 5 119 ouă fără masă".
+func StatEggWeightLine(since timex.Day, without int) string {
+	return "medie pe ouă · din " + fmtx.DayMonth(since) + " fără " + fmtx.Int(int64(without)) + " ouă fără masă"
+}
+
+// StatCumMortalityLabel is "Mortalitate cumulată ♀".
+func StatCumMortalityLabel() string { return "Mortalitate cumulată " + LeafHens() }
+
+// StatCumMortalityGuide is "ghid ♀ 7,25% în normă" (the guide with up to 2
+// decimals; "abatere" when off).
+func StatCumMortalityGuide(guide decimal.Decimal, off bool) string {
+	return "ghid " + LeafHens() + " " + fmtx.DecUpTo(guide, 2) + "%" + " " + statusWord(off)
+}
+
+// StatCumMortalityFrom is "din 22.02.2026 ♀ −1 521 · ♂ −1 048" (f, m signed).
+func StatCumMortalityFrom(day timex.Day, f, m int) string {
+	return "din " + fmtx.Day(day) + " " + sexTotals(f, m)
+}
+
+// StatFeedLabel is "Hrană ♀ în ciclu".
+func StatFeedLabel() string { return "Hrană " + LeafHens() + " în ciclu" }
+
+// StatFeedGuide is "ghid 159,6 g · −2,0% în normă" ("abatere" when off).
+func StatFeedGuide(guideG, diffPct decimal.Decimal, off bool) string {
+	return "ghid " + fmtx.DecUpTo(guideG, 1) + " g · " + fmtx.PercentDiff(diffPct) + " " + statusWord(off)
+}
+
+// StatFeedBasis is "kg ÷ zile-găină hrănite".
+func StatFeedBasis() string { return "kg ÷ zile-găină hrănite" }
+
+// statusWord is the status of a figure against the guide.
+func statusWord(off bool) string { return pick(off, "abatere", "în normă") }
+
+// Producție table notes (S14 boards). The Producție tab's definition note is
+// NoteProductie.
+
+// NoteProductionLayout is the report's first note: "Sub fiecare săptămână:
+// zilele fermei, apoi halele pe săptămână (ouăle se numără pe hală; zilele pe
+// hale sunt în Fermă › Producție)."
+func NoteProductionLayout() string {
+	return "Sub fiecare săptămână: zilele fermei, apoi halele pe săptămână (ouăle se numără pe hală; zilele pe " +
+		"hale sunt în Fermă › Producție)."
+}
+
+// NoteProductionSale is "Mortalitate = morți reali; golirea din 12.11 e
+// Vânzare." (proposed: the date is computed)
+func NoteProductionSale(day timex.Day) string {
+	return "Mortalitate = morți reali; golirea din " + fmtx.DayMonth(day) + " e Vânzare."
+}
+
+// NoteProductionFeed is "Hrană ♀: zi = g din registru, săptămână = kg ÷
+// zile-găină hrănite. Masă ou = medie pe ouă."
+func NoteProductionFeed() string {
+	return "Hrană " + LeafHens() + ": zi = g din registru, săptămână = " + StatFeedBasis() + ". Masă ou = medie pe ouă."
+}
+
+// NoteRegisterFrom is the Seria 2025 line "Registrul are date din 04.04.2025
+// (SAPT 23)."
+func NoteRegisterFrom(day timex.Day, sapt int) string {
+	return "Registrul are date din " + fmtx.Day(day) + " (" + fmtx.WeekLabel(sapt) + ")."
+}
+
+// NoteNoFlock is the line of a cycle without a flock count: "Seria 2025 nu are
+// efectiv în registru (nicio populare sau transfer): fără Găini și % ouat;
+// grame de hrană nu există pentru acest ciclu. % Cat. 1–3 = ouăle categoriei ÷
+// ouă."
+func NoteNoFlock(series string) string {
+	return series + " nu are efectiv în registru (nicio populare sau transfer): fără Găini și % ouat; grame de " +
+		"hrană nu există pentru acest ciclu. % Cat. 1–3 = ouăle categoriei ÷ ouă."
+}
+
+// EmptiedHall is a hall and the day it was emptied, for NoteEmptyingNotMortality.
+type EmptiedHall struct {
+	Hall string
+	Day  timex.Day
+}
+
+// NoteEmptyingNotMortality is "Mortalitatea nu include golirea halelor (H5 din
+// 15.01, H6 din 16.01, H7 din 20.01): în zilele de golire registrul trece la
+// morți și păsările scoase, deci o zi sau o săptămână numai cu golire are –.
+// Jos nu intră în ouă." (proposed: the halls and days are computed)
+func NoteEmptyingNotMortality(halls []EmptiedHall) string {
+	parts := make([]string, len(halls))
+	for i, h := range halls {
+		parts[i] = h.Hall + " din " + fmtx.DayMonth(h.Day)
+	}
+	return "Mortalitatea nu include golirea halelor (" + strings.Join(parts, ", ") + "): în zilele de golire " +
+		"registrul trece la morți și păsările scoase, deci o zi sau o săptămână numai cu golire are –. " +
+		"Jos nu intră în ouă."
+}
+
+// Export (§10.1).
+
+// ExportCycleLine is the cycle line of a sheet: "Seria 2026 · Hîrbovăț ·
+// 22.02.2026–azi · SAPT 20–59" (a closed cycle: "… · 07.03.2025–28.01.2026 ·
+// SAPT 19–65").
+func ExportCycleLine(series, farm string, from timex.Day, to *timex.Day, saptFrom, saptTo int) string {
+	return series + " · " + farm + " · " + CycleLabel(from, to, saptFrom, saptTo)
+}
+
+// ExportedBy is the line "Exportat de Ion Rusu · 18.11.2026, 13:20".
+func ExportedBy(name string, at time.Time) string {
+	return "Exportat de " + name + " · " + fmtx.DateTime(at)
+}
+
+// ExportEmptyCells is the note line of the empty cells: "Celule goale: H7 goală
+// din 14.11.2026; H7.1, H7.2 ♀ 13–14.11.2026 fără hrană în registru." Each item
+// is one reason with its cells.
+func ExportEmptyCells(items []string) string {
+	return "Celule goale: " + strings.Join(items, "; ") + "."
+}
+
+// ExportReasonNoGuide is "fără date în ghid". (proposed)
+func ExportReasonNoGuide() string { return "fără date în ghid" }
+
+// ExportReasonEmptySince is "goală din 14.11.2026". (proposed)
+func ExportReasonEmptySince(day timex.Day) string { return "goală din " + fmtx.Day(day) }
+
+// ExportReasonNoFeed is "fără hrană în registru". (proposed)
+func ExportReasonNoFeed() string { return "fără hrană în registru" }
+
+// ExportReasonNoWeighing is "fără cântărire". (proposed)
+func ExportReasonNoWeighing() string { return "fără cântărire" }
+
+// ExportReasonMissing is "lipsă". (proposed)
+func ExportReasonMissing() string { return "lipsă" }
+
+// ExportReasonEmptying is "golire, nu mortalitate".
+func ExportReasonEmptying() string { return "golire, nu mortalitate" }
+
+// ExportHeadDate is the first header "Data". (proposed)
+func ExportHeadDate() string { return "Data" }
+
+// ExportHeadAge is the header "Vârstă (zile)". (proposed)
+func ExportHeadAge() string { return "Vârstă (zile)" }
+
+// ExportHeadSapt is the header "SAPT". (proposed)
+func ExportHeadSapt() string { return "SAPT" }
+
+// ExportHeadWeek is the header "Săptămâna". (proposed)
+func ExportHeadWeek() string { return "Săptămâna" }
+
+// Sheet names (at most 31 characters, none of []:*?/\).
+
+// ExportSheetSummary is "Rezumat".
+func ExportSheetSummary() string { return "Rezumat" }
+
+// ExportSheetBirds is "Păsări".
+func ExportSheetBirds() string { return "Păsări" }
+
+// ExportSheetFeed is "Hrană".
+func ExportSheetFeed() string { return "Hrană" }
+
+// ExportSheetWeight is "Greutate".
+func ExportSheetWeight() string { return "Greutate" }
+
+// ExportSheetProduction is "Producție".
+func ExportSheetProduction() string { return "Producție" }
+
+// ExportSheetLayWeekly is "Ouat pe săptămâni".
+func ExportSheetLayWeekly() string { return "Ouat pe săptămâni" }
+
+// ExportSheetStats is "Indicatori".
+func ExportSheetStats() string { return "Indicatori" }
+
+// ExportSheetStock is "Stoc".
+func ExportSheetStock() string { return "Stoc" }
+
+// ExportSheetDeliveries is "Livrări".
+func ExportSheetDeliveries() string { return "Livrări" }
+
+// ExportSheetConsumption is "Consum".
+func ExportSheetConsumption() string { return "Consum" }
+
+// ExportSheetCost is "Cost".
+func ExportSheetCost() string { return "Cost" }
+
+// File-name words, already ASCII (the farm and series names go through
+// textkey.ASCII in the caller). (proposed)
+
+// ExportFileSummary is "Rezumat".
+func ExportFileSummary() string { return "Rezumat" }
+
+// ExportFileBirds is "Pasari".
+func ExportFileBirds() string { return "Pasari" }
+
+// ExportFileFeed is "Hrana".
+func ExportFileFeed() string { return "Hrana" }
+
+// ExportFileWeight is "Greutate".
+func ExportFileWeight() string { return "Greutate" }
+
+// ExportFileProduction is "Productie".
+func ExportFileProduction() string { return "Productie" }
+
+// ExportFileAllFarms is "Toate-fermele".
+func ExportFileAllFarms() string { return "Toate-fermele" }
+
+// ExportStatusOff is the word of a `status` leaf off the guide: "abatere".
+func ExportStatusOff() string { return statusWord(true) }
+
+// ExportStatusOk is the word of a `status` leaf in the band: "în normă".
+func ExportStatusOk() string { return statusWord(false) }
+
+// Column headers of the plain export sheets (§10.1). All (proposed). The Consum
+// sheet reuses the report-feed table headers.
+
+// ExportHeadersStock is the header row of "Stoc".
+func ExportHeadersStock() []string {
+	return []string{"Fermă", "Tip hrană", "Pentru", "Stoc kg", "Zile rămase", "Medie zilnică kg", "Epuizat la", "Stare"}
+}
+
+// ExportHeadersDeliveries is the header row of "Livrări"; withPrices false (a
+// viewer) leaves out the two lei columns.
+func ExportHeadersDeliveries(withPrices bool) []string {
+	h := []string{"Fermă", "Data", "Tip hrană", "Pentru", "Kg"}
+	if withPrices {
+		h = append(h, "Preț/kg (lei)", "Total (lei)")
+	}
+	return h
+}
+
+// ExportHeadersCost is the header row of "Cost" (manager and owner only): one
+// row per cycle, then the series total. (proposed)
+func ExportHeadersCost() []string {
+	return []string{
+		"Ciclu", "Perioadă", "Livrări cu preț", "Kg", "Lei", "Păsări " + LeafHens(), "Păsări " + LeafRoosters(), "Ouă",
+		"Lei/pasăre", "Lei/ou", "Motiv ou", "Fără preț: livrări", "Fără preț: kg", "Fără preț: perioadă",
+	}
+}
+
+// ExportHeadersStats is the header row of "Indicatori".
+func ExportHeadersStats() []string {
+	return []string{"Indicator", "Valoare", "Valoare " + LeafRoosters(), "Unitate", "Detalii"}
+}
+
+// ExportHeadLastCycle is the column header "Ultimul ciclu" (the sub line of a
+// Stoc row of a farm without an open cycle). (proposed)
+func ExportHeadLastCycle() string { return "Ultimul ciclu" }
+
+// ExportHeadReason is the column header "Motiv".
+func ExportHeadReason() string { return "Motiv" }

@@ -9,7 +9,9 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/auth"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/entries"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/export"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/farms"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/history"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/home"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/periodtable"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/config"
@@ -63,6 +65,8 @@ func newApp(cfg config.Config, log *slog.Logger, clock timex.Clock, pools *db.Po
 		series:  series.NewHandler(series.NewService(store, clock)),
 		prices:  prices.NewHandler(prices.NewService(store, clock, undoKey)),
 		home:    home.NewHandler(home.NewService(store, clock)),
+		history: history.NewHandler(history.NewService(store, clock)),
+		export:  export.NewHandler(export.NewService(store, clock)),
 	})
 
 	return &app{

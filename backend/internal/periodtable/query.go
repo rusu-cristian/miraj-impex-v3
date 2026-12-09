@@ -99,6 +99,7 @@ func ParseQuery(values url.Values) (TableQuery, error) {
 //     FilterBar: the period is the whole series);
 //   - view report-feed (Consum): a farmId, no sectionId or seriesId; it
 //     ignores tab (§7.4) and takes neither detail nor types;
+//   - view report-production (S14): as report-feed (farmId, no detail or types, tab ignored);
 //   - grain must be day or week;
 //   - sapt opens one week, so it goes with neither before nor fromSapt.
 //
@@ -106,7 +107,7 @@ func ParseQuery(values url.Values) (TableQuery, error) {
 // (ErrTabNotForCycle).
 func (q TableQuery) Validate(v *httpx.Validator) {
 	invalid := messages.InvalidData()
-	served := []string{viewFarm, viewSection, viewSeries, viewReportFeed}
+	served := []string{viewFarm, viewSection, viewSeries, viewReportFeed, viewReportProduction}
 	if q.View == "" {
 		v.Add(paramView, httpx.IssueRequired, invalid)
 	} else {
@@ -114,7 +115,7 @@ func (q TableQuery) Validate(v *httpx.Validator) {
 	}
 	tabOK := q.Tab == "" || slices.Contains(tabNames, q.Tab)
 	switch q.View {
-	case viewFarm, viewReportFeed:
+	case viewFarm, viewReportFeed, viewReportProduction:
 		v.Check(q.FarmID != nil, paramFarmID, httpx.IssueRequired, invalid)
 		v.Check(q.SectionID == nil, paramSectionID, httpx.IssueOutOfRange, invalid)
 		v.Check(q.SeriesID == nil, paramSeriesID, httpx.IssueOutOfRange, invalid)
@@ -131,7 +132,7 @@ func (q TableQuery) Validate(v *httpx.Validator) {
 		v.Check(q.Period.Kind == "", paramPeriod, httpx.IssueOutOfRange, invalid)
 	}
 	switch q.View {
-	case viewReportFeed:
+	case viewReportFeed, viewReportProduction:
 		v.Check(q.Detail == "", paramDetail, httpx.IssueOutOfRange, invalid)
 		v.Check(q.Types == nil, paramTypes, httpx.IssueOutOfRange, invalid)
 	case viewFarm:

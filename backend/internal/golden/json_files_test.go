@@ -13,36 +13,63 @@ import (
 	"testing"
 )
 
-// The golden files, as of M8 (plan M8 T9 criterion 5). baseGoldens are the
-// files the commit 4eabda7 (M7) has, with their SHA-256, except the two that
-// M8 changes on purpose (changedGoldens): a -update run never rewrites one of
-// them unnoticed. newGoldens are the files M8 adds. A new file in testdata/
+// The golden files, as of M9 (plan M9 T16 criterion 3). baseGoldens are the
+// files the commit 8a97218 (M8) has, with their SHA-256, except the ones that
+// M9 changes on purpose (changedGoldens): a -update run never rewrites one of
+// them unnoticed. newGoldens are the files M9 adds. A new file in testdata/
 // is listed here, or TestGoldenFilesListed fails.
 
+// changedGoldens: the vet's and the manager's Acasă gain their Introdus azi
+// groups (`today`), and the Jurnal rows of entries the routes don't serve
+// lose their `correct` and `delete` actions (M9 T13): nothing else changes.
 var changedGoldens = []string{
 	"farms/section_summary_h5.json",
-	"farms/summary_hirbovat.json",
+	"farms/summary_telita.json",
+	"home/home_manager.json",
+	"home/home_manager_1040.json",
+	"home/home_vet.json",
 }
 
 var newGoldens = []string{
-	"home/home_manager.json",
-	"home/home_manager_1040.json",
-	"home/home_manager_telita.json",
-	"home/home_nofarm.json",
-	"home/home_owner.json",
-	"home/home_vet.json",
-	"home/home_vet_telita.json",
-	"home/home_viewer.json",
+	"entries/entry_weighing_h51f.json",
+	"entries/today_manager.json",
+	"entries/today_owner_empty.json",
+	"entries/today_vet.json",
+	"forms/weighing_hirbovat_h51_vet.json",
+	"forms/weighing_telita_h1_20260224_owner.json",
+	"history/audit_manager_default.json",
+	"history/audit_owner_default.json",
+	"history/audit_owner_entry.json",
+	"periodtable/table_report_production_cycle_week.json",
+	"periodtable/table_report_production_weeks4.json",
+	"reports/production_hirbovat_owner.json",
+	"reports/production_hirbovat_seria2025.json",
+	"reports/production_hirbovat_viewer.json",
+	"reports/production_telita_manager_nolaying.json",
 }
 
-// priceFree are the new files a viewer or a vet gets (D89, D200): they carry
-// no price key.
+// priceFree are the changed and new files a viewer or a vet gets (D89,
+// D200): they carry no price key.
 var priceFree = []string{
+	"entries/today_vet.json",
+	"forms/weighing_hirbovat_h51_vet.json",
 	"home/home_nofarm.json",
 	"home/home_vet.json",
 	"home/home_vet_telita.json",
 	"home/home_viewer.json",
+	"reports/production_hirbovat_viewer.json",
 }
+
+// m9NullableKeys are the keys the M9 files write as null on purpose, on top
+// of the M8 ones: a pointer scalar or object (a stat or cell without a
+// figure, a row without a lamp, section or "modified at", a form without an
+// existing weighing, an Istoric page without a banner or next cursor, a
+// filter that is not set). Any other null is a list the encoder should have
+// written as [] (§7.0a).
+var m9NullableKeys = append([]string{
+	"F", "M", "banner", "cycleId", "diff", "existing", "farmId", "guideF", "lamp", "modifiedAt", "next",
+	"sampleSize", "sectionId", "sexHint", "sub", "voiceTranscript",
+}, m8NullableKeys...)
 
 // m8NullableKeys are the keys the M8 files write as null on purpose, on top
 // of the M7 ones: an open cycle's endDate, a chart point or readout value
@@ -50,6 +77,7 @@ var priceFree = []string{
 // or author. Any other null is a list the encoder should have written as [].
 var m8NullableKeys = append([]string{"at", "author", "endDate", "value", "weight"}, m7NullableKeys...)
 
+// baseGoldens is every file of 8a97218 but the changed ones, with its SHA-256.
 var baseGoldens = map[string]string{
 	"entries/correction_preview_17.json":                       "b77977adc16231f7cd278bfa13eff0113552cc7a31d81b19439cab325f90978b",
 	"entries/cycle_new_dryrun_hirbovat.json":                   "dc6e1dadf7b52c86c78d63db0580bc55b008719b7b6456f3765a48f978ed1c36",
@@ -70,13 +98,18 @@ var baseGoldens = map[string]string{
 	"farms/section_page_h5.json":                               "16b3925634bbd2ac3beab185ec69fd23cb9f9dea127635df9c650e9b3aa780f2",
 	"farms/section_page_h51.json":                              "16de003e19e9970ca3e2239a8e6d7771f29f03ca8aa43ee11798f994ed2f5520",
 	"farms/section_page_h7.json":                               "0b3afefda1abd2bbe423bb5980e131aabd02ae5fb55596029a0ffbd4c5594896",
+	"farms/summary_hirbovat.json":                              "65353ee8f74bdfdf3eefc4e5544587f046dcb3ec2c5440d219d4517f8b143c53",
 	"farms/summary_hirbovat_seria2025.json":                    "2290cee584e7fb9e469a3503a00e056df09599d17815aa3d76d0dbdc59d58a12",
-	"farms/summary_telita.json":                                "76fd5e5f75d4301b5f582f5991773e430a63e4bda3ee257b8bc78c391e46ec37",
 	"forms/daily_hirbovat_17_vet.json":                         "b569fa16f5189898ea4a51111cb8858ee280fea752335e28ff3a4ecd8b380ae9",
 	"forms/daily_hirbovat_18_manager.json":                     "a284dd6d11276c283b2e7386036f88a252e6a82a6b2afffb9872781fc82ccd33",
 	"forms/daily_telita.json":                                  "cfef35c7f10f10719febbefcb27bc7285f9fd92442d799153a1bc51bb0f408c6",
 	"forms/delivery_hirbovat.json":                             "d3b5146a23b2593610fe30e5c756c81fa2458a946d5c4d6cb1c6bc140dde61b6",
 	"forms/feed_daily_hirbovat_18.json":                        "194fdf504ec2f60a407a9ef64b89385d4605134834fbe415c6d08c59e5854593",
+	"home/home_manager_telita.json":                            "79a6860e88f98eae24ef7089ff037ad21bcc0b734530dcb9785b723ffe1636fb",
+	"home/home_nofarm.json":                                    "8b05e1ac38daff02b88fa0f15d2dc21c01c94a2000e34d21570eea3db353d448",
+	"home/home_owner.json":                                     "d933e3a2e1f90fa734132818317053796911c1ca0036018227ded77bf8fe2e13",
+	"home/home_vet_telita.json":                                "02e8983b944311235cbe6d0561261e01bcbc7533d4f8569b325a7f00d960a254",
+	"home/home_viewer.json":                                    "e705ade6e9cb20b446159098865d41a7bca8ce997e5054d59f2945157adde87c",
 	"periodtable/charts_farm_greutate_telita.json":             "5a9b4e101ae3d10571042f69dcfa0894dadc5106abc6cf59d01647e417951236",
 	"periodtable/charts_farm_hrana_owner.json":                 "907c41e398ccf59b716d262a3f5f5f2f9fee0ca7562e684cd28f331c7cdab207",
 	"periodtable/charts_farm_hrana_viewer.json":                "59ce8cd9638a31ef22ae001b02f83c3bc72f7c4c6d1dbecd5a5109d863aabdbd",
@@ -127,7 +160,7 @@ func readGolden(t *testing.T, name string) []byte {
 	return b
 }
 
-// TestBaseGoldenFilesUnchanged fails when a file of the M7 base differs from
+// TestBaseGoldenFilesUnchanged fails when a file of the M8 base differs from
 // its base bytes.
 func TestBaseGoldenFilesUnchanged(t *testing.T) {
 	for name, want := range baseGoldens {
@@ -150,7 +183,7 @@ func TestGoldenFilesListed(t *testing.T) {
 		name := strings.TrimPrefix(filepath.ToSlash(path), "testdata/")
 		_, base := baseGoldens[name]
 		if !base && !slices.Contains(changedGoldens, name) && !slices.Contains(newGoldens, name) {
-			t.Errorf("%s is neither a base, a changed nor an M8 golden file", name)
+			t.Errorf("%s is neither a base, a changed nor an M9 golden file", name)
 		}
 		return nil
 	})
@@ -175,7 +208,10 @@ func TestChangedAndNewGoldenFiles(t *testing.T) {
 			if err := json.Unmarshal(b, &v); err != nil {
 				t.Fatal(err)
 			}
-			if p := nullLists(v, m8NullableKeys); len(p) > 0 {
+			// A table cell without a figure is null (§7.4): its key is the
+			// cell id ("egg.total"), so a null under `cells` is allowed.
+			p := slices.DeleteFunc(nullLists(v, m9NullableKeys), func(path string) bool { return strings.Contains(path, ".cells.") })
+			if len(p) > 0 {
 				t.Errorf("null lists at %q", p)
 			}
 			if !slices.Contains(priceFree, name) {

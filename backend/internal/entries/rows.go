@@ -12,6 +12,7 @@ func (b SnapshotBird) rowID() uuid.UUID     { return b.ID }
 func (g SnapshotEggs) rowID() uuid.UUID     { return g.ID }
 func (r SnapshotFeed) rowID() uuid.UUID     { return r.ID }
 func (d SnapshotDelivery) rowID() uuid.UUID { return d.ID }
+func (w SnapshotWeighing) rowID() uuid.UUID { return w.ID }
 
 // ids is the id of each row, in order; never nil (a uuid[] query
 // parameter).
@@ -61,5 +62,5 @@ func diffByID[T snapshotRow](now, before []T, same func(cur, before T) bool) idD
 
 // snapshotRows is how many rows s holds, over its four tables.
 func snapshotRows(s Snapshot) int {
-	return len(s.BirdEvents) + len(s.EggProduction) + len(s.FeedAllocations) + len(s.FeedDeliveries)
+	return len(s.BirdEvents) + len(s.EggProduction) + len(s.FeedAllocations) + len(s.FeedDeliveries) + len(s.Weighings)
 }

@@ -1,0 +1,117 @@
+{
+  "farm": {
+    "id": "<farm:telita>",
+    "name": "Telița"
+  },
+  "date": "2026-02-24",
+  "sapt": 21,
+  "lockedReason": null,
+  "sections": [
+    {
+      "sectionId": "<section:telita/H1>",
+      "code": "H1",
+      "hallCode": "H1",
+      "sexes": [
+        "F"
+      ],
+      "alive": {
+        "F": 7066,
+        "M": 0
+      }
+    },
+    {
+      "sectionId": "<section:telita/H2>",
+      "code": "H2",
+      "hallCode": "H2",
+      "sexes": [
+        "F"
+      ],
+      "alive": {
+        "F": 7033,
+        "M": 0
+      }
+    },
+    {
+      "sectionId": "<section:telita/H3>",
+      "code": "H3",
+      "hallCode": "H3",
+      "sexes": [
+        "F"
+      ],
+      "alive": {
+        "F": 7077,
+        "M": 0
+      }
+    },
+    {
+      "sectionId": "<section:telita/H6>",
+      "code": "H6",
+      "hallCode": "H6",
+      "sexes": [
+        "F"
+      ],
+      "alive": {
+        "F": 5771,
+        "M": 0
+      }
+    },
+    {
+      "sectionId": "<section:telita/H5-1>",
+      "code": "H5-1",
+      "hallCode": "H5-1",
+      "sexes": [
+        "M"
+      ],
+      "alive": {
+        "F": 0,
+        "M": 280
+      }
+    },
+    {
+      "sectionId": "<section:telita/H5-2>",
+      "code": "H5-2",
+      "hallCode": "H5-2",
+      "sexes": [
+        "M"
+      ],
+      "alive": {
+        "F": 0,
+        "M": 286
+      }
+    }
+  ],
+  "selected": {
+    "sectionId": "<section:telita/H1>",
+    "sex": "F",
+    "sexFixed": true,
+    "sexHint": "H1 are doar găini.",
+    "alive": 7066,
+    "guide": {
+      "week": 20,
+      "g": 2370
+    },
+    "guideLine": "ghid la sfârșitul SAPT 20: 2 370 g",
+    "previous": {
+      "date": "2026-02-17",
+      "avgWeightG": 2429,
+      "label": "Săpt. trecută"
+    },
+    "existing": {
+      "entryId": "<entry:telita/migration/2025-10-07>",
+      "author": null,
+      "at": null,
+      "note": "Importat din registru.",
+      "values": {
+        "avgWeightG": 2553,
+        "cvPct": 8.95,
+        "uniformityPct": 74.1,
+        "sampleSize": null
+      },
+      "actions": {
+        "edit": false,
+        "correct": false
+      }
+    }
+  },
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

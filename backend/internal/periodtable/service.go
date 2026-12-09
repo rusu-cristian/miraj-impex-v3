@@ -65,7 +65,7 @@ func (s *Service) Table(ctx context.Context, p auth.Principal, q TableQuery) (Ta
 // for an owner's unknown farm); build's errors become envelope errors
 // (buildError). Table and Charts share it, so both have the same access.
 func (s *Service) read(ctx context.Context, p auth.Principal, q TableQuery, build func(tx dbq.DBTX, in Input) error) error {
-	farmView := q.View == viewFarm || q.View == viewReportFeed
+	farmView := q.View == viewFarm || q.View == viewReportFeed || q.View == viewReportProduction
 	if farmView {
 		if q.FarmID == nil {
 			return httpx.Validation(httpx.Issue{

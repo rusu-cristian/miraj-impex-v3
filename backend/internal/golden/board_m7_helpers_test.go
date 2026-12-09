@@ -10,8 +10,10 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/entries"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/farms"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/history"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/periodtable"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/httpx"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/reports"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/series"
 )
 
@@ -22,8 +24,8 @@ type m7Call struct {
 }
 
 // do serves method path (with body, a JSON string or "") as p through the
-// entries, farms, periodtable and series handlers (the cmd/api wiring of
-// the M6 and M7 routes), without the session chain, and returns the status
+// entries, farms, history, periodtable, reports and series handlers (the
+// cmd/api wiring of the M6 to M9 routes), without the session chain, and returns the status
 // and body as sent.
 func (b *board) do(t *testing.T, p auth.Principal, method, path, body string) m7Call {
 	t.Helper()
@@ -39,6 +41,8 @@ func (b *board) do(t *testing.T, p auth.Principal, method, path, body string) m7
 	farms.NewHandler(farms.NewService(store, b.d.Clock)).Routes(mux, chain)
 	series.NewHandler(series.NewService(store, b.d.Clock)).Routes(mux, chain)
 	entries.NewHandler(entries.NewService(store, b.d.Clock)).Routes(mux, chain)
+	history.NewHandler(history.NewService(store, b.d.Clock)).Routes(mux, chain)
+	reports.NewHandler(reports.NewService(store, b.d.Clock)).Routes(mux, chain)
 	r := httptest.NewRequest(method, path, strings.NewReader(body))
 	if body != "" {
 		r.Header.Set("Content-Type", "application/json")

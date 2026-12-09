@@ -106,6 +106,14 @@ func readRowFigures(ctx context.Context, tx *ChangeTx, rows Snapshot, sign int) 
 	if len(rows.FeedDeliveries) > 0 {
 		f.recordTypes = append(f.recordTypes, recordTypeDelivery)
 	}
+	if len(rows.Weighings) > 0 {
+		f.recordTypes = append(f.recordTypes, recordTypeWeighing)
+		for _, w := range rows.Weighings {
+			if !slices.Contains(f.sections, w.Section) {
+				f.sections = append(f.sections, w.Section)
+			}
+		}
+	}
 
 	if len(f.birds.pairs) > 0 {
 		if err := readBirdCounts(ctx, tx, &f); err != nil {

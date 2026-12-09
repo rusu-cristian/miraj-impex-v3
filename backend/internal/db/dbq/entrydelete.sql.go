@@ -129,6 +129,13 @@ from (
        and o.deleted_at is null and o.id <> fa.id
   join section s on s.id = fa.section_id
   where fa.entry_id = $1::uuid and fa.id = any($4::uuid[])
+  union all
+  select o.entry_id, s.code, w.sex::text, 'weighing'::text, 4
+  from weighing w
+  join weighing o on o.section_id = w.section_id and o.date = w.date and o.sex = w.sex
+       and o.deleted_at is null and o.id <> w.id
+  join section s on s.id = w.section_id
+  where w.entry_id = $1::uuid and w.id = any($5::uuid[])
 ) x
 join entry n on n.id = x.holder_entry_id
 order by x.ord, x.code, x.sex
@@ -136,10 +143,11 @@ limit 1
 `
 
 type EntryRestoreHolderParams struct {
-	EntryID uuid.UUID
-	BirdIds []uuid.UUID
-	EggIds  []uuid.UUID
-	FeedIds []uuid.UUID
+	EntryID     uuid.UUID
+	BirdIds     []uuid.UUID
+	EggIds      []uuid.UUID
+	FeedIds     []uuid.UUID
+	WeighingIds []uuid.UUID
 }
 
 type EntryRestoreHolderRow struct {
@@ -154,13 +162,14 @@ type EntryRestoreHolderRow struct {
 
 // After a restore failed on a unique key (M3 D2, plan M5-D2): the first listed row of the entry whose key another
 // live row holds now, with that row's entry, its creation time, author and source, the section's code and the row's
-// sex (” for an egg row) and table (bird | eggs | feed), in that table order. No row = nothing collides any more.
+// sex (” for an egg row) and table (bird | eggs | feed | weighing), in that table order. No row = nothing collides any more.
 func (q *Queries) EntryRestoreHolder(ctx context.Context, arg EntryRestoreHolderParams) (EntryRestoreHolderRow, error) {
 	row := q.db.QueryRow(ctx, entryRestoreHolder,
 		arg.EntryID,
 		arg.BirdIds,
 		arg.EggIds,
 		arg.FeedIds,
+		arg.WeighingIds,
 	)
 	var i EntryRestoreHolderRow
 	err := row.Scan(
@@ -192,9 +201,13 @@ with b as (
   update feed_delivery set deleted_at = null
   where entry_id = $1::uuid and id = any($5::uuid[]) and deleted_at is not null
   returning 1
+), w as (
+  update weighing set deleted_at = null
+  where entry_id = $1::uuid and id = any($6::uuid[]) and deleted_at is not null
+  returning 1
 )
 select ((select count(*) from b) + (select count(*) from g) + (select count(*) from fa)
-        + (select count(*) from fd))::integer as changed
+        + (select count(*) from fd) + (select count(*) from w))::integer as changed
 `
 
 type EntryRestoreRowsParams struct {
@@ -203,6 +216,7 @@ type EntryRestoreRowsParams struct {
 	EggIds      []uuid.UUID
 	FeedIds     []uuid.UUID
 	DeliveryIds []uuid.UUID
+	WeighingIds []uuid.UUID
 }
 
 // Un-deletes exactly the listed child rows of one entry (a delete's audit snapshot, plan M5-D7): rows soft-deleted
@@ -216,6 +230,7 @@ func (q *Queries) EntryRestoreRows(ctx context.Context, arg EntryRestoreRowsPara
 		arg.EggIds,
 		arg.FeedIds,
 		arg.DeliveryIds,
+		arg.WeighingIds,
 	)
 	var changed int32
 	err := row.Scan(&changed)
@@ -239,9 +254,13 @@ with b as (
   update feed_delivery set deleted_at = $1::timestamptz
   where entry_id = $2::uuid and id = any($6::uuid[]) and deleted_at is null
   returning 1
+), w as (
+  update weighing set deleted_at = $1::timestamptz
+  where entry_id = $2::uuid and id = any($7::uuid[]) and deleted_at is null
+  returning 1
 )
 select ((select count(*) from b) + (select count(*) from g) + (select count(*) from fa)
-        + (select count(*) from fd))::integer as changed
+        + (select count(*) from fd) + (select count(*) from w))::integer as changed
 `
 
 type EntrySoftDeleteRowsParams struct {
@@ -251,10 +270,11 @@ type EntrySoftDeleteRowsParams struct {
 	EggIds      []uuid.UUID
 	FeedIds     []uuid.UUID
 	DeliveryIds []uuid.UUID
+	WeighingIds []uuid.UUID
 }
 
 // Soft-deletes the asked live child rows of one entry (plan M5-D7): deleted_at = the injected clock's instant on each
-// row whose id is listed for its table. One statement over the four child tables; returns how many rows changed (the
+// row whose id is listed for its table. One statement over the five child tables; returns how many rows changed (the
 // caller checks it is every row it asked for, so a row deleted meanwhile is not silently skipped).
 func (q *Queries) EntrySoftDeleteRows(ctx context.Context, arg EntrySoftDeleteRowsParams) (int32, error) {
 	row := q.db.QueryRow(ctx, entrySoftDeleteRows,
@@ -264,6 +284,7 @@ func (q *Queries) EntrySoftDeleteRows(ctx context.Context, arg EntrySoftDeleteRo
 		arg.EggIds,
 		arg.FeedIds,
 		arg.DeliveryIds,
+		arg.WeighingIds,
 	)
 	var changed int32
 	err := row.Scan(&changed)

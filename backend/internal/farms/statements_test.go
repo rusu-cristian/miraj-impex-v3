@@ -108,21 +108,24 @@ func TestBuildSummaryStatements(t *testing.T) {
 		"CalcStockEnd", "CalcFeedDayComplete", "CalcConsumption",
 	}
 	latest := []string{"JournalPage"}
+	// One EntryBirdRows per transfer among the latest rows (T13, M9-D2): the
+	// Jurnal row's actions ask whether the routes serve the entry.
+	servable := func(n int) []string { return slices.Repeat([]string{"EntryBirdRows"}, n) }
 	t.Run("laying, whole cycle", func(t *testing.T) {
-		run(t, f.input(owner(), f.hirbovat, nil), slices.Concat(head, reads, stock, alerts, latest)...)
+		run(t, f.input(owner(), f.hirbovat, nil), slices.Concat(head, reads, stock, alerts, latest, servable(5))...)
 	})
 	t.Run("laying, weeks:4", func(t *testing.T) {
 		in := f.input(owner(), f.hirbovat, nil)
 		in.Period = calc.Period{Kind: calc.PeriodWeeks, Weeks: 4}
-		run(t, in, slices.Concat(head, reads, stock, alerts, latest)...)
+		run(t, in, slices.Concat(head, reads, stock, alerts, latest, servable(5))...)
 	})
 	t.Run("laying, interval ending yesterday", func(t *testing.T) {
 		in := f.input(owner(), f.hirbovat, nil)
 		in.Period = calc.Period{Kind: calc.PeriodInterval, From: day(2026, time.November, 1), To: day(2026, time.November, 17)}
-		run(t, in, slices.Concat(head, reads, latest)...)
+		run(t, in, slices.Concat(head, reads, latest, servable(5))...)
 	})
 	t.Run("growth", func(t *testing.T) {
-		run(t, f.input(owner(), f.telita, nil), slices.Concat(head, reads, latest)...)
+		run(t, f.input(owner(), f.telita, nil), slices.Concat(head, reads, latest, servable(3))...)
 	})
 	t.Run("past cycle without a flock count", func(t *testing.T) {
 		// Its first register day moves the period's start (M2 Q7); no guide.
@@ -164,11 +167,12 @@ func TestBuildSectionSummaryStatements(t *testing.T) {
 		"CalcStockEnd", "CalcFeedDayComplete", "CalcConsumption",
 	}
 	latest := []string{"JournalPage"}
+	servable := func(n int) []string { return slices.Repeat([]string{"EntryBirdRows"}, n) } // T13
 	t.Run("hall", func(t *testing.T) {
-		run(t, f.sectionInput(owner(), "H5", nil), slices.Concat(head, reads, []string{"SectionsCompartments"}, alerts, latest)...)
+		run(t, f.sectionInput(owner(), "H5", nil), slices.Concat(head, reads, []string{"SectionsCompartments"}, alerts, latest, servable(4))...)
 	})
 	t.Run("compartment", func(t *testing.T) {
-		run(t, f.sectionInput(owner(), "H5.1", nil), slices.Concat(head, reads, alerts, latest)...)
+		run(t, f.sectionInput(owner(), "H5.1", nil), slices.Concat(head, reads, alerts, latest, servable(3))...)
 	})
 	t.Run("unknown section", func(t *testing.T) {
 		in := f.sectionInput(owner(), "H5", nil)

@@ -8,6 +8,7 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/alerts"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/auth"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db/dbq"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/entries"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/farms"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/num"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/timex"
@@ -43,25 +44,25 @@ type OwnerHome struct {
 // ManagerHome is Acasă for a manager: header, De verificat, Lipsesc date,
 // Hrană (zile rămase), the entry keys and Introdus azi.
 type ManagerHome struct {
-	Role      auth.Role          `json:"role"`
-	Header    string             `json:"header"`
-	Alerts    AlertsBlock        `json:"alerts"`
-	Missing   MissingBlock       `json:"missing"`
-	FeedDays  []reports.StockRow `json:"feedDays"`
-	EntryKeys []EntryKey         `json:"entryKeys"`
-	Today     []any              `json:"today"` // [] until M9 (Q1)
-	AsOf      timex.LocalTime    `json:"asOf"`
+	Role      auth.Role            `json:"role"`
+	Header    string               `json:"header"`
+	Alerts    AlertsBlock          `json:"alerts"`
+	Missing   MissingBlock         `json:"missing"`
+	FeedDays  []reports.StockRow   `json:"feedDays"`
+	EntryKeys []EntryKey           `json:"entryKeys"`
+	Today     []entries.TodayGroup `json:"today"`
+	AsOf      timex.LocalTime      `json:"asOf"`
 }
 
 // VetHome is Acasă for a vet: header, Lipsesc date, the entry keys and
 // Introdus azi. No alerts, stock, unpriced or farms (D200).
 type VetHome struct {
-	Role      auth.Role       `json:"role"`
-	Header    string          `json:"header"`
-	Missing   MissingBlock    `json:"missing"`
-	EntryKeys []EntryKey      `json:"entryKeys"`
-	Today     []any           `json:"today"` // [] until M9 (Q1)
-	AsOf      timex.LocalTime `json:"asOf"`
+	Role      auth.Role            `json:"role"`
+	Header    string               `json:"header"`
+	Missing   MissingBlock         `json:"missing"`
+	EntryKeys []EntryKey           `json:"entryKeys"`
+	Today     []entries.TodayGroup `json:"today"`
+	AsOf      timex.LocalTime      `json:"asOf"`
 }
 
 // ViewerHome is Acasă for a viewer: the owner's layout without Livrări fără

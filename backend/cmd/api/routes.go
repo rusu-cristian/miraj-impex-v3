@@ -6,7 +6,9 @@ import (
 
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/auth"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/entries"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/export"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/farms"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/history"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/home"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/periodtable"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/httpx"
@@ -55,11 +57,13 @@ func registerRoutes(r httpx.Router, h *health, authService *auth.Service, hs han
 	hs.auth.Routes(r, public, authed) // POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me
 	hs.table.Routes(r, authed)        // GET /api/table, GET /api/charts
 	hs.farms.Routes(r, authed)        // GET /api/farms/{id}/{page,summary,journal}, POST /api/farms/{id}/cycles, PATCH /api/cycles/{id}/guide, GET /api/sections/{id}/{page,summary}, GET /api/bootstrap
-	hs.entries.Routes(r, authed)      // GET /api/forms/{feed-daily,delivery,daily}, POST /api/entries/{feed-daily,delivery,daily}, GET/PUT/DELETE /api/entries/{id}, POST /api/entries/{id}/{undo,restore}, POST /api/entries/{transfer,sale}, GET /api/forms/{transfer,sale}
-	hs.reports.Routes(r, authed)      // GET /api/reports/feed
+	hs.entries.Routes(r, authed)      // GET /api/forms/{feed-daily,delivery,daily,weighing}, GET /api/entries/today, POST /api/entries/{feed-daily,delivery,daily,weighing}, GET/PUT/DELETE /api/entries/{id}, POST /api/entries/{id}/{undo,restore}, POST /api/entries/{transfer,sale}, GET /api/forms/{transfer,sale}
+	hs.reports.Routes(r, authed)      // GET /api/reports/{feed,production}
 	hs.series.Routes(r, authed)       // GET /api/series/{id}/page
 	hs.prices.Routes(r, authed)       // GET /api/deliveries, POST /api/deliveries/prices, POST /api/deliveries/prices/undo, PATCH /api/deliveries/{id}/price
 	hs.home.Routes(r, authed)         // GET /api/home
+	hs.history.Routes(r, authed)      // GET /api/audit
+	hs.export.Routes(r, authed)       // GET /api/export, GET /api/export/production, GET /api/export/feed
 }
 
 // handlers are the module handlers registerRoutes mounts.
@@ -72,4 +76,6 @@ type handlers struct {
 	series  *series.Handler
 	prices  *prices.Handler
 	home    *home.Handler
+	history *history.Handler
+	export  *export.Handler
 }

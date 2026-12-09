@@ -10,14 +10,14 @@ import (
 )
 
 // T3 criterion 4 (Q1), M7 T8: daily, feed_daily, delivery, transfer and sale
-// are served; weighing, placement and migration are not yet.
+// and weighing (M9) are served; placement and migration are not yet.
 func TestServed(t *testing.T) {
 	for _, k := range []dbq.EntryKind{
 		dbq.EntryKindDaily, dbq.EntryKindFeedDaily, dbq.EntryKindDelivery, dbq.EntryKindWeighing, dbq.EntryKindTransfer,
 		dbq.EntryKindSale, dbq.EntryKindPlacement, dbq.EntryKindMigration,
 	} {
 		want := k == dbq.EntryKindDaily || k == dbq.EntryKindFeedDaily || k == dbq.EntryKindDelivery ||
-			k == dbq.EntryKindTransfer || k == dbq.EntryKindSale
+			k == dbq.EntryKindTransfer || k == dbq.EntryKindSale || k == dbq.EntryKindWeighing
 		if Served(k) != want {
 			t.Errorf("Served(%s) = %v", k, !want)
 		}
@@ -141,8 +141,8 @@ func TestLoadStoredFeedAndDelivery(t *testing.T) {
 		t.Errorf("sections %v, types %v", s.Sections, s.FeedTypes)
 	}
 
-	// another kind (weighing, not served yet) is refused before any read
-	if _, err := LoadStored(ctx, f.d.App, delivery, dbq.EntryKindWeighing, f.farmA, nov17); !errors.Is(err, ErrKindNotServed) {
-		t.Errorf("weighing: %v", err)
+	// another kind (migration, not served) is refused before any read
+	if _, err := LoadStored(ctx, f.d.App, delivery, dbq.EntryKindMigration, f.farmA, nov17); !errors.Is(err, ErrKindNotServed) {
+		t.Errorf("migration: %v", err)
 	}
 }
