@@ -3,3 +3,4 @@
 - [M5 review patterns](project_m5_review_patterns.md) — change runner, updated_by overload, price audit rows without entry_id, reviewer sandbox limits
 - [M6 review patterns](project_m6_review_patterns.md) — leaf query seeds and rollup, Jurnal cursor edge cases (windowCursor, marks), series period residuals
 - [M7 review patterns](project_m7_review_patterns.md) — farmAfter nets to 0 for cross-farm transfers; planner and lock order held up
+- [M9 review patterns](project_m9_review_patterns.md) — weighing/history/export held up; recheck sheetName truncation, Served vs EntryServable
