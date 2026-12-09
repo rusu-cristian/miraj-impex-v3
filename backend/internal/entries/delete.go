@@ -10,6 +10,7 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/audit"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/auth"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db/dbq"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/ledger"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/live"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/httpx"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/messages"
@@ -199,6 +200,16 @@ type entryRemoval struct {
 	SectionID *uuid.UUID      // a per-section delete (daily entries only)
 }
 
+// checkMoverKind is the kind-level role check of a change to a Transfer or a
+// Vânzare (SEC-2, as checkMover): manager and owner only, so a vet who authored
+// one the same day is refused on its delete, undo and restore too.
+func checkMoverKind(tx *ChangeTx) error {
+	if tx.Entry.Kind == dbq.EntryKindTransfer || tx.Entry.Kind == dbq.EntryKindSale {
+		return checkMover(tx.Principal)
+	}
+	return nil
+}
+
 // planRemoval is the plan of a delete or an undo of a create (plan M5-D7):
 //
 //  1. the entry's live rows; with a section only that section's (the kind's
@@ -213,6 +224,9 @@ type entryRemoval struct {
 //     live events entry.deleted (+ counts.changed when birds moved).
 func planRemoval(ctx context.Context, tx *ChangeTx, rm entryRemoval) (Saved, error) {
 	e := tx.Entry
+	if err := checkMoverKind(tx); err != nil {
+		return Saved{}, err
+	}
 	stored, err := tx.Stored(ctx)
 	if err != nil {
 		return Saved{}, err
@@ -266,6 +280,15 @@ func planRemoval(ctx context.Context, tx *ChangeTx, rm entryRemoval) (Saved, err
 	if err != nil {
 		return Saved{}, err
 	}
+	var cycles []ledger.CycleChange
+	if len(f.birds.pairs) > 0 { // M7-D3: the cycles the removed birds change
+		changes, cycleRefusals, err := tx.Reconcile(ctx, e.FarmIDs(), e.Date, messages.ActionDelete)
+		if err != nil {
+			return Saved{}, err
+		}
+		refusals = append(refusals, cycleRefusals...)
+		cycles = changes
+	}
 	stock, err := readStockAfter(ctx, tx, rows, f.feedKg, info.FarmName, true)
 	if err != nil {
 		return Saved{}, err
@@ -277,7 +300,7 @@ func planRemoval(ctx context.Context, tx *ChangeTx, rm entryRemoval) (Saved, err
 	}
 	if tx.DryRun {
 		return Saved{}, tx.Preview(newCorrectionPreview(CorrectionPreview{
-			Effects: []string{tx.adapter.removalEffect(text)}, Alive: f.previewAlive(e.Date, tx.Today),
+			Effects: append([]string{tx.adapter.removalEffect(text)}, cycleLines(cycles)...), Alive: f.previewAlive(e.Date, tx.Today),
 			CheckedDays: f.checkedDays(e.Date, tx.Today), Refusals: refusals, Warnings: stock.warnings,
 		}))
 	}
@@ -294,7 +317,7 @@ func planRemoval(ctx context.Context, tx *ChangeTx, rm entryRemoval) (Saved, err
 	return Saved{
 		Response: EntryWriteResponse{
 			Entry: ref, Warnings: warningsOrEmpty(stock.warnings), Toast: tx.adapter.removalToast(text),
-			Alive: f.farmAfter(), AsOf: at,
+			Alive: f.farmAfterOf(e.FarmID), AsOf: at,
 		},
 		Audit: audit.Row{
 			Action: rm.Action, Reason: rm.Reason, SameDayAuthor: rm.Action == dbq.AuditActionUndo || tx.Actions.Editable,

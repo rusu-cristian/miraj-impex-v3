@@ -29,6 +29,9 @@ func NewHandler(svc *Service) *Handler { return &Handler{svc: svc} }
 //   - GET /api/farms/{id}/journal (journalRoutes, §7.5) and the section
 //     page and summary (sectionRoutes, §7.3, §7.6): the same roles, the
 //     farm check on the section's farm;
+//   - POST /api/farms/{id}/cycles (cycleRoutes, §7.9) and PATCH
+//     /api/cycles/{id}/guide (guideRoutes, §7.9): manager, owner; the
+//     vet and viewer get 403 before the body is read;
 //   - GET /api/bootstrap: every role (M2 D7).
 func (h *Handler) Routes(mux httpx.Router, authed httpx.Chain) {
 	pages := authed.Append(auth.RequireRole(auth.Viewer, auth.Manager, auth.Owner))
@@ -36,6 +39,8 @@ func (h *Handler) Routes(mux httpx.Router, authed httpx.Chain) {
 	mux.Handle("GET /api/farms/{id}/summary", pages.ThenFunc(h.summary))
 	h.journalRoutes(mux, authed)
 	h.sectionRoutes(mux, authed)
+	h.cycleRoutes(mux, authed) // POST /api/farms/{id}/cycles
+	h.guideRoutes(mux, authed) // PATCH /api/cycles/{id}/guide
 	mux.Handle("GET /api/bootstrap", authed.ThenFunc(h.bootstrap))
 }
 

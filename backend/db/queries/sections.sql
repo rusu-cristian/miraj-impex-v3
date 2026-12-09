@@ -32,8 +32,25 @@ with leaf as (
     and (sqlc.narg(section_id)::uuid is null
          or l.id = sqlc.narg(section_id)::uuid or l.parent_id = sqlc.narg(section_id)::uuid)
 )
-select coalesce(sum(e.qty) filter (where e.sex = 'F'), 0)::integer as base_f,
-       coalesce(sum(e.qty) filter (where e.sex = 'M'), 0)::integer as base_m
+-- The opening balance (M7-D11): the birds of the scope's leaves alive at the end of the day before from_day.
+select (coalesce(sum(e.qty) filter (where e.sex = 'F'), 0)
+        + (select coalesce(sum(ob.qty) filter (where ob.sex = 'F'), 0)
+           from bird_event ob
+           join leaf ol on ol.id = ob.section_id
+           join entry oe on oe.id = ob.entry_id
+           where ob.farm_id = sqlc.arg(farm_id)::uuid
+             and ob.deleted_at is null
+             and oe.deleted_at is null
+             and ob.date < sqlc.arg(from_day)::date))::integer as base_f,
+       (coalesce(sum(e.qty) filter (where e.sex = 'M'), 0)
+        + (select coalesce(sum(ob.qty) filter (where ob.sex = 'M'), 0)
+           from bird_event ob
+           join leaf ol on ol.id = ob.section_id
+           join entry oe on oe.id = ob.entry_id
+           where ob.farm_id = sqlc.arg(farm_id)::uuid
+             and ob.deleted_at is null
+             and oe.deleted_at is null
+             and ob.date < sqlc.arg(from_day)::date))::integer as base_m
 from v_bird_event e
 join leaf on leaf.id = e.section_id
 join entry n on n.id = e.entry_id

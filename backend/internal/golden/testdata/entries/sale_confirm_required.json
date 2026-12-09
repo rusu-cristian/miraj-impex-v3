@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "CONFIRM_REQUIRED",
+    "message": "Înregistrează vânzarea și închide ciclul la Hîrbovăț",
+    "dialog": {
+      "title": "Înregistrează vânzarea și închide ciclul la Hîrbovăț",
+      "body": "Vinzi toate păsările din Hîrbovăț pe 18.11.2026: ♀ 12 561 · ♂ 794. Ferma ajunge la 0 păsări și ciclul ei se închide."
+    }
+  }
+}

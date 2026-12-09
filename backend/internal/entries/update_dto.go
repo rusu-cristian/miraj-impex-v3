@@ -95,4 +95,7 @@ type UndoRequest struct{}
 type updateSnapshot struct {
 	Snapshot
 	Corrected bool `json:"corrected"`
+	// Buyer and Note are a sale's free text before the update (M7-D8); omitted for the other kinds.
+	Buyer *string `json:"buyer,omitempty"`
+	Note  *string `json:"note,omitempty"`
 }

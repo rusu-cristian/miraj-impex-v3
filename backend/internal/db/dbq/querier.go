@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/timex"
 )
 
 type Querier interface {
@@ -47,8 +48,9 @@ type Querier interface {
 	// The base of §5.5 at farm scope over [from_day, to_day]: placements plus transfers in whose peer section is in
 	// another farm. A transfer row without a peer section (migration rows may have none) takes the source farm of
 	// its transfer entry, and counts as inside the farm in any other entry. Adjustments are never part of the base.
-	// ReportsCostInputs (reports.sql, lateral b) repeats this sum per cycle in its batch: change both together
-	// (TestCostInputsMatchCalc checks they agree).
+	// The opening balance (M7-D11) is the birds alive at the end of the day before from_day (the cycle start): the
+	// sum of the farm's live deltas before it. ReportsCostInputs (reports.sql, lateral b) repeats this sum per cycle
+	// in its batch: change both together (TestCostInputsMatchCalc checks they agree).
 	CalcFarmBase(ctx context.Context, arg CalcFarmBaseParams) (CalcFarmBaseRow, error)
 	// Every cycle of a farm, newest first (CycleSelector, §7.3), with the fields of CalcCycleByID.
 	CalcFarmCycles(ctx context.Context, farmID uuid.UUID) ([]CalcFarmCyclesRow, error)
@@ -142,6 +144,40 @@ type Querier interface {
 	CopyUsers(ctx context.Context, arg []CopyUsersParams) (int64, error)
 	CopyWeighings(ctx context.Context, arg []CopyWeighingsParams) (int64, error)
 	CountActiveOwners(ctx context.Context) (int32, error)
+	// Guide change PATCH /api/cycles/{id}/guide (SPEC §6.4 C5, §7.9; M7 D10). Package internal/farms.
+	// The cycle a guide change names (M7 D10): its farm (id, name, type), its series (id, name, status, placement, age
+	// at placement), its dates and its guide (name). Read once before the farm lock, to lock the right farm, and again
+	// under it. No row = an unknown cycle (404).
+	CycleGuideGet(ctx context.Context, id uuid.UUID) (CycleGuideGetRow, error)
+	// The guide a change names (§6.4 C5): its name and type. No row = an unknown guide (400 on guideId).
+	CycleGuideGuide(ctx context.Context, id uuid.UUID) (CycleGuideGuideRow, error)
+	// Sets the cycle's guide (§6.4 C5, D10); null clears it. The Go check runs first; cycle_guide_type_trg (23514) is the
+	// safety net.
+	CycleGuideSet(ctx context.Context, arg CycleGuideSetParams) (int64, error)
+	// Closes the open cycle on the day before the new start (§6.4 C4): end_date and ended_by manual.
+	CyclesCloseManual(ctx context.Context, arg CyclesCloseManualParams) error
+	// The farm a manual cycle is started on (§7.9): id, name, type and its guide (B1). No row for an unknown farm.
+	CyclesFarm(ctx context.Context, farmID uuid.UUID) (CyclesFarmRow, error)
+	// One guide: its name and type (§6.4 C5, the guide must be of the farm's type).
+	CyclesGuide(ctx context.Context, guideID uuid.UUID) (CyclesGuideRow, error)
+	// Opens a manual cycle (§6.4 C4): started_by manual with its Motiv (start_reason), the guide the caller chose
+	// (null: none), the caller as created_by and the clock's instant as created_at.
+	CyclesInsertManual(ctx context.Context, arg CyclesInsertManualParams) (uuid.UUID, error)
+	// The latest date in [from, to] of a live record of the farm (§6.4 C3): a bird count, an egg count, a feed
+	// allocation or a weighing, each on a live entry. No row when there is none. Filters by farm and date through the
+	// partial indexes; it reads no dense view (ARC-6).
+	CyclesLastRecord(ctx context.Context, arg CyclesLastRecordParams) (timex.Day, error)
+	// The farm's latest cycle by start, open or not (§6.4 C3: the earliest day after a closed cycle). No row when the
+	// farm has never had one.
+	CyclesLatest(ctx context.Context, farmID uuid.UUID) (CyclesLatestRow, error)
+	// The farm's open cycle (C1: at most one) with its series and the series' age parameters (§5.1). No row when the
+	// farm has no open cycle.
+	CyclesOpen(ctx context.Context, farmID uuid.UUID) (CyclesOpenRow, error)
+	// One series with its age parameters (§5.1): its status decides whether a cycle may start in it (D201, §7.9).
+	CyclesSeries(ctx context.Context, seriesID uuid.UUID) (CyclesSeriesRow, error)
+	// Whether the series has an open cycle at the farm other than except (§7.9, Q11: the "already has an open cycle"
+	// check, kept literally).
+	CyclesSeriesOpenAt(ctx context.Context, arg CyclesSeriesOpenAtParams) (bool, error)
 	// The day's live egg_production rows of a farm (one per egg unit, egg_production_uq), of live entries. total_eggs is
 	// generated and not read: the client sums the categories as the save does (§5.6).
 	DailyFormEggs(ctx context.Context, arg DailyFormEggsParams) ([]DailyFormEggsRow, error)
@@ -229,6 +265,9 @@ type Querier interface {
 	// section) and retired flag, in tree order (hall, then compartment), ♀ before ♂, then by type. qty is the signed
 	// stored delta (mortality and cull ≤ 0).
 	EntryBirdRows(ctx context.Context, entryID uuid.UUID) ([]EntryBirdRowsRow, error)
+	// A Vânzare's buyer and note (§6.6, M7-D6), read with its bird rows for the entry read's values and the snapshot.
+	// No row = no such entry.
+	EntryBuyerNote(ctx context.Context, id uuid.UUID) (EntryBuyerNoteRow, error)
 	// Entry changes and the entry read (SPEC §7.8 "Read, edit, correct, delete, undo, restore", plan M5-D2, D3, D7, D10).
 	// Owned by entries.Runner.Change (change.go), the kind adapters (kinds.go) and GET /api/entries/{id} (entryread.go).
 	// An entry's kind, farms, date and whether it is deleted, read without a lock (plan M5-D2, M5 ARC-4): by the change
@@ -403,6 +442,26 @@ type Querier interface {
 	JournalPage(ctx context.Context, arg JournalPageParams) ([]JournalPageRow, error)
 	// Whether a section (retired or not) belongs to the farm: the Jurnal's sectionId check (§7.5, Q10; 404 otherwise).
 	JournalSectionOnFarm(ctx context.Context, arg JournalSectionOnFarmParams) (bool, error)
+	// Removes an auto cycle that never held birds (ReconcileCycles: remove, §6.4 step 4).
+	LedgerDeleteCycle(ctx context.Context, id uuid.UUID) error
+	// §6.4 opening balance (M7-D11): the farm's birds alive at the end of the day before @day, live rows only.
+	LedgerFarmAliveBefore(ctx context.Context, arg LedgerFarmAliveBeforeParams) (int32, error)
+	// §6.4 (M7-D2): every cycle of the farm in start order, with its series' age and status and the farm's name: the
+	// planner's input (ReconcileCycles).
+	LedgerFarmCycles(ctx context.Context, farmID uuid.UUID) ([]LedgerFarmCyclesRow, error)
+	// §6.4 steps 3 and 5 (M7-D2): the farm's event days from @from_day on, ascending, with the farm total at the end of
+	// each day (a running sum over every event day of the farm, so it carries the days before from_day) and the day's
+	// first inflow from outside the farm: a placement, or a transfer in whose source is another farm, with the series
+	// (a transfer's is the series of its source farm's cycle that holds the day). Live rows only (v_bird_event).
+	LedgerFarmDays(ctx context.Context, arg LedgerFarmDaysParams) ([]LedgerFarmDaysRow, error)
+	// The farm's name, for a farm that has no cycle yet (ReconcileCycles).
+	LedgerFarmName(ctx context.Context, farmID uuid.UUID) (string, error)
+	// Opens an auto cycle on the farm's current guide (§6.4 step 5, B4: the guide snapshot at open).
+	LedgerInsertAutoCycle(ctx context.Context, arg LedgerInsertAutoCycleParams) (uuid.UUID, error)
+	// Sets (or clears, with nulls) a cycle's end and how it ended (ReconcileCycles: close, move_end, reopen).
+	LedgerSetCycleEnd(ctx context.Context, arg LedgerSetCycleEndParams) error
+	// §6.1 (M7-D4) and Vânzare: the birds sold from one (section, sex) on one day, live rows only.
+	LedgerSoldOn(ctx context.Context, arg LedgerSoldOnParams) (int32, error)
 	ListFarms(ctx context.Context) ([]ListFarmsRow, error)
 	// The farms of a vet, viewer or manager (owners have no user_farm rows: use ListFarms).
 	ListUserFarms(ctx context.Context, userID uuid.UUID) ([]ListUserFarmsRow, error)
@@ -483,6 +542,20 @@ type Querier interface {
 	RevokeSession(ctx context.Context, arg RevokeSessionParams) (int64, error)
 	// Password reset, deactivation, any role or farm change: the user signs in again everywhere (§4.3).
 	RevokeUserSessions(ctx context.Context, arg RevokeUserSessionsParams) (int64, error)
+	// The farm context of a Vânzare save (§6.6, M7-D6), read under the farm lock: the farm's name and type (the hint and
+	// the SAPT words), and the closed series whose cycle holds the day (closed_series_on, 0003; '' when none; closed →
+	// 409 SERIES_CLOSED, §3.1). No row = no such farm.
+	SaleFarmContext(ctx context.Context, arg SaleFarmContextParams) (SaleFarmContextRow, error)
+	// The sale rows of one Vânzare save (§4.7, §6.6) in one statement: rows is a JSON array of {section_id, sex, qty}
+	// with qty the negative delta (a sale takes birds out, bird_event_sign_ck). Only the sexes with a count are sent.
+	SaleInsertBirdEvents(ctx context.Context, arg SaleInsertBirdEventsParams) error
+	// The sections of a farm with their codes, the leaf flag (no children: a hall holds no birds, §4.4) and the retired
+	// flag, for the level-1 check of a sale (§7.0b: "a leaf of this farm, not retired"). One row with a null section when
+	// the farm has none; no row when the farm doesn't exist.
+	SaleSections(ctx context.Context, farmID uuid.UUID) ([]SaleSectionsRow, error)
+	// The buyer and the note of a Vânzare (§6.6, M7-D8): a PUT writes the values it sends, an undo of its update the
+	// values it restores. Only a sale's entry row is written (entry_buyer_ck, 0001).
+	SaleUpdateBuyerNote(ctx context.Context, arg SaleUpdateBuyerNoteParams) error
 	// The compartments of a hall, retired ones included (the hall's figures sum them), in tree order.
 	SectionsCompartments(ctx context.Context, hallID uuid.UUID) ([]SectionsCompartmentsRow, error)
 	// One section (§7.3 section page, plan M6-D10, Q12) with its farm, its hall (the parent; null for a hall or a section
@@ -496,6 +569,7 @@ type Querier interface {
 	// compartments. A transfer row without a peer section (migration rows may have none) is inside only at farm scope,
 	// when the source farm of its transfer entry is this farm, as CalcFarmBase (and outside any hall, as the leaf query's
 	// hall scope). At farm scope this is CalcFarmBase (TestScopeReadersMatchFarm checks they agree).
+	// The opening balance (M7-D11): the birds of the scope's leaves alive at the end of the day before from_day.
 	SectionsScopeBase(ctx context.Context, arg SectionsScopeBaseParams) (SectionsScopeBaseRow, error)
 	// CalcLatestWeighings over a scope (the scope as SectionsScopeBase): the latest live weighing per section × sex in
 	// [from_day, to_day], with the birds of the section × sex at the end of the weighing day, ordered by sex, then newest
@@ -527,6 +601,17 @@ type Querier interface {
 	// none is), and the count and Σ kg of the unpriced ones. A type without a delivery on the loaded days has one row
 	// with a null date. Ordered by type name_key, id, then date.
 	TablesFeedDeliveries(ctx context.Context, arg TablesFeedDeliveriesParams) ([]TablesFeedDeliveriesRow, error)
+	// The closed series whose cycle holds day at a farm (empty when none, §3.1; closed_series_on, 0003), read under the
+	// farm lock so a concurrent close is seen.
+	TransferClosedSeries(ctx context.Context, arg TransferClosedSeriesParams) (string, error)
+	// The bird rows of one Transfer in one statement (§4.8, M7-D5): rows is a JSON array of {farm_id, section_id, sex,
+	// qty, peer_section_id}, qty the signed delta (− out of the Din section, + into the În section), each row's peer the
+	// other side. Type transfer. No key is taken, so no unique violation is possible here.
+	TransferInsertBirdEvents(ctx context.Context, arg TransferInsertBirdEventsParams) error
+	// The sections a Transfer names (M7-D5): the farm of each with its name, the code, whether it is a compartment
+	// (is_leaf: no child section, a hall has children) and whether it is retired. An id that is not a section gives no
+	// row (level 1 answers bad_type on it).
+	TransferSections(ctx context.Context, ids []uuid.UUID) ([]TransferSectionsRow, error)
 	// Moves an entry's version (plan M5-D3): updated_at = the injected clock's instant, but always at least 1 µs after
 	// the current version, so two changes at the same frozen instant still give two versions and ifVersion keeps
 	// guarding. The row changes only while its version is if_version: no row back = the version moved (409 STALE).

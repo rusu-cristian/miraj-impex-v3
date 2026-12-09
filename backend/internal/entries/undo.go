@@ -131,6 +131,13 @@ func planUndoUpdate(ctx context.Context, tx *ChangeTx, before updateSnapshot) (S
 	if err != nil {
 		return Saved{}, err
 	}
+	if len(f.birds.pairs) > 0 { // M7-D3: the cycles the undone birds change (the runner writes them)
+		_, cycleRefusals, err := tx.Reconcile(ctx, e.FarmIDs(), e.Date, messages.ActionDelete)
+		if err != nil {
+			return Saved{}, err
+		}
+		refusals = append(refusals, cycleRefusals...)
+	}
 	if len(refusals) > 0 {
 		return Saved{}, httpx.RefusedWith(refusals, nil)
 	}
@@ -148,7 +155,7 @@ func planUndoUpdate(ctx context.Context, tx *ChangeTx, before updateSnapshot) (S
 		RecordTypes: types, Author: &tx.Principal.Name, At: at, Summary: summary, Corrected: before.Corrected,
 	})}
 	return Saved{
-		Response: EntryWriteResponse{Entry: ref, Warnings: []httpx.Warning{}, Toast: toast, Alive: f.farmAfter(), AsOf: at},
+		Response: EntryWriteResponse{Entry: ref, Warnings: []httpx.Warning{}, Toast: toast, Alive: f.farmAfterOf(e.FarmID), AsOf: at},
 		Audit: audit.Row{
 			SameDayAuthor: true, RecordTypes: types, Summary: &summary, Changes: changesOf(diffs),
 			OldValues: updateSnapshot{Snapshot: now.Rows, Corrected: e.Corrected}, NewValues: before,

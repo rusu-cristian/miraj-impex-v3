@@ -28,6 +28,12 @@ const (
 	TypeEntryDeleted    = "entry.deleted"
 	TypeEntryRestored   = "entry.restored"
 	TypeCountsChanged   = "counts.changed"
+
+	TypeCycleOpened       = "cycle.opened"
+	TypeCycleClosed       = "cycle.closed"
+	TypeCycleReopened     = "cycle.reopened"
+	TypeCycleGuideChanged = "cycle.guide_changed"
+	TypeTransferCreated   = "transfer.created"
 )
 
 // Event is one live_event row before it is written.
@@ -119,6 +125,50 @@ func CountsChanged(farmID uuid.UUID, fromDate timex.Day, sections []string, aliv
 		Type:    TypeCountsChanged,
 		Payload: CountsPayload{FarmID: farmID, FromDate: fromDate, Sections: nonNil(sections), Alive: alive},
 	}
+}
+
+// CyclePayload is the data of cycle.opened, cycle.closed, cycle.reopened and
+// cycle.guide_changed (§9): the cycle, its farm and series, the date the change
+// concerns and the SAPT of its series on that date.
+type CyclePayload struct {
+	CycleID  uuid.UUID `json:"cycleId"`
+	FarmID   uuid.UUID `json:"farmId"`
+	SeriesID uuid.UUID `json:"seriesId"`
+	Date     timex.Day `json:"date"`
+	Sapt     int       `json:"sapt"`
+}
+
+// CycleEvent is the cycle event typ (TypeCycle…) of p, for p's farm.
+func CycleEvent(typ string, p CyclePayload) Event {
+	return Event{FarmIDs: []uuid.UUID{p.FarmID}, Type: typ, Payload: p}
+}
+
+// TransferSide is one end of a transfer: the farm and the section's code.
+type TransferSide struct {
+	FarmID  uuid.UUID `json:"farmId"`
+	Section string    `json:"section"`
+}
+
+// TransferPayload is the data of transfer.created (§9): the transfer's entry,
+// its date, the section it moves birds out of (from) and into (to), and the
+// hens (F) and roosters (M) moved.
+type TransferPayload struct {
+	EntryID uuid.UUID    `json:"entryId"`
+	Date    timex.Day    `json:"date"`
+	From    TransferSide `json:"from"`
+	To      TransferSide `json:"to"`
+	F       int          `json:"F"`
+	M       int          `json:"M"`
+}
+
+// TransferCreated is the transfer.created event of a new transfer, for both of
+// its farms (a transfer within one farm has one).
+func TransferCreated(p TransferPayload) Event {
+	farms := []uuid.UUID{p.From.FarmID}
+	if p.To.FarmID != p.From.FarmID {
+		farms = append(farms, p.To.FarmID)
+	}
+	return Event{FarmIDs: farms, Type: TypeTransferCreated, Payload: p}
 }
 
 // DeliveryPayload is the data of delivery.created (§9): the new delivery's

@@ -101,6 +101,7 @@ func Rollup(d LeafDays, s LeafScope) []ScopeDay {
 	for _, r := range d.Seeds {
 		if s.leafIn(r) {
 			in, _ := s.transfers(r)
+			base = addPS(base, r.Opening)
 			base = addPS(base, addPS(r.Placed, in))
 			deaths = addPS(deaths, addPS(r.Mortality, r.Culls))
 		}

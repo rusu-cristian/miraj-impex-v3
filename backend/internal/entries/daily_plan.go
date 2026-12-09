@@ -187,6 +187,7 @@ type dailyPair struct {
 	Code     string
 	Sex      dbq.Sex
 	Removals []removal // in the Z5 naming order: mortality, cull, sexing error
+	Sexing   *int      // the sexing error as typed (signed), nil without one
 }
 
 // dailyPlan is the level-2 plan of a Zilnic save.
@@ -295,6 +296,7 @@ func planDaily(st dailyState, v DailyValues) dailyPlan {
 			if w.SexingError != nil {
 				se := count(w.SexingError)
 				rows = append(rows, dailyBird{SectionID: sec.ID, Sex: sex, Type: dbq.BirdEventTypeSexingError, Qty: se})
+				pair.Sexing = &se
 				if se < 0 {
 					pair.Removals = append(pair.Removals, removal{messages.FieldSexingError, -se})
 				}
@@ -418,6 +420,16 @@ func boundOf(removals []removal, slack int) (messages.DailyField, int) {
 	return removals[0].Field, 0
 }
 
+// loweredInflow is the lowered-inflow check of a correction (M7-D8, Q9: the M5
+// deferral): a pair with no removal in the save whose sexing error (an inflow)
+// was lowered goes through inflowRefusal in the correction's transaction, with
+// farm the inflow section's farm for the banner. A create lowers nothing, so it
+// passes nil.
+type loweredInflow struct {
+	tx   *ChangeTx
+	farm string
+}
+
 // countRefusals are the §6.1 refusals of the pairs CheckCounts found below 0
 // after the write's rows (plan M5-D4, Q4), in its order, and the banner of the
 // first one (error.message), whose subject is action's (a create or an author
@@ -427,12 +439,25 @@ func boundOf(removals []removal, slack int) (messages.DailyField, int) {
 // Corectează field sentence ("H6.2 ♂ 4: ar lăsa −3 cocoși azi, 18.11.2026.
 // Scrie cel mult 1.") and its max; a pair the save holds no removal for (it
 // was below 0 before, or only a positive sexing error) gets the banner on its
-// sex.
-func countRefusals(p dailyPlan, bad []ledger.Negative, today timex.Day, action messages.CountAction) ([]httpx.Refusal, string) {
+// sex, except a correction's lowered sexing error (lowered), which names the
+// sale that took the birds (inflowRefusal, T9's sale form).
+func countRefusals(ctx context.Context, p dailyPlan, bad []ledger.Negative, today timex.Day, action messages.CountAction, lowered *loweredInflow) ([]httpx.Refusal, string, error) {
 	out := make([]httpx.Refusal, 0, len(bad))
 	banner := ""
 	for _, n := range bad {
-		pair := p.Pairs[ledger.SectionSex{SectionID: n.SectionID, Sex: n.Sex}]
+		pair, known := p.Pairs[ledger.SectionSex{SectionID: n.SectionID, Sex: n.Sex}]
+		if lowered != nil && known && len(pair.Removals) == 0 && pair.Sexing != nil {
+			r, b, err := inflowRefusal(ctx, lowered.tx, n, *pair.Sexing, lowered.farm, action)
+			if err != nil {
+				return nil, "", err
+			}
+			r.Field = pair.Path + "." + string(messages.FieldSexingError)
+			out = append(out, r)
+			if banner == "" {
+				banner = b
+			}
+			continue
+		}
 		b := messages.NegativeBanner(action, n.Code, n.Sex, n.FirstDate, n.FirstAliveEnd, n.TodayAliveEnd, today)
 		if banner == "" {
 			banner = b
@@ -456,7 +481,7 @@ func countRefusals(p dailyPlan, bad []ledger.Negative, today timex.Day, action m
 		}
 		out = append(out, r)
 	}
-	return out, banner
+	return out, banner, nil
 }
 
 // Spike is one Z6 MORTALITY_SPIKE (§6.2): a section × sex whose typed

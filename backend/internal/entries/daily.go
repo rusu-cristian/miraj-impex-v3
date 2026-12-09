@@ -227,11 +227,25 @@ func planDailySave(ctx context.Context, tx *Tx, v DailyValues) (Saved, error) {
 		return Saved{}, err
 	}
 	if len(bad) > 0 {
-		refusals, banner := countRefusals(plan, bad, tx.Today, messages.ActionSave)
+		refusals, banner, err := countRefusals(ctx, plan, bad, tx.Today, messages.ActionSave, nil)
+		if err != nil {
+			return Saved{}, err
+		}
 		return refuse(refusals, banner, warnings)
 	}
+	var effects []Effect
+	if len(plan.Birds) > 0 { // M7-D3: the cycles the bird rows change
+		changes, refusals, err := tx.Reconcile(ctx, []uuid.UUID{v.FarmID}, v.Date, messages.ActionSave)
+		if err != nil {
+			return Saved{}, err
+		}
+		if len(refusals) > 0 {
+			return refuse(refusals, refusals[0].Message, warnings)
+		}
+		effects = cycleEffects(changes)
+	}
 	if tx.DryRun {
-		return Saved{}, tx.Preview(NewDryRun(nil, warnings, nil))
+		return Saved{}, tx.Preview(NewDryRun(effects, warnings, nil))
 	}
 
 	day, err := calc.ReadFarmDay(ctx, tx.Tx, v.FarmID, tx.Today) // the farm's birds at the end of today, after the save

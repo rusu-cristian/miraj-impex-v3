@@ -578,7 +578,6 @@ func (f *dailyFixture) putHTTP(p auth.Principal, path, body string) *httptest.Re
 func TestUpdateHandler(t *testing.T) {
 	f := newDailyFixture(t)
 	e := f.delDaily(f.vet, nov18, at0815, 0, delRow{"H5.2", "F", "mortality", -1})
-	sale := f.entry(dbq.EntryKindSale, f.farmA, nov18, f.ion, at0815)
 	feed := f.entry(dbq.EntryKindFeedDaily, f.farmA, nov18, f.ion, at0815)
 	_, ver := f.storedValues(e)
 	path := "/api/entries/" + e.String()
@@ -618,7 +617,7 @@ func TestUpdateHandler(t *testing.T) {
 	}{
 		{"viewer", f.viewer, path, body(nil, nil), 403, httpx.CodeForbidden, ""},
 		{"unknown entry", f.ion, "/api/entries/" + other.String(), body(nil, nil), 404, httpx.CodeNotFound, ""},
-		{"kind not served", f.ion, "/api/entries/" + sale.String(), body(nil, nil), 404, httpx.CodeNotFound, ""},
+		{"kind not served", f.ion, "/api/entries/" + f.misc.String(), body(nil, nil), 404, httpx.CodeNotFound, ""}, // a migration entry (Q1)
 		{"the kind's own values", f.ion, "/api/entries/" + feed.String(), body(nil, nil), 400, httpx.CodeValidation, "values.sections"},
 		{"another farm", f.outsider, path, body(nil, nil), 403, httpx.CodeFarmForbidden, ""},
 		{"malformed id", f.ion, "/api/entries/x", body(nil, nil), 400, httpx.CodeValidation, "id"},
@@ -694,10 +693,12 @@ func TestUpdateDailyStatements(t *testing.T) {
 	want := []string{
 		"EntryChangeHeader", "LockFarm", "EntryChangeLock", "EntryBirdRows", "EntryEggRows", "DailySaveSlots",
 		"CalcDeathsWindow", "CalcFarmSexDay", "CalcSectionAliveEnd", "EntryUpdateBirdRows", "UpdateEntryHeader",
-		"NegativeCounts", "InsertAuditLog", "EmitLiveEvent", "EmitLiveEvent",
+		"NegativeCounts",
+		"LedgerFarmCycles", "LedgerFarmAliveBefore", "LedgerFarmDays", // M7 D2: ReconcileCycles reads on every bird save
+		"InsertAuditLog", "EmitLiveEvent", "EmitLiveEvent",
 	}
 	perRow := 1 // EntryUpdateBirdRows
-	if !slices.Equal(got, want) || len(got)-perRow > 16 {
+	if !slices.Equal(got, want) || len(got)-perRow > 17 {
 		t.Errorf("statements %q,\nwant %q", got, want)
 	}
 }

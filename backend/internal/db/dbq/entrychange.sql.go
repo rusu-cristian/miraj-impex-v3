@@ -71,6 +71,26 @@ func (q *Queries) EntryBirdRows(ctx context.Context, entryID uuid.UUID) ([]Entry
 	return items, nil
 }
 
+const entryBuyerNote = `-- name: EntryBuyerNote :one
+select e.buyer, e.note
+from entry e
+where e.id = $1::uuid
+`
+
+type EntryBuyerNoteRow struct {
+	Buyer *string
+	Note  *string
+}
+
+// A Vânzare's buyer and note (§6.6, M7-D6), read with its bird rows for the entry read's values and the snapshot.
+// No row = no such entry.
+func (q *Queries) EntryBuyerNote(ctx context.Context, id uuid.UUID) (EntryBuyerNoteRow, error) {
+	row := q.db.QueryRow(ctx, entryBuyerNote, id)
+	var i EntryBuyerNoteRow
+	err := row.Scan(&i.Buyer, &i.Note)
+	return i, err
+}
+
 const entryChangeHeader = `-- name: EntryChangeHeader :one
 
 select e.kind, e.farm_id, e.peer_farm_id, e.date, (e.deleted_at is not null)::boolean as deleted

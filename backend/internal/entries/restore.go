@@ -87,6 +87,9 @@ func (s *Service) RestoreEntry(ctx context.Context, p auth.Principal, id uuid.UU
 // the live events.
 func planRestore(ctx context.Context, tx *ChangeTx, removed removedRows) (Saved, error) {
 	e := tx.Entry
+	if err := checkMoverKind(tx); err != nil {
+		return Saved{}, err
+	}
 	rows := removed.Snapshot
 	info, err := tx.Q.EntryDeleteContext(ctx, e.ID)
 	if err != nil {
@@ -123,6 +126,13 @@ func planRestore(ctx context.Context, tx *ChangeTx, removed removedRows) (Saved,
 	if err != nil {
 		return Saved{}, err
 	}
+	if len(f.birds.pairs) > 0 { // M7-D3: the cycles the restored birds change (the runner writes them)
+		_, cycleRefusals, err := tx.Reconcile(ctx, e.FarmIDs(), e.Date, messages.ActionRestore)
+		if err != nil {
+			return Saved{}, err
+		}
+		refusals = append(refusals, cycleRefusals...)
+	}
 	stock, err := readStockAfter(ctx, tx, rows, f.feedKg, info.FarmName, false)
 	if err != nil {
 		return Saved{}, err
@@ -141,7 +151,7 @@ func planRestore(ctx context.Context, tx *ChangeTx, removed removedRows) (Saved,
 	return Saved{
 		Response: EntryWriteResponse{
 			Entry: ref, Warnings: warningsOrEmpty(stock.warnings), Toast: tx.adapter.restoreToast(text),
-			Alive: f.farmAfter(), AsOf: at,
+			Alive: f.farmAfterOf(e.FarmID), AsOf: at,
 		},
 		Audit: audit.Row{
 			SameDayAuthor: true, RecordTypes: f.recordTypes, Summary: &summary, NewValues: removed,

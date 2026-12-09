@@ -176,22 +176,7 @@ func readAlive(ctx context.Context, tx *ChangeTx, f *rowFigures, birds bool) err
 	if !birds {
 		return nil
 	}
-	e := tx.Entry
-	day, err := calc.ReadFarmDay(ctx, tx.Tx, e.FarmID, tx.Today)
-	if err != nil {
-		return err
-	}
-	f.farm = day.AliveEnd
-	if f.today, err = sectionsAliveAt(ctx, tx, tx.Today); err != nil {
-		return err
-	}
-	f.atDate = f.today
-	if tx.DryRun && e.Date != tx.Today {
-		if f.atDate, err = sectionsAliveAt(ctx, tx, e.Date); err != nil {
-			return err
-		}
-	}
-	return nil
+	return readBirdCounts(ctx, tx, f)
 }
 
 // signedSums is Σ signed qty per sex of rows ("morți ♀ −5", §7.8).

@@ -371,7 +371,9 @@ func TestFarmBase(t *testing.T) {
 		// ♀ 60 (peer in B) + 40 (no peer, transfer entry from B); ♂ 10. Not the +2 adjustment, the internal moves
 		// (+5 with peers in A, +3 without peers in a migration entry) or anything after the sale.
 		{"arrivals from another farm", f.farmA, jan(10), jan(13), PerSex[int]{100, 10}},
-		{"the range starts after the arrivals", f.farmA, jan(11), jan(13), PerSex[int]{}},
+		// The range starts after the arrivals: no arrivals in it, but the birds alive at the end of 10.01 are the
+		// opening balance (M7-D11): ♀ 60 + 40 and ♂ 10.
+		{"the range starts after the arrivals: opening balance", f.farmA, jan(11), jan(13), PerSex[int]{102, 10}},
 		{"placement; transfers out never count", f.farmB, jan(5), jan(10), PerSex[int]{100, 20}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

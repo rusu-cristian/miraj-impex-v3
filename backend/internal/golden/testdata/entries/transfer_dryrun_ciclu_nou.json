@@ -1,0 +1,44 @@
+{
+  "effects": [
+    {
+      "farm": "Hîrbovăț",
+      "line": "Ciclul la Hîrbovăț continuă, sapt. 59",
+      "sub": "rămân ♀ 12 086 · ♂ 789",
+      "cycle": "continue"
+    },
+    {
+      "farm": "Telița",
+      "line": "Ciclu nou la Telița, sapt. 59",
+      "sub": "ferma e goală",
+      "cycle": "open"
+    }
+  ],
+  "sections": [
+    {
+      "code": "H6.2",
+      "farm": "Hîrbovăț",
+      "before": {
+        "F": 475,
+        "M": 5
+      },
+      "after": {
+        "F": 0,
+        "M": 0
+      }
+    },
+    {
+      "code": "H1",
+      "farm": "Telița",
+      "before": {
+        "F": 0,
+        "M": 0
+      },
+      "after": {
+        "F": 475,
+        "M": 5
+      }
+    }
+  ],
+  "warnings": [],
+  "refusals": []
+}

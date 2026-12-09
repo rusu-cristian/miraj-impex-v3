@@ -23,10 +23,10 @@ import (
 // rows load as its create shape (the `values` of GET /api/entries/{id} and
 // of PUT, Q6) and as its audit snapshot (D7), its PUT, the undo of its
 // update, its delete, undo and restore texts and the holder of a key a
-// restored row meets. Transfer, sale (M7), weighing (M9), placement (M10)
-// and the per-farm migration entry are not in the table yet: their routes
-// answer 404, and nothing falls back to another kind. Adding a kind = one
-// table entry + its adapter file.
+// restored row meets. Transfer and sale (M7, kind_transfer.go, kind_sale.go)
+// are in the table; weighing (M9), placement (M10) and the per-farm migration
+// entry are not yet: their routes answer 404, and nothing falls back to
+// another kind. Adding a kind = one table entry + its adapter file.
 
 // ErrKindNotServed: the entry's kind has no adapter yet (Q1); its routes
 // answer 404.
@@ -88,6 +88,8 @@ var kinds = map[dbq.EntryKind]kindAdapter{
 	dbq.EntryKindDaily:     dailyKind{},
 	dbq.EntryKindFeedDaily: feedDailyKind{},
 	dbq.EntryKindDelivery:  deliveryKind{},
+	dbq.EntryKindTransfer:  transferKind{},
+	dbq.EntryKindSale:      saleKind{},
 }
 
 // adapterOf is kind's adapter; ErrKindNotServed for a kind without one.
@@ -247,6 +249,10 @@ type StoredEntry struct {
 	// FeedTypes are the feed types the rows name (feed_daily, delivery), in
 	// the rows' order; nil for a daily entry.
 	FeedTypes []EntryFeedType
+	// Buyer and Note are a sale's free text (entry.buyer, entry.note); nil for
+	// the other kinds and when none was written.
+	Buyer *string
+	Note  *string
 }
 
 // LoadStored reads the live child rows of entry id of a served kind on db

@@ -92,6 +92,11 @@ type matrixCase struct {
 //
 // M6: telSection and cojSection are a section of Telița and of Cojușna, for
 // the section routes (birds is Hîrbovăț's).
+//
+// M7: telCycle is Telița's open cycle and cojCycle Cojușna's closed one (the
+// guide change, open cycles only); telSale is a Vânzare of Telița and transfer a Transfer of
+// Hîrbovăț into Telița, both on 10.11 (the entry routes); transferVersion and
+// saleVersion are their ifVersion.
 type matrixFarms struct {
 	hirb, tel, cojusna       uuid.UUID
 	section, feedType        uuid.UUID
@@ -100,6 +105,11 @@ type matrixFarms struct {
 	entry, telEntry, deleted uuid.UUID
 	entryVersion             string
 	telSection, cojSection   uuid.UUID
+	telCycle, cojCycle       uuid.UUID
+	hirbSeries               uuid.UUID
+	telSale, transfer        uuid.UUID
+	transferVersion          string
+	saleVersion              string
 }
 
 // unknownFarm is a farm id that no farm has.
@@ -256,6 +266,12 @@ var authMatrix = []matrixRow{
 		map[caller]string{viewer: httpx.CodeFarmForbidden},
 		matrixCase{name: "Telița's entry", path: entryPath(func(f matrixFarms) uuid.UUID { return f.telEntry }, ""),
 			want: withSessions(map[caller]int{vet: 403, viewer: 200, manager: 200, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeFarmForbidden}},
+		matrixCase{name: "transfer", path: entryPath(func(f matrixFarms) uuid.UUID { return f.transfer }, ""),
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeFarmForbidden, viewer: httpx.CodeFarmForbidden}},
+		matrixCase{name: "Vânzare Telița", path: entryPath(func(f matrixFarms) uuid.UUID { return f.telSale }, ""),
+			want: withSessions(map[caller]int{vet: 403, viewer: 200, manager: 200, owner: 200}),
 			code: map[caller]string{vet: httpx.CodeFarmForbidden}}),
 	// The writes on the entry of 17.11 by another vet (Dr. Autor): the viewer
 	// is refused (403), the vet too (another's entry, 403 FORBIDDEN); the
@@ -270,11 +286,27 @@ var authMatrix = []matrixRow{
 			body: func(f matrixFarms) string { return correctionDryRun(f, "2026-11-16T06:00:00.000000Z") },
 			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 409, owner: 409}),
 			code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden,
-				manager: httpx.CodeStale, owner: httpx.CodeStale}}),
+				manager: httpx.CodeStale, owner: httpx.CodeStale}},
+		matrixCase{name: "transfer", path: entryPath(func(f matrixFarms) uuid.UUID { return f.transfer }, ""),
+			body: func(f matrixFarms) string { return transferCorrectionDryRun(f, f.transferVersion) },
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeFarmForbidden, viewer: httpx.CodeForbidden}},
+		matrixCase{name: "Vânzare Telița", path: entryPath(func(f matrixFarms) uuid.UUID { return f.telSale }, ""),
+			body: func(f matrixFarms) string { return saleCorrectionDryRun(f, f.saleVersion) },
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeFarmForbidden, viewer: httpx.CodeForbidden}}),
 	entryRow("DELETE /api/entries/{id}", func(f matrixFarms) uuid.UUID { return f.entry },
 		func(matrixFarms) string { return `{"reason":"Introdusă de două ori","dryRun":true}` },
 		map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200},
-		map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeFarmForbidden}),
+		map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeFarmForbidden},
+		matrixCase{name: "transfer", path: entryPath(func(f matrixFarms) uuid.UUID { return f.transfer }, ""),
+			body: func(matrixFarms) string { return `{"reason":"Introdusă de două ori","dryRun":true}` },
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeFarmForbidden, viewer: httpx.CodeFarmForbidden}},
+		matrixCase{name: "Vânzare Telița", path: entryPath(func(f matrixFarms) uuid.UUID { return f.telSale }, ""),
+			body: func(matrixFarms) string { return `{"reason":"Introdusă de două ori","dryRun":true}` },
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeFarmForbidden, viewer: httpx.CodeForbidden}}),
 	// Undo and restore act only on the caller's own latest action of today
 	// (Q8): on Dr. Autor's create (the entry of 17.11) and his delete of
 	// today (the deleted entry) every writer is refused, 403 FORBIDDEN; on
@@ -300,6 +332,73 @@ var authMatrix = []matrixRow{
 			want: withSessions(map[caller]int{vet: 409, viewer: 403, manager: 409, owner: 409}),
 			code: map[caller]string{vet: httpx.CodeStale, viewer: httpx.CodeFarmForbidden,
 				manager: httpx.CodeStale, owner: httpx.CodeStale}}),
+
+	// M7 Transfer and Vânzare (§7.8, M7-D1, D5, D6). The creates and the
+	// form states: vet and viewer are refused by role (403 FORBIDDEN); the
+	// manager and the owner reach the service on Hîrbovăț. A manager's
+	// Transfer into Cojușna (no user_farm row) is 403 FARM_FORBIDDEN. The save
+	// is a dry run (200, nothing written).
+	{route: "GET /api/forms/transfer", path: func(matrixFarms) string { return "/api/forms/transfer?date=2026-11-18" },
+		want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+		code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden}},
+	{route: "POST /api/entries/transfer", path: func(matrixFarms) string { return "/api/entries/transfer" },
+		body: func(f matrixFarms) string { return transferDryRun(f.birds, f.section) },
+		want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+		code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden},
+		also: []matrixCase{{name: "Cojușna",
+			path: func(matrixFarms) string { return "/api/entries/transfer" },
+			body: func(f matrixFarms) string { return transferDryRun(f.birds, f.cojSection) },
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 403, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden, manager: httpx.CodeFarmForbidden}}}},
+	{route: "GET /api/forms/sale", path: func(f matrixFarms) string {
+		return "/api/forms/sale?farmId=" + f.hirb.String() + "&date=2026-11-18"
+	},
+		want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+		code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden},
+		also: []matrixCase{{name: "Cojușna",
+			path: func(f matrixFarms) string { return "/api/forms/sale?farmId=" + f.cojusna.String() + "&date=2026-11-18" },
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 403, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden, manager: httpx.CodeFarmForbidden}}}},
+	{route: "POST /api/entries/sale", path: func(matrixFarms) string { return "/api/entries/sale" },
+		body: func(f matrixFarms) string { return saleDryRun(f.hirb, f.birds) },
+		want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+		code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden},
+		also: []matrixCase{{name: "Cojușna",
+			path: func(matrixFarms) string { return "/api/entries/sale" },
+			body: func(f matrixFarms) string { return saleDryRun(f.cojusna, f.cojSection) },
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 403, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden, manager: httpx.CodeFarmForbidden}}}},
+
+	// Cycles (§7.9, M7-D9, D10). A manual cycle is a dry run on Hîrbovăț
+	// (200); a vet or viewer is refused by role; another farm is 403
+	// FARM_FORBIDDEN. The guide change is a write on the open cycle of
+	// Telița (or of Cojușna, the owner's): manager and owner 200; the same
+	// refusals; an unknown cycle is 404 for the manager and the owner.
+	{route: "POST /api/farms/{id}/cycles", path: func(f matrixFarms) string { return "/api/farms/" + f.hirb.String() + "/cycles" },
+		body: func(f matrixFarms) string { return cycleDryRun(f.hirbSeries) },
+		want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+		code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden},
+		also: []matrixCase{{name: "Cojușna",
+			path: func(f matrixFarms) string { return "/api/farms/" + f.cojusna.String() + "/cycles" },
+			body: func(f matrixFarms) string { return cycleDryRun(f.hirbSeries) },
+			want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 403, owner: 200}),
+			code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden, manager: httpx.CodeFarmForbidden}}}},
+	{route: "PATCH /api/cycles/{id}/guide", path: func(f matrixFarms) string { return "/api/cycles/" + f.telCycle.String() + "/guide" },
+		body: func(matrixFarms) string { return `{"guideId":null}` },
+		want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 200, owner: 200}),
+		code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden},
+		also: []matrixCase{
+			{name: "Cojușna", path: func(f matrixFarms) string { return "/api/cycles/" + f.cojCycle.String() + "/guide" },
+				body: func(matrixFarms) string { return `{"guideId":null}` },
+				// The owner's guide change on the closed cycle: refused (open cycle only).
+				want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 403, owner: 422}),
+				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden, manager: httpx.CodeFarmForbidden,
+					owner: httpx.CodeRefused}},
+			{name: "unknown cycle", path: func(matrixFarms) string { return "/api/cycles/" + unknownFarm.String() + "/guide" },
+				body: func(matrixFarms) string { return `{"guideId":null}` },
+				want: withSessions(map[caller]int{vet: 403, viewer: 403, manager: 404, owner: 404}),
+				code: map[caller]string{vet: httpx.CodeForbidden, viewer: httpx.CodeForbidden,
+					manager: httpx.CodeNotFound, owner: httpx.CodeNotFound}}}},
 }
 
 const dailyPath = "/api/entries/daily"
@@ -359,6 +458,39 @@ func withPastDay(row matrixRow) matrixRow {
 func dailyDryRun(f matrixFarms, farm uuid.UUID, day string) string {
 	return `{"farmId":"` + farm.String() + `","date":"` + day + `","sections":[{"sectionId":"` + f.birds.String() +
 		`","F":{"mortality":1}}],"dryRun":true}`
+}
+
+// cycleDryRun is a manual cycle dry run on 18.11 on the series (no guide).
+func cycleDryRun(series uuid.UUID) string {
+	return `{"date":"2026-11-18","guideId":null,"seriesId":"` + series.String() + `","reason":"Test","dryRun":true}`
+}
+
+// transferDryRun is a Transfer dry run of one ♀ from section from to section
+// to on 18.11 (level 1 passes; nothing written).
+func transferDryRun(from, to uuid.UUID) string {
+	return `{"date":"2026-11-18","fromSectionId":"` + from.String() + `","toSectionId":"` + to.String() +
+		`","F":1,"M":0,"dryRun":true}`
+}
+
+// saleDryRun is a Vânzare dry run of one ♀ sold from section on farm, 18.11.
+func saleDryRun(farm, section uuid.UUID) string {
+	return `{"farmId":"` + farm.String() + `","date":"2026-11-18","rows":[{"sectionId":"` + section.String() +
+		`","F":1,"M":0}],"dryRun":true}`
+}
+
+// transferCorrectionDryRun is a Corectează dry run of the matrix Transfer
+// (♀ 1 → 2 from Hîrbovăț's birds into Telița) at version ifVersion, with a Motiv.
+func transferCorrectionDryRun(f matrixFarms, ifVersion string) string {
+	return `{"ifVersion":"` + ifVersion + `","values":{"date":"2026-11-10","fromSectionId":"` + f.birds.String() +
+		`","toSectionId":"` + f.telSection.String() + `","F":2,"M":0},"reason":"Numărătoare refăcută","dryRun":true}`
+}
+
+// saleCorrectionDryRun is a Corectează dry run of the matrix Vânzare (♀ 1 →
+// 2 in Telița) at version ifVersion, with a Motiv.
+func saleCorrectionDryRun(f matrixFarms, ifVersion string) string {
+	return `{"ifVersion":"` + ifVersion + `","values":{"farmId":"` + f.tel.String() +
+		`","date":"2026-11-10","buyer":"Cumpărător Test","note":null,"rows":[{"sectionId":"` + f.telSection.String() +
+		`","F":2,"M":0}]},"reason":"Numărătoare refăcută","dryRun":true}`
 }
 
 // correctionDryRun is a Corectează dry run of the matrix entry (♀ deaths
@@ -704,6 +836,7 @@ func TestAuthMatrix(t *testing.T) {
 		}
 	}
 	m5MatrixFixture(t, s, &ids)
+	m7MatrixFixture(t, s, &ids)
 	accounts := map[caller]account{}
 	add := func(c caller, login, name string, role dbq.UserRole, active bool, farms []uuid.UUID, names ...string) {
 		accounts[c] = account{id: s.user(t, login, name, role, active, farms...), login: login, role: string(role), farms: names}
@@ -841,6 +974,46 @@ func m5MatrixFixture(t *testing.T, s *stack, f *matrixFarms) {
 	s.exec(t, `insert into feed_delivery (entry_id, farm_id, feed_type_id, date, qty_kg, price_per_kg, total_lei, price_input,
 		priced_at) values ($1, $2, $3, '2026-11-10', 9000, 7.74, 69660, 'per_kg', '2026-11-12T09:00:00+02:00')`,
 		f.telEntry, f.tel, f.feedType)
+}
+
+// m7MatrixFixture is the data of the M7 rows: an open series and cycle on
+// Telița (the guide change), a series for a manual cycle of Hîrbovăț, the
+// closed cycle of Cojușna (the guide change refused there: Cojușna keeps its
+// stock row, M6), a Vânzare of Telița and a Transfer
+// of Hîrbovăț into Telița, both on 10.11 and inserted as the service would
+// have them (their birds: the Hîrbovăț section birds, the Telița section).
+func m7MatrixFixture(t *testing.T, s *stack, f *matrixFarms) {
+	t.Helper()
+	ctx := t.Context()
+	id := func(sql string, args ...any) uuid.UUID {
+		t.Helper()
+		var v uuid.UUID
+		if err := s.d.App.QueryRow(ctx, sql, args...).Scan(&v); err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	openCycle := func(name string, year int, farm uuid.UUID) uuid.UUID {
+		series := id(`insert into series (name, name_key, year, placement_date) values ($1, lower($1), $2, '2026-11-01')
+			returning id`, name, year)
+		return id(`insert into cycle (series_id, farm_id, start_date, started_by) values ($1, $2, '2026-11-01', 'auto')
+			returning id`, series, farm)
+	}
+	f.telCycle = openCycle("Seria deschisă M", 2028, f.tel)
+	f.cojCycle = id(`select id from cycle where farm_id = $1`, f.cojusna)
+	f.hirbSeries = id(`insert into series (name, name_key, year, placement_date) values ('Seria Hîrbovăț', lower('Seria Hîrbovăț'), 2030, '2026-11-01')
+		returning id`)
+	f.telSale = id(`insert into entry (kind, farm_id, date, buyer, created_at)
+		values ('sale', $1, '2026-11-10', 'Cumpărător Test', '2026-11-10T11:00:00+02:00') returning id`, f.tel)
+	s.exec(t, `insert into bird_event (entry_id, farm_id, section_id, date, sex, type, qty)
+		values ($1, $2, $3, '2026-11-10', 'F', 'sale', -1)`, f.telSale, f.tel, f.telSection)
+	f.saleVersion = "2026-11-10T09:00:00.000000Z"
+	f.transfer = id(`insert into entry (kind, farm_id, peer_farm_id, date, created_at)
+		values ('transfer', $1, $2, '2026-11-10', '2026-11-10T12:00:00+02:00') returning id`, f.hirb, f.tel)
+	s.exec(t, `insert into bird_event (entry_id, farm_id, section_id, date, sex, type, qty, peer_section_id)
+		values ($1, $2, $3, '2026-11-10', 'F', 'transfer', -1, $4), ($1, $5, $4, '2026-11-10', 'F', 'transfer', 1, $3)`,
+		f.transfer, f.hirb, f.birds, f.telSection, f.tel)
+	f.transferVersion = "2026-11-10T10:00:00.000000Z"
 }
 
 // errorCode is the error.code of an error envelope ("" for another body).

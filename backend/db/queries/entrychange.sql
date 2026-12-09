@@ -151,3 +151,10 @@ join feed_type ft on ft.id = d.feed_type_id
 where d.entry_id = sqlc.arg(entry_id)::uuid
   and d.deleted_at is null
 order by d.id;
+
+-- name: EntryBuyerNote :one
+-- A Vânzare's buyer and note (§6.6, M7-D6), read with its bird rows for the entry read's values and the snapshot.
+-- No row = no such entry.
+select e.buyer, e.note
+from entry e
+where e.id = sqlc.arg(id)::uuid;

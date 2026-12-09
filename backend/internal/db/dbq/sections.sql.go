@@ -92,8 +92,24 @@ with leaf as (
     and ($4::uuid is null
          or l.id = $4::uuid or l.parent_id = $4::uuid)
 )
-select coalesce(sum(e.qty) filter (where e.sex = 'F'), 0)::integer as base_f,
-       coalesce(sum(e.qty) filter (where e.sex = 'M'), 0)::integer as base_m
+select (coalesce(sum(e.qty) filter (where e.sex = 'F'), 0)
+        + (select coalesce(sum(ob.qty) filter (where ob.sex = 'F'), 0)
+           from bird_event ob
+           join leaf ol on ol.id = ob.section_id
+           join entry oe on oe.id = ob.entry_id
+           where ob.farm_id = $1::uuid
+             and ob.deleted_at is null
+             and oe.deleted_at is null
+             and ob.date < $2::date))::integer as base_f,
+       (coalesce(sum(e.qty) filter (where e.sex = 'M'), 0)
+        + (select coalesce(sum(ob.qty) filter (where ob.sex = 'M'), 0)
+           from bird_event ob
+           join leaf ol on ol.id = ob.section_id
+           join entry oe on oe.id = ob.entry_id
+           where ob.farm_id = $1::uuid
+             and ob.deleted_at is null
+             and oe.deleted_at is null
+             and ob.date < $2::date))::integer as base_m
 from v_bird_event e
 join leaf on leaf.id = e.section_id
 join entry n on n.id = e.entry_id
@@ -131,6 +147,7 @@ type SectionsScopeBaseRow struct {
 // compartments. A transfer row without a peer section (migration rows may have none) is inside only at farm scope,
 // when the source farm of its transfer entry is this farm, as CalcFarmBase (and outside any hall, as the leaf query's
 // hall scope). At farm scope this is CalcFarmBase (TestScopeReadersMatchFarm checks they agree).
+// The opening balance (M7-D11): the birds of the scope's leaves alive at the end of the day before from_day.
 func (q *Queries) SectionsScopeBase(ctx context.Context, arg SectionsScopeBaseParams) (SectionsScopeBaseRow, error) {
 	row := q.db.QueryRow(ctx, sectionsScopeBase,
 		arg.FarmID,

@@ -3,6 +3,7 @@ package entries
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"slices"
 
 	"github.com/google/uuid"
@@ -33,9 +34,16 @@ type rowFigures struct {
 	halls       []string // egg units with an egg row
 	eggs        int      // Σ cat1 + cat2 + cat3 + incubabile of those rows
 
-	farm   calc.PerSex[int]               // the farm at the end of today, before
-	today  map[uuid.UUID]calc.PerSex[int] // per section at the end of today, before
-	atDate map[uuid.UUID]calc.PerSex[int] // per section at the end of the entry date, before (dry run)
+	farm  calc.PerSex[int]               // the entry's farm at the end of today, before
+	farms map[uuid.UUID]calc.PerSex[int] // every farm of the entry at the end of today, before (M7-D3)
+	// farmNames is the name of a transfer's peer (În) farm; the entry's own farm is named by
+	// rowsText.Info (rowsText.farmName).
+	farmNames map[uuid.UUID]string
+	today     map[uuid.UUID]calc.PerSex[int] // per section at the end of today, before
+	atDate    map[uuid.UUID]calc.PerSex[int] // per section at the end of the entry date, before (dry run)
+	// sectionFarm is the farm of each section a bird row names (M7-D3: a
+	// transfer moves birds between two farms).
+	sectionFarm map[uuid.UUID]uuid.UUID
 
 	feedKg    map[uuid.UUID]decimal.Decimal // a feed save's kg per type (g × birds at the start of the day)
 	feedTotal decimal.Decimal
@@ -67,7 +75,10 @@ func readRowFigures(ctx context.Context, tx *ChangeTx, rows Snapshot, sign int) 
 	for _, t := range []struct {
 		typ   dbq.BirdEventType
 		chips string
-	}{{dbq.BirdEventTypeMortality, "mortalitate"}, {dbq.BirdEventTypeCull, "sacrificare"}, {dbq.BirdEventTypeSexingError, "eroare_sexare"}} {
+	}{
+		{dbq.BirdEventTypeMortality, "mortalitate"}, {dbq.BirdEventTypeCull, "sacrificare"}, {dbq.BirdEventTypeSexingError, "eroare_sexare"},
+		{dbq.BirdEventTypeTransfer, "transfer"}, {dbq.BirdEventTypeSale, "vanzare"},
+	} {
 		if types[t.typ] {
 			f.recordTypes = append(f.recordTypes, t.chips)
 		}
@@ -97,19 +108,8 @@ func readRowFigures(ctx context.Context, tx *ChangeTx, rows Snapshot, sign int) 
 	}
 
 	if len(f.birds.pairs) > 0 {
-		day, err := calc.ReadFarmDay(ctx, tx.Tx, e.FarmID, tx.Today)
-		if err != nil {
+		if err := readBirdCounts(ctx, tx, &f); err != nil {
 			return rowFigures{}, err
-		}
-		f.farm = day.AliveEnd
-		if f.today, err = sectionsAliveAt(ctx, tx, tx.Today); err != nil {
-			return rowFigures{}, err
-		}
-		f.atDate = f.today
-		if tx.DryRun && e.Date != tx.Today {
-			if f.atDate, err = sectionsAliveAt(ctx, tx, e.Date); err != nil {
-				return rowFigures{}, err
-			}
 		}
 	}
 	if len(rows.FeedAllocations) > 0 {
@@ -138,16 +138,65 @@ func readRowFigures(ctx context.Context, tx *ChangeTx, rows Snapshot, sign int) 
 	return f, nil
 }
 
-func sectionsAliveAt(ctx context.Context, tx *ChangeTx, day timex.Day) (map[uuid.UUID]calc.PerSex[int], error) {
-	rows, err := calc.SectionsAliveEnd(ctx, tx.Tx, tx.Entry.FarmID, day)
-	if err != nil {
-		return nil, err
+// readBirdCounts fills f's counts before a change's writes (M7-D3): every farm
+// of the entry at the end of today, every section (and its farm) at the end of
+// today and, in a dry run on an earlier day, at the end of the entry date (the
+// preview's alive rows).
+func readBirdCounts(ctx context.Context, tx *ChangeTx, f *rowFigures) error {
+	e := tx.Entry
+	f.farms = map[uuid.UUID]calc.PerSex[int]{}
+	f.farmNames = map[uuid.UUID]string{}
+	if e.PeerFarmID != nil && *e.PeerFarmID != e.FarmID { // a transfer between farms: the peer's name for its texts
+		name, err := tx.Q.LedgerFarmName(ctx, *e.PeerFarmID)
+		if err != nil {
+			return fmt.Errorf("entries: peer farm name: %w", err)
+		}
+		f.farmNames[*e.PeerFarmID] = name
 	}
-	out := make(map[uuid.UUID]calc.PerSex[int], len(rows))
-	for _, r := range rows {
-		out[r.SectionID] = r.AliveEnd
+	for _, farm := range e.FarmIDs() {
+		day, err := calc.ReadFarmDay(ctx, tx.Tx, farm, tx.Today)
+		if err != nil {
+			return err
+		}
+		f.farms[farm] = day.AliveEnd
+		if farm == e.FarmID {
+			f.farm = day.AliveEnd
+		}
 	}
-	return out, nil
+	var err error
+	if f.today, f.sectionFarm, err = sectionsAliveAt(ctx, tx, tx.Today); err != nil {
+		return err
+	}
+	for _, p := range f.birds.pairs { // a section the farms don't list belongs to the entry's farm
+		if _, ok := f.sectionFarm[p.SectionID]; !ok {
+			f.sectionFarm[p.SectionID] = e.FarmID
+		}
+	}
+	f.atDate = f.today
+	if tx.DryRun && e.Date != tx.Today {
+		if f.atDate, _, err = sectionsAliveAt(ctx, tx, e.Date); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// sectionsAliveAt reads the birds of every section of the entry's farms at the
+// end of day (M7-D3), and the farm of each section.
+func sectionsAliveAt(ctx context.Context, tx *ChangeTx, day timex.Day) (map[uuid.UUID]calc.PerSex[int], map[uuid.UUID]uuid.UUID, error) {
+	alive := map[uuid.UUID]calc.PerSex[int]{}
+	farmOf := map[uuid.UUID]uuid.UUID{}
+	for _, farm := range tx.Entry.FarmIDs() {
+		rows, err := calc.SectionsAliveEnd(ctx, tx.Tx, farm, day)
+		if err != nil {
+			return nil, nil, err
+		}
+		for _, r := range rows {
+			alive[r.SectionID] = r.AliveEnd
+			farmOf[r.SectionID] = farm
+		}
+	}
+	return alive, farmOf, nil
 }
 
 func birdMoveOf(rows []SnapshotBird, sign int) birdMove {
@@ -193,6 +242,18 @@ func (f rowFigures) farmAfter() *httpx.SexPair[int] {
 	return &httpx.SexPair[int]{F: f.farm.F + f.birds.move.F, M: f.farm.M + f.birds.move.M}
 }
 
+// farmAfterOf is farm's birds at the end of today after the change, nil when
+// the change moved none of its sections: a cross-farm transfer's rows are
+// opposite on its two farms, so the response's `alive` is the entry's own
+// farm's, as the update paths report it.
+func (f rowFigures) farmAfterOf(farm uuid.UUID) *httpx.SexPair[int] {
+	_, after, ok := f.farmMoved(farm)
+	if !ok {
+		return nil
+	}
+	return &after
+}
+
 // sectionAfter is section id's birds at the end of today after the change.
 func (f rowFigures) sectionAfter(id uuid.UUID) calc.PerSex[int] {
 	before := f.today[id]
@@ -236,13 +297,42 @@ func (f rowFigures) checkedDays(date, today timex.Day) int {
 	return today.DaysSince(date) + 1
 }
 
-// countsEvent is the counts.changed event of a change that moved birds.
+// countsEvent is the counts.changed event of each farm of the entry whose
+// sections a change moved (M7-D3), for that farm's birds at the end of today
+// after the change; a change that moved no bird has none.
 func (f rowFigures) countsEvent(e LockedEntry) []live.Event {
-	after := f.farmAfter()
-	if after == nil {
-		return nil
+	var out []live.Event
+	for _, farm := range e.FarmIDs() {
+		sections, after, ok := f.farmMoved(farm)
+		if ok {
+			out = append(out, live.CountsChanged(farm, e.Date, sections, after))
+		}
 	}
-	return []live.Event{live.CountsChanged(e.FarmID, e.Date, f.birds.sections, *after)}
+	return out
+}
+
+// farmMoved is the sections of farm a change moved (the codes, in row order,
+// once each) and the farm's birds at the end of today after the change; ok is
+// false when it moved none.
+func (f rowFigures) farmMoved(farm uuid.UUID) (sections []string, after httpx.SexPair[int], ok bool) {
+	var move calc.PerSex[int]
+	for _, p := range f.birds.pairs {
+		if f.sectionFarm[p.SectionID] != farm {
+			continue
+		}
+		ok = true
+		code := f.birds.codes[p.SectionID]
+		if !slices.Contains(sections, code) {
+			sections = append(sections, code)
+		}
+		if p.Sex == dbq.SexM {
+			move.M += f.birds.delta[p]
+		} else {
+			move.F += f.birds.delta[p]
+		}
+	}
+	base := f.farms[farm]
+	return sections, httpx.SexPair[int]{F: base.F + move.F, M: base.M + move.M}, ok
 }
 
 func countOf(p calc.PerSex[int], sex dbq.Sex) int {

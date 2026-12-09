@@ -26,6 +26,7 @@ type Negative struct {
 	FirstAliveEnd int       // the count at the end of FirstDate (< 0)
 	LastDate      timex.Day // the last negative day: today while still negative
 	MinAliveEnd   int       // the lowest count over the negative days (< 0)
+	MinDate       timex.Day // the day of MinAliveEnd, the earliest on a tie
 	TodayAliveEnd *int      // the count at the end of today when today is negative, else nil
 }
 
@@ -71,6 +72,7 @@ func CheckCounts(ctx context.Context, db dbq.DBTX, affected []SectionSex, from, 
 			FirstAliveEnd: int(r.FirstAliveEnd),
 			LastDate:      r.LastNegativeDate,
 			MinAliveEnd:   int(r.MinAliveEnd),
+			MinDate:       r.MinNegativeDate,
 		}
 		if r.NegativeToday {
 			v := int(r.TodayAliveEnd)
@@ -79,4 +81,14 @@ func CheckCounts(ctx context.Context, db dbq.DBTX, affected []SectionSex, from, 
 		out = append(out, n)
 	}
 	return out, nil
+}
+
+// SoldOn is the birds sold from one (section, sex) on one day: Σ −qty of the
+// live sale rows of that pair on that day (M7-D4; the Vânzare form reads it).
+func SoldOn(ctx context.Context, db dbq.DBTX, sectionID uuid.UUID, sex dbq.Sex, day timex.Day) (int, error) {
+	n, err := dbq.New(db).LedgerSoldOn(ctx, dbq.LedgerSoldOnParams{SectionID: sectionID, Sex: sex, Day: day})
+	if err != nil {
+		return 0, fmt.Errorf("ledger: sold on %s: %w", day, err)
+	}
+	return int(n), nil
 }

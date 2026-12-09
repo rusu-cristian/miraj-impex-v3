@@ -642,7 +642,10 @@ func TestCountRefusals(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p := dailyPlan{Pairs: map[ledger.SectionSex]dailyPair{key: {Path: "sections[0].M", Code: "H6.2", Sex: dbq.SexM, Removals: tc.removals}}}
-			got, banner := countRefusals(p, []ledger.Negative{neg}, today, messages.ActionSave)
+			got, banner, err := countRefusals(context.Background(), p, []ledger.Negative{neg}, today, messages.ActionSave, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if len(got) != 1 || got[0].Field != tc.field || got[0].Message != tc.message || dailyJSONString(got[0].Max) != dailyJSONString(tc.max) ||
 				banner != "Salvarea ar lăsa H6.2 cu −3 cocoși azi, 18.11.2026. Nicio secțiune nu poate scădea sub 0." {
 				t.Errorf("got %+v %q", got, banner)
@@ -653,8 +656,9 @@ func TestCountRefusals(t *testing.T) {
 
 func dailyMax(i int) *int { return &i }
 
-// T5 criterion 6: a save with a key, bird values and eggs is at most 14
-// statements besides begin and commit.
+// T5 criterion 6: a save with a key, bird values and eggs is at most 17
+// statements besides begin and commit (14 before M7; M7 D2 adds the three
+// ReconcileCycles reads).
 func TestCreateDailyStatements(t *testing.T) {
 	f := newDailyFixture(t)
 	var log statementLog
@@ -689,10 +693,11 @@ func TestCreateDailyStatements(t *testing.T) {
 	got := slices.DeleteFunc(log.take(), func(n string) bool { return n == "?" })
 	want := []string{
 		"GetReplay", "LockFarm", "EntryIDByClientRequest", "DailySaveSlots", "CalcDeathsWindow", "InsertEntry",
-		"DailyInsertBirdEvents", "DailyInsertEggProduction", "NegativeCounts", "CalcFarmSexDay", "InsertAuditLog",
-		"EmitLiveEvent", "EmitLiveEvent", "InsertReplay",
+		"DailyInsertBirdEvents", "DailyInsertEggProduction", "NegativeCounts",
+		"LedgerFarmCycles", "LedgerFarmAliveBefore", "LedgerFarmDays", // M7 D2: ReconcileCycles reads on every bird save
+		"CalcFarmSexDay", "InsertAuditLog", "EmitLiveEvent", "EmitLiveEvent", "InsertReplay",
 	}
-	if !slices.Equal(got, want) || len(got) > 14 {
+	if !slices.Equal(got, want) || len(got) > 17 {
 		t.Errorf("statements %q,\nwant %q", got, want)
 	}
 }

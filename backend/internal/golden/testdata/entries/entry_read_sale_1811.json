@@ -1,0 +1,60 @@
+{
+  "entry": {
+    "id": "<entry:hirbovat/sale/2026-11-18>",
+    "kind": "sale",
+    "version": "2026-11-18T11:16:00.000000Z",
+    "farm": {
+      "id": "<farm:hirbovat>",
+      "name": "Hîrbovăț"
+    },
+    "date": "2026-11-18",
+    "sapt": 59,
+    "ageDays": 407,
+    "author": {
+      "name": "Ion Rusu"
+    },
+    "createdAt": "2026-11-18T13:16:00+02:00",
+    "source": "manual",
+    "corrected": null
+  },
+  "values": {
+    "farmId": "<farm:hirbovat>",
+    "date": "2026-11-18",
+    "buyer": null,
+    "note": null,
+    "rows": [
+      {
+        "sectionId": "<section:hirbovat/H6.1>",
+        "F": 676,
+        "M": 201
+      },
+      {
+        "sectionId": "<section:hirbovat/H6.2>",
+        "F": 1155,
+        "M": 88
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "<section:hirbovat/H6.1>",
+      "code": "H6.1",
+      "hallCode": "H6",
+      "retired": false
+    },
+    {
+      "id": "<section:hirbovat/H6.2>",
+      "code": "H6.2",
+      "hallCode": "H6",
+      "retired": false
+    }
+  ],
+  "actions": {
+    "edit": false,
+    "correct": true,
+    "delete": true,
+    "undo": false,
+    "restore": false
+  },
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

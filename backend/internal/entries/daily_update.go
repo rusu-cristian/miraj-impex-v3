@@ -191,7 +191,10 @@ func planDailyUpdate(ctx context.Context, tx *ChangeTx, req DailyUpdateRequest) 
 			return Saved{}, err
 		}
 		if len(bad) > 0 {
-			refusals, banner = countRefusals(plan, bad, tx.Today, action)
+			refusals, banner, err = countRefusals(ctx, plan, bad, tx.Today, action, &loweredInflow{tx: tx, farm: st.FarmName})
+			if err != nil {
+				return Saved{}, err
+			}
 			for i := range refusals {
 				refusals[i] = valuesPath(refusals[i])
 			}
@@ -206,9 +209,21 @@ func planDailyUpdate(ctx context.Context, tx *ChangeTx, req DailyUpdateRequest) 
 			banner = r.Banner
 		}
 	}
+	var cycles []ledger.CycleChange
+	if len(f.birds.pairs) > 0 { // M7-D3: the cycles the moved birds change
+		changes, cycleRefusals, err := tx.Reconcile(ctx, e.FarmIDs(), e.Date, action)
+		if err != nil {
+			return Saved{}, err
+		}
+		if len(cycleRefusals) > 0 && banner == "" {
+			banner = cycleRefusals[0].Message
+		}
+		refusals = append(refusals, cycleRefusals...)
+		cycles = changes
+	}
 	if tx.DryRun {
 		return preview(CorrectionPreview{
-			Effects: moveEffects(f, e.Date, st.FarmName, signedSums(stored.Rows.BirdEvents), signedSums(newRows.BirdEvents)),
+			Effects: append(moveEffects(f, e.Date, st.FarmName, signedSums(stored.Rows.BirdEvents), signedSums(newRows.BirdEvents)), cycleLines(cycles)...),
 			Alive:   f.previewAlive(e.Date, tx.Today), CheckedDays: f.checkedDays(e.Date, tx.Today),
 			Refusals: refusals, Warnings: warnings,
 		})

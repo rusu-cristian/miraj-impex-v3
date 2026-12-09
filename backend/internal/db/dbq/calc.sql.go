@@ -474,8 +474,22 @@ func (q *Queries) CalcEmptySince(ctx context.Context, arg CalcEmptySinceParams) 
 }
 
 const calcFarmBase = `-- name: CalcFarmBase :one
-select coalesce(sum(e.qty) filter (where e.sex = 'F'), 0)::integer as base_f,
-       coalesce(sum(e.qty) filter (where e.sex = 'M'), 0)::integer as base_m
+select (coalesce(sum(e.qty) filter (where e.sex = 'F'), 0)
+        + (select coalesce(sum(ob.qty) filter (where ob.sex = 'F'), 0)
+           from bird_event ob
+           join entry oe on oe.id = ob.entry_id
+           where ob.farm_id = $1::uuid
+             and ob.deleted_at is null
+             and oe.deleted_at is null
+             and ob.date < $2::date))::integer as base_f,
+       (coalesce(sum(e.qty) filter (where e.sex = 'M'), 0)
+        + (select coalesce(sum(ob.qty) filter (where ob.sex = 'M'), 0)
+           from bird_event ob
+           join entry oe on oe.id = ob.entry_id
+           where ob.farm_id = $1::uuid
+             and ob.deleted_at is null
+             and oe.deleted_at is null
+             and ob.date < $2::date))::integer as base_m
 from v_bird_event e
 join entry n on n.id = e.entry_id
 left join section ps on ps.id = e.peer_section_id
@@ -501,8 +515,9 @@ type CalcFarmBaseRow struct {
 // The base of §5.5 at farm scope over [from_day, to_day]: placements plus transfers in whose peer section is in
 // another farm. A transfer row without a peer section (migration rows may have none) takes the source farm of
 // its transfer entry, and counts as inside the farm in any other entry. Adjustments are never part of the base.
-// ReportsCostInputs (reports.sql, lateral b) repeats this sum per cycle in its batch: change both together
-// (TestCostInputsMatchCalc checks they agree).
+// The opening balance (M7-D11) is the birds alive at the end of the day before from_day (the cycle start): the
+// sum of the farm's live deltas before it. ReportsCostInputs (reports.sql, lateral b) repeats this sum per cycle
+// in its batch: change both together (TestCostInputsMatchCalc checks they agree).
 func (q *Queries) CalcFarmBase(ctx context.Context, arg CalcFarmBaseParams) (CalcFarmBaseRow, error) {
 	row := q.db.QueryRow(ctx, calcFarmBase, arg.FarmID, arg.FromDay, arg.ToDay)
 	var i CalcFarmBaseRow

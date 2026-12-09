@@ -2,12 +2,14 @@ package messages
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/shopspring/decimal"
 
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db/dbq"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/timex"
 )
 
@@ -972,4 +974,254 @@ func TestM6Plurals(t *testing.T) {
 			t.Errorf("got %q, want %q", tc.got, tc.want)
 		}
 	}
+}
+
+// TestM7Strings asserts each M7 copy function against its example (T1 criterion 1).
+// Thousands are U+202F and minus is U+2212, written as escapes.
+func TestM7Strings(t *testing.T) {
+	d28 := mustDay(t, "2026-02-28")
+	d18 := mustDay(t, "2026-11-18")
+	d14 := mustDay(t, "2026-11-14")
+	d16 := mustDay(t, "2026-11-16")
+	rusu := "Ion Rusu"
+	ross := "Ross 308 ouat"
+	at1030 := time.Date(2026, 11, 18, 10, 30, 0, 0, timex.Chisinau)
+	at1316 := time.Date(2026, 11, 18, 13, 16, 0, 0, timex.Chisinau)
+	for _, tc := range []struct {
+		name string
+		got  string
+		want string
+	}{
+		// Transfer and sale refusals (§6.1, S9, S10).
+		{"TransferOverAlive board", TransferOverAlive("H2", "F", 4500, 4383, "Telița", d28),
+			"H2: 4 500 depășește cele 4 383 găini în viață la Telița pe 28.02.2026. Introdu cel mult 4 383."},
+		{"TransferOverAlive cocoși 1", TransferOverAlive("H2", "M", 2, 1, "Telița", d28),
+			"H2: 2 depășește cel 1 cocoș în viață la Telița pe 28.02.2026. Introdu cel mult 1."},
+		{"TransferOverAlive găină 1", TransferOverAlive("H2", "F", 2, 1, "Telița", d28),
+			"H2: 2 depășește cea 1 găină în viață la Telița pe 28.02.2026. Introdu cel mult 1."},
+		{"TransferRefused board", TransferRefused("Telița", "H2", "F", -117, d28),
+			"Transfer refuzat: Telița › H2 ar ajunge la ♀ −117 pe 28.02.2026. Nicio secțiune nu poate scădea sub 0."},
+		{"TransferRefused thousands", TransferRefused("Telița", "H2", "F", -1117, d28),
+			"Transfer refuzat: Telița › H2 ar ajunge la ♀ −1 117 pe 28.02.2026. Nicio secțiune nu poate scădea sub 0."},
+		{"SaleOverAlive board", SaleOverAlive("H6.2", "M", 98, 93, d18),
+			"H6.2: 98 depășește cei 93 cocoși în viață pe 18.11.2026. Introdu cel mult 93."},
+		{"SaleOverAlive cocoș 1", SaleOverAlive("H6.2", "M", 4, 1, d18),
+			"H6.2: 4 depășește cel 1 cocoș în viață pe 18.11.2026. Introdu cel mult 1."},
+		{"SaleRefused board", SaleRefused("Hîrbovăț", "H6.2", "M", -5, d18),
+			"Vânzare refuzată: Hîrbovăț › H6.2 ar ajunge la ♂ −5 pe 18.11.2026. Nicio secțiune nu poate scădea sub 0."},
+		{"NegativeBannerSale today", NegativeBannerSale(ActionCorrection, "Hîrbovăț", "H7.2", "F", -2, d14, d18, d18),
+			"Corecția ar lăsa Hîrbovăț H7.2 cu −2 găini de pe 14.11.2026 până azi: vânzarea din 14.11.2026 a golit secțiunea. Nicio secțiune nu poate scădea sub 0."},
+		{"NegativeBannerSale earlier last", NegativeBannerSale(ActionCorrection, "Hîrbovăț", "H7.2", "F", -2, d14, d16, d18),
+			"Corecția ar lăsa Hîrbovăț H7.2 cu −2 găini de pe 14.11.2026 până pe 16.11.2026: vânzarea din 14.11.2026 a golit secțiunea. Nicio secțiune nu poate scădea sub 0."},
+		{"InflowBoundSale", InflowBoundSale("H7.2", "F", 4381, d14, 2691, 4383),
+			"H7.2 ♀ 4 381: vânzarea din 14.11.2026 a scos 2 691 găini din H7.2. Scrie cel puțin 4 383."},
+		{"InflowBoundSale cocoș 1", InflowBoundSale("H7.2", "M", 2, d14, 1, 3),
+			"H7.2 ♂ 2: vânzarea din 14.11.2026 a scos 1 cocoș din H7.2. Scrie cel puțin 3."},
+		{"TransferPickHint", TransferPickHint(), "Alege Din, În și câte păsări muți."},
+		{"SaleNothing", SaleNothing(), "Scrie câte vinzi"},
+		{"SaleConfirmTitle", SaleConfirmTitle("Hîrbovăț"), "Înregistrează vânzarea și închide ciclul la Hîrbovăț"},
+		{"SaleConfirmBody", SaleConfirmBody("Hîrbovăț", d18, 12561, 794),
+			"Vinzi toate păsările din Hîrbovăț pe 18.11.2026: ♀ 12 561 · ♂ 794. Ferma ajunge la 0 păsări și ciclul ei se închide."},
+		{"OtherSeriesAtFarm 400", OtherSeriesAtFarm("Telița", 400, "Seria 2027"),
+			"Telița are încă 400 de păsări din Seria 2027. Mută-le sau vinde-le înainte, sau începe un ciclu nou manual."},
+		{"OtherSeriesAtFarm 1", OtherSeriesAtFarm("Telița", 1, "Seria 2027"),
+			"Telița are încă 1 pasăre din Seria 2027. Mută-le sau vinde-le înainte, sau începe un ciclu nou manual."},
+		{"OtherSeriesAtFarm 20", OtherSeriesAtFarm("Telița", 20, "Seria 2027"),
+			"Telița are încă 20 de păsări din Seria 2027. Mută-le sau vinde-le înainte, sau începe un ciclu nou manual."},
+		// Effect lines (S9, S10).
+		{"EffectCycleClosed", EffectCycleClosed("Telița", 21), "Ciclu închis la Telița, sapt. 21"},
+		{"EffectFarmToZero", EffectFarmToZero(), "ferma ajunge la 0 păsări"},
+		{"EffectCycleContinues", EffectCycleContinues("Hîrbovăț", 59), "Ciclul la Hîrbovăț continuă, sapt. 59"},
+		{"EffectRemaining", EffectRemaining(12086, 789), "rămân ♀ 12 086 · ♂ 789"},
+		{"EffectCycleNew", EffectCycleNew("Telița", 59), "Ciclu nou la Telița, sapt. 59"},
+		{"EffectFarmWasEmpty", EffectFarmWasEmpty(), "ferma e goală"},
+		{"EffectCycleReopened", EffectCycleReopened("Telița", 21), "Ciclu redeschis la Telița, sapt. 21"},
+		{"EffectFarmNotZero", EffectFarmNotZero(), "ferma nu mai ajunge la 0 păsări"},
+		{"EffectCycleRemoved", EffectCycleRemoved("Telița", 59), "Ciclu anulat la Telița, sapt. 59"},
+		{"EffectFarmStaysEmpty", EffectFarmStaysEmpty(), "ferma rămâne goală"},
+		// Toasts and hints.
+		{"TransferSaved board", TransferSaved(4383, 0, "Telița H2", "Hîrbovăț H7.2", "ciclul Telița închis"),
+			"Transfer salvat · ♀ 4 383 · Telița H2 → Hîrbovăț H7.2 · ciclul Telița închis"},
+		{"TransferSaved with note", TransferSaved(475, 5, "Hîrbovăț H6.2", "Telița H1", "ciclu nou la Telița"),
+			"Transfer salvat · ♀ 475 · ♂ 5 · Hîrbovăț H6.2 → Telița H1 · ciclu nou la Telița"},
+		{"TransferSaved within farm", TransferSaved(0, 19, "Hîrbovăț H7.2", "H7.1", ""),
+			"Transfer salvat · ♂ 19 · Hîrbovăț H7.2 → H7.1"},
+		{"TransferNoteClosed", TransferNoteClosed("Telița"), "ciclul Telița închis"},
+		{"TransferNoteNew", TransferNoteNew("Telița"), "ciclu nou la Telița"},
+		{"SaleSaved board continues", SaleSaved(1831, 289, "Hîrbovăț", false),
+			"Vânzare înregistrată · ♀ 1 831 · ♂ 289 · Hîrbovăț · ciclul continuă"},
+		{"SaleSaved closed", SaleSaved(1831, 289, "Hîrbovăț", true),
+			"Vânzare înregistrată · ♀ 1 831 · ♂ 289 · Hîrbovăț · ciclul închis"},
+		{"SaleSaved sex 0 omitted", SaleSaved(0, 289, "Hîrbovăț", false),
+			"Vânzare înregistrată · ♂ 289 · Hîrbovăț · ciclul continuă"},
+		{"SaleFarmHint board", SaleFarmHint(dbq.FarmTypeLaying, 6, 4, 12561, 794),
+			"ouat · 6 secțiuni · 4 cu păsări · în viață ♀ 12 561 · ♂ 794"},
+		{"SaleFarmHint all sections", SaleFarmHint(dbq.FarmTypeLaying, 6, 6, 23625, 1924),
+			"ouat · 6 secțiuni · toate cu păsări · în viață ♀ 23 625 · ♂ 1 924"},
+		{"SaleFarmHint growth one section", SaleFarmHint(dbq.FarmTypeGrowth, 1, 1, 5, 5),
+			"creștere · 1 secțiune · toate cu păsări · în viață ♀ 5 · ♂ 5"},
+		// Change keys and labels.
+		{"AuditKeyTransfer hens", AuditKeyTransfer("H2", "H7.2", "F"), "H2 → H7.2 · găini mutate"},
+		{"AuditKeyTransfer roosters", AuditKeyTransfer("H2", "H7.2", "M"), "H2 → H7.2 · cocoși mutați"},
+		{"AuditKeySale hens", AuditKeySale("H6.1", "F"), "H6.1 · găini vândute"},
+		{"AuditKeySale roosters", AuditKeySale("H6.1", "M"), "H6.1 · cocoși vânduți"},
+		{"AuditKeyBuyer", AuditKeyBuyer(), "cumpărător"},
+		{"AuditKeyNote", AuditKeyNote(), "notă"},
+		{"AuditKeyGuide", AuditKeyGuide(), "ghidul ciclului"},
+		{"TransferLabel toast", CorrectionSaved(TransferLabel("H2", "H7.2", "F"), ShownInt(4383), ShownInt(4381)),
+			"Corecție salvată · H2 → H7.2 ♀ 4 383 → 4 381"},
+		{"TransferLabel motiv", ReasonMissingChange(TransferLabel("H2", "H7.2", "F"), ShownInt(4383), ShownInt(4381)),
+			"Motiv lipsă. Scrie de ce se schimbă H2 → H7.2 ♀ din 4 383 în 4 381; fără motiv corecția nu se salvează."},
+		{"SaleLabel", SaleLabel("H6.1", "F").subject, "H6.1 ♀ vânzare"},
+		{"BuyerLabel", BuyerLabel().subject, "cumpărător"},
+		{"NoteLabel", NoteLabel().subject, "notă"},
+		// Delete, undo and restore texts.
+		{"TransferDeleteEffect author", TransferDeleteEffect(&rusu, at1030, 4383, 0, "Telița H2", "Hîrbovăț H7.2"),
+			"Se șterge transferul introdus de Ion Rusu la 10:30: ♀ 4 383 · Telița H2 → Hîrbovăț H7.2. Ștergerea rămâne în Istoric modificări."},
+		{"TransferDeleteEffect imported", TransferDeleteEffect(nil, at1030, 4383, 0, "Telița H2", "Hîrbovăț H7.2"),
+			"Se șterge transferul importat din registru: ♀ 4 383 · Telița H2 → Hîrbovăț H7.2. Ștergerea rămâne în Istoric modificări."},
+		{"SaleDeleteEffect author", SaleDeleteEffect(&rusu, at1316, -1831, -289, []string{"H6.1", "H6.2"}, "Hîrbovăț",
+			&AliveMove{Before: 12561, After: 14392}, &AliveMove{Before: 794, After: 1083}),
+			"Se șterge vânzarea introdusă de Ion Rusu la 13:16: ♀ −1 831 · ♂ −289 · H6.1, H6.2. " +
+				"Păsări în viață azi în Hîrbovăț: ♀ 12 561 → ♀ 14 392 · ♂ 794 → ♂ 1 083. Ștergerea rămâne în Istoric modificări."},
+		{"SaleDeleteEffect imported, hens only", SaleDeleteEffect(nil, at1316, -1831, 0, []string{"H6.1"}, "Hîrbovăț", nil, nil),
+			"Se șterge vânzarea importată din registru: ♀ −1 831 · ♂ 0 · H6.1. Ștergerea rămâne în Istoric modificări."},
+		{"TransferDeleted", TransferDeleted(d28, 4383, 0, "Telița H2", "Hîrbovăț H7.2"),
+			"Transfer șters · 28.02.2026 · ♀ 4 383 · Telița H2 → Hîrbovăț H7.2"},
+		{"SaleDeleted", SaleDeleted(d18, 1831, 289, "Hîrbovăț"), "Vânzare ștearsă · 18.11.2026 · ♀ 1 831 · ♂ 289 · Hîrbovăț"},
+		{"TransferUndone", TransferUndone(d28), "Transfer anulat · 28.02.2026"},
+		{"SaleUndone", SaleUndone(d18), "Vânzare anulată · 18.11.2026"},
+		{"TransferRestored", TransferRestored(d28, 4383, 0, "Telița H2", "Hîrbovăț H7.2"),
+			"Transfer restaurat · 28.02.2026 · ♀ 4 383 · Telița H2 → Hîrbovăț H7.2"},
+		{"SaleRestored", SaleRestored(d18, 1831, 289, "Hîrbovăț"), "Vânzare restaurată · 18.11.2026 · ♀ 1 831 · ♂ 289 · Hîrbovăț"},
+		// Cycles (§6.4, §7.9).
+		{"CycleReopenBlocked correction", CycleReopenBlocked(ActionCorrection, "Seria 2026", "Telița", d18),
+			"Corecția ar redeschide ciclul Seria 2026 la Telița, dar ferma are un ciclu nou din 18.11.2026. Corectează întâi ciclul nou."},
+		{"CycleReopenBlocked delete", CycleReopenBlocked(ActionDelete, "Seria 2026", "Telița", d18),
+			"Ștergerea ar redeschide ciclul Seria 2026 la Telița, dar ferma are un ciclu nou din 18.11.2026. Corectează întâi ciclul nou."},
+		{"CycleReopenBlocked restore", CycleReopenBlocked(ActionRestore, "Seria 2026", "Telița", d18),
+			"Restaurarea ar redeschide ciclul Seria 2026 la Telița, dar ferma are un ciclu nou din 18.11.2026. Corectează întâi ciclul nou."},
+		{"CycleReopenBlocked save", CycleReopenBlocked(ActionSave, "Seria 2026", "Telița", d18),
+			"Salvarea ar redeschide ciclul Seria 2026 la Telița, dar ferma are un ciclu nou din 18.11.2026. Corectează întâi ciclul nou."},
+		{"CycleOverlap save", CycleOverlap(ActionSave),
+			"Salvarea ar suprapune două cicluri ale fermei. Corectează întâi ciclul următor."},
+		{"CycleOverlap correction", CycleOverlap(ActionCorrection),
+			"Corecția ar suprapune două cicluri ale fermei. Corectează întâi ciclul următor."},
+		{"CycleOverlap delete", CycleOverlap(ActionDelete),
+			"Ștergerea ar suprapune două cicluri ale fermei. Corectează întâi ciclul următor."},
+		{"CycleOverlap restore", CycleOverlap(ActionRestore),
+			"Restaurarea ar suprapune două cicluri ale fermei. Corectează întâi ciclul următor."},
+		{"CycleStartTooEarly", CycleStartTooEarly(d18),
+			"Ciclul nou poate începe cel mai devreme pe 18.11.2026, după ultima înregistrare a ciclului curent."},
+		{"CycleCloseNote", CycleCloseNote(59, d18),
+			"Ciclul curent (sapt. 59) se închide pe 18.11.2026. Săptămâna rămâne cea de vârstă a păsărilor."},
+		{"CycleNewLine", CycleNewLine("Telița", "Seria 2027", 7, d18), "Ciclu nou la Telița · Seria 2027 · sapt. 7 de la 18.11.2026"},
+		{"CycleNewHint", CycleNewHint(59, d18), "SAPT 59 · ciclu nou din 18.11.2026"},
+		{"CycleNewToast guide", CycleNewToast("Hîrbovăț", "Seria 2026", 59, d18, &ross),
+			"Ciclu nou la Hîrbovăț · Seria 2026 · sapt. 59 de la 18.11.2026 · ghid Ross 308 ouat."},
+		{"CycleNewToast no guide", CycleNewToast("Hîrbovăț", "Seria 2026", 59, d18, nil),
+			"Ciclu nou la Hîrbovăț · Seria 2026 · sapt. 59 de la 18.11.2026 · fără ghid."},
+		{"SeriesHasOpenCycle", SeriesHasOpenCycle("Seria 2027", "Telița"), "Seria 2027 are deja un ciclu deschis la Telița."},
+		{"CycleReasonMissing", CycleReasonMissing(),
+			"Motiv lipsă. Scrie de ce începi un ciclu nou; fără motiv ciclul nu se începe."},
+		{"GuideWrongType", GuideWrongType(ross, dbq.FarmTypeLaying, "Telița", dbq.FarmTypeGrowth),
+			"Ghidul „Ross 308 ouat” este pentru ouat. Ferma Telița este de creștere. Alege un ghid de creștere sau schimbă tipul."},
+		{"GuideOnlyOpenCycle", GuideOnlyOpenCycle(), "Ghidul se schimbă doar pentru ciclul deschis."},
+		{"GuideChanged guide", GuideChanged("Hîrbovăț", "Seria 2026", &ross), "Ghid schimbat · Hîrbovăț · Seria 2026 · Ross 308 ouat"},
+		{"GuideChanged no guide", GuideChanged("Hîrbovăț", "Seria 2026", nil), "Ghid schimbat · Hîrbovăț · Seria 2026 · fără ghid"},
+		{"JournalCycleReopened", JournalCycleReopened("Seria 2026"), "Ciclu redeschis · Seria 2026"},
+		{"JournalCycleRemoved", JournalCycleRemoved("Seria 2026"), "Ciclu anulat · Seria 2026"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.got != tc.want {
+				t.Fatalf("got  %q\nwant %q", tc.got, tc.want)
+			}
+		})
+	}
+}
+
+// inAnyBoard reports whether a board in design/canvas/project shows want
+// (tags stripped, white space collapsed; thousands read as plain spaces).
+func inAnyBoard(t *testing.T, want string) bool {
+	t.Helper()
+	boards, err := filepath.Glob("../../../../design/canvas/project/*.dc.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want = strings.ReplaceAll(want, " ", " ")
+	for _, board := range boards {
+		b, err := os.ReadFile(board)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(boardText(string(b)), want) {
+			return true
+		}
+	}
+	return false
+}
+
+// TestM7BoardStrings checks the M7 copy that a board shows verbatim.
+func TestM7BoardStrings(t *testing.T) {
+	d18 := mustDay(t, "2026-11-18")
+	d14 := mustDay(t, "2026-11-14")
+	for _, tc := range []struct {
+		name string
+		want string
+	}{
+		{"TransferPickHint", TransferPickHint()},
+		{"SaleNothing", SaleNothing()},
+		{"SaleConfirmTitle", SaleConfirmTitle("Hîrbovăț")},
+		// The boards wrap each sex sign and its count in markup (a hidden
+		// "găini" word, a "·" in its own span), so these check the visible
+		// text around the counts.
+		{"SaleConfirmBody", "Vinzi toate păsările din Hîrbovăț pe 18.11.2026:"},
+		{"SaleConfirmBody end", "Ferma ajunge la 0 păsări și ciclul ei se închide."},
+		{"SaleRefused", SaleRefused("Hîrbovăț", "H6.2", "M", -5, d18)},
+		{"NegativeBannerSale", NegativeBannerSale(ActionCorrection, "Hîrbovăț", "H7.2", "F", -2, d14, d18, d18)},
+		{"EffectCycleContinues", EffectCycleContinues("Hîrbovăț", 59)},
+		{"EffectFarmToZero", EffectFarmToZero()},
+		{"EffectCycleNew", EffectCycleNew("Telița", 59)},
+		{"TransferSaved", "· Telița H2 → Hîrbovăț H7.2 · ciclul Telița închis"},
+		{"SaleSaved", "· Hîrbovăț · ciclul continuă"},
+		{"SaleFarmHint", "ouat · 6 secțiuni · 4 cu păsări · în viață"},
+		{"CycleNewHint", CycleNewHint(59, d18)},
+		{"CycleCloseNote", CycleCloseNote(59, d18)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if !inAnyBoard(t, tc.want) {
+				t.Errorf("%q is not on any board in design/canvas/project", tc.want)
+			}
+		})
+	}
+}
+
+// TestM7Plurals: the agreement of a bird count with its noun (1, 20, 93) and
+// the "cel/cea/cei/cele" article of a count alive.
+func TestM7Plurals(t *testing.T) {
+	const serie = " din Seria 2027. Mută-le sau vinde-le înainte, sau începe un ciclu nou manual."
+	for _, tc := range []struct{ got, want string }{
+		{OtherSeriesAtFarm("Telița", 1, "Seria 2027"), "Telița are încă 1 pasăre" + serie},
+		{OtherSeriesAtFarm("Telița", 20, "Seria 2027"), "Telița are încă 20 de păsări" + serie},
+		{OtherSeriesAtFarm("Telița", 93, "Seria 2027"), "Telița are încă 93 de păsări" + serie},
+		{OtherSeriesAtFarm("Telița", 101, "Seria 2027"), "Telița are încă 101 păsări" + serie},
+		{TransferOverAlive("H2", "F", 2, 1, "Telița", mustDay(t, "2026-02-28")), "H2: 2 depășește cea 1 găină în viață la Telița pe 28.02.2026. Introdu cel mult 1."},
+		{SaleOverAlive("H6.2", "M", 4, 1, mustDay(t, "2026-11-18")), "H6.2: 4 depășește cel 1 cocoș în viață pe 18.11.2026. Introdu cel mult 1."},
+		{SaleOverAlive("H6.2", "M", 98, 93, mustDay(t, "2026-11-18")), "H6.2: 98 depășește cei 93 cocoși în viață pe 18.11.2026. Introdu cel mult 93."},
+		{SaleOverAlive("H6.2", "F", 5, 4283, mustDay(t, "2026-11-18")), "H6.2: 5 depășește cele 4 283 găini în viață pe 18.11.2026. Introdu cel mult 4 283."},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("got %q, want %q", tc.got, tc.want)
+		}
+	}
+}
+
+// TestM7FarmTypePanics: a farm or guide type outside the enum is a programming error.
+func TestM7FarmTypePanics(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Fatal("farmTypeWord did not panic on an unknown type")
+		}
+	}()
+	_ = farmTypeWord(dbq.FarmType("bogus"))
 }

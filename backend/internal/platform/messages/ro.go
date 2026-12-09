@@ -12,6 +12,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
+	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/db/dbq"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/fmtx"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/num"
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/timex"
@@ -1604,6 +1605,463 @@ func JournalCycleStart(series string) string { return "Ciclu început · " + ser
 // JournalCycleEnd is the Jurnal row of a cycle's end: "Ciclu încheiat ·
 // Seria 2026". (proposed)
 func JournalCycleEnd(series string) string { return "Ciclu încheiat · " + series }
+
+// Transfer and Vânzare, cycles and their copy (SPEC §6.1, §6.4–§6.6, §6.15,
+// §7.9; M7 T1). A string marked "(proposed)" has no board or SPEC text yet.
+
+// TransferOverAlive is the §6.1 field message of a transfer typed above the
+// birds alive in the source section on the day: "H2: 4 500 depășește cele
+// 4 383 găini în viață la Telița pe 28.02.2026. Introdu cel mult 4 383."
+func TransferOverAlive[S ~string](section string, sex S, typed, alive int, farm string, day timex.Day) string {
+	return section + ": " + fmtx.Int(int64(typed)) + " depășește " + aliveArticle(alive, sex) + " în viață la " +
+		farm + " pe " + fmtx.Day(day) + ". Introdu cel mult " + fmtx.Int(int64(alive)) + "."
+}
+
+// TransferRefused is the Transfer banner (error.message) of a transfer that
+// would take the source section below 0: "Transfer refuzat: Telița › H2 ar
+// ajunge la ♀ −117 pe 28.02.2026. Nicio secțiune nu poate scădea sub 0."
+func TransferRefused[S ~string](farm, section string, sex S, aliveEnd int, day timex.Day) string {
+	return refusedBanner("Transfer refuzat", farm, section, sex, aliveEnd, day)
+}
+
+// SaleOverAlive is the Vânzare field message of a sale typed above the birds
+// alive in the section on the day: "H6.2: 98 depășește cei 93 cocoși în viață
+// pe 18.11.2026. Introdu cel mult 93." and "H6.2: 4 depășește cel 1 cocoș în
+// viață pe 18.11.2026. Introdu cel mult 1."
+func SaleOverAlive[S ~string](section string, sex S, typed, alive int, day timex.Day) string {
+	return section + ": " + fmtx.Int(int64(typed)) + " depășește " + aliveArticle(alive, sex) + " în viață pe " +
+		fmtx.Day(day) + ". Introdu cel mult " + fmtx.Int(int64(alive)) + "."
+}
+
+// SaleRefused is the Vânzare banner (error.message) of a sale that would take
+// the section below 0: "Vânzare refuzată: Hîrbovăț › H6.2 ar ajunge la ♂ −5 pe
+// 18.11.2026. Nicio secțiune nu poate scădea sub 0."
+func SaleRefused[S ~string](farm, section string, sex S, aliveEnd int, day timex.Day) string {
+	return refusedBanner("Vânzare refuzată", farm, section, sex, aliveEnd, day)
+}
+
+// refusedBanner is the banner of a refused transfer or sale; head names the kind.
+func refusedBanner[S ~string](head, farm, section string, sex S, aliveEnd int, day timex.Day) string {
+	return head + ": " + farm + " › " + section + " ar ajunge la " + sexSign(sex) + " " + signedInt(aliveEnd) +
+		" pe " + fmtx.Day(day) + ". Nicio secțiune nu poate scădea sub 0."
+}
+
+// TransferPickHint is the Transfer form's hint on the sections and count:
+// "Alege Din, În și câte păsări muți." (proposed, §6.5 T1)
+func TransferPickHint() string { return "Alege Din, În și câte păsări muți." }
+
+// SaleNothing is the refusal of a sale with no count typed: "Scrie câte vinzi"
+// (§6.6, verbatim).
+func SaleNothing() string { return "Scrie câte vinzi" }
+
+// SaleConfirmTitle is the Dialog title of a sale that empties the farm:
+// "Înregistrează vânzarea și închide ciclul la Hîrbovăț".
+func SaleConfirmTitle(farm string) string {
+	return "Înregistrează vânzarea și închide ciclul la " + farm
+}
+
+// SaleConfirmBody is the Dialog body of a sale that empties the farm; f and m
+// are the birds the sale takes out, all the farm's birds that day: "Vinzi toate
+// păsările din Hîrbovăț pe 18.11.2026: ♀ 12 561 · ♂ 794. Ferma ajunge la 0
+// păsări și ciclul ei se închide."
+func SaleConfirmBody(farm string, day timex.Day, f, m int) string {
+	return "Vinzi toate păsările din " + farm + " pe " + fmtx.Day(day) + ": " + aliveList(&f, &m) +
+		". Ferma ajunge la 0 păsări și ciclul ei se închide."
+}
+
+// OtherSeriesAtFarm is the C2 refusal of a transfer in of birds of another
+// series than the farm's open cycle, into a farm that still holds n birds
+// (§6.3 C2, §6.4): "Telița are încă 400 de păsări din Seria 2027. Mută-le sau
+// vinde-le înainte, sau începe un ciclu nou manual." ("1 pasăre", "20 de
+// păsări"). (proposed)
+func OtherSeriesAtFarm(farm string, birds int, series string) string {
+	return farm + " are încă " + countGrouped(birds, "pasăre", "păsări") + " din " + series +
+		". Mută-le sau vinde-le înainte, sau începe un ciclu nou manual."
+}
+
+// NegativeBannerSale is the Corectează banner of a correction that would take
+// a section below 0 because a later sale emptied it. from is the sale's day
+// and last the last negative day. With last == today: "Corecția ar lăsa
+// Hîrbovăț H7.2 cu −2 găini de pe 14.11.2026 până azi: vânzarea din 14.11.2026
+// a golit secțiunea. Nicio secțiune nu poate scădea sub 0." Otherwise the
+// span reads "până pe 16.11.2026" (proposed).
+func NegativeBannerSale[S ~string](a CountAction, farm, section string, sex S, aliveEnd int,
+	from, last, today timex.Day) string {
+	until := "azi"
+	if last != today {
+		until = "pe " + fmtx.Day(last)
+	}
+	return a.subject() + " ar lăsa " + farm + " " + section + " cu " + birds(aliveEnd, sex) + " de pe " +
+		fmtx.Day(from) + " până " + until + ": vânzarea din " + fmtx.Day(from) +
+		" a golit secțiunea. Nicio secțiune nu poate scădea sub 0."
+}
+
+// InflowBoundSale is the Corectează field message of a transfer in lowered
+// below what a later sale took out of the section: "H7.2 ♀ 4 381: vânzarea din
+// 14.11.2026 a scos 2 691 găini din H7.2. Scrie cel puțin 4 383." sold is the
+// sale's count, written without "de" as SPEC §6.1 and the S16 board do; least
+// is the lowest value the field may hold (proposed).
+func InflowBoundSale[S ~string](section string, sex S, typed int, saleDay timex.Day, sold, least int) string {
+	return section + " " + sexSign(sex) + " " + fmtx.Int(int64(typed)) + ": vânzarea din " + fmtx.Day(saleDay) +
+		" a scos " + plainBirds(sold, sex) + " din " + section +
+		". Scrie cel puțin " + fmtx.Int(int64(least)) + "."
+}
+
+// plainBirds is a count of birds with its noun and no "de" (as SPEC §6.1 writes
+// it): "1 cocoș", "2 691 găini". It is the aliveArticle form without its article.
+func plainBirds[S ~string](n int, sex S) string {
+	if n == 1 {
+		return pick(sexIsF(sex), "1 găină", "1 cocoș")
+	}
+	return fmtx.Int(int64(n)) + " " + fmtx.SexWord(sex)
+}
+
+// EffectCycleClosed is the preview line of a cycle that closes: "Ciclu închis
+// la Telița, sapt. 21" (S9, S10).
+func EffectCycleClosed(farm string, sapt int) string {
+	return "Ciclu închis la " + farm + ", " + fmtx.WeekText(sapt)
+}
+
+// EffectFarmToZero is the preview line of a farm that reaches 0 birds: "ferma
+// ajunge la 0 păsări" (S9, S10).
+func EffectFarmToZero() string { return "ferma ajunge la 0 păsări" }
+
+// EffectCycleContinues is the preview line of a cycle that stays open: "Ciclul
+// la Hîrbovăț continuă, sapt. 59" (S9, S10).
+func EffectCycleContinues(farm string, sapt int) string {
+	return "Ciclul la " + farm + " continuă, " + fmtx.WeekText(sapt)
+}
+
+// EffectRemaining is the preview line of the birds left at the farm: "rămân ♀
+// 12 086 · ♂ 789" (S9).
+func EffectRemaining(f, m int) string { return "rămân " + aliveList(&f, &m) }
+
+// EffectCycleNew is the preview line of a cycle that opens: "Ciclu nou la
+// Telița, sapt. 59" (S9).
+func EffectCycleNew(farm string, sapt int) string {
+	return "Ciclu nou la " + farm + ", " + fmtx.WeekText(sapt)
+}
+
+// EffectFarmWasEmpty is the preview line of a farm that was empty: "ferma e
+// goală" (S9).
+func EffectFarmWasEmpty() string { return "ferma e goală" }
+
+// EffectCycleReopened is the preview line of a closed cycle that reopens: "Ciclu
+// redeschis la Telița, sapt. 21" (proposed).
+func EffectCycleReopened(farm string, sapt int) string {
+	return "Ciclu redeschis la " + farm + ", " + fmtx.WeekText(sapt)
+}
+
+// EffectFarmNotZero is the preview line of a farm that no longer reaches 0
+// birds: "ferma nu mai ajunge la 0 păsări" (proposed).
+func EffectFarmNotZero() string { return "ferma nu mai ajunge la 0 păsări" }
+
+// EffectCycleRemoved is the preview line of an auto cycle that is removed: "Ciclu
+// anulat la Telița, sapt. 59" (proposed).
+func EffectCycleRemoved(farm string, sapt int) string {
+	return "Ciclu anulat la " + farm + ", " + fmtx.WeekText(sapt)
+}
+
+// EffectFarmStaysEmpty is the preview line of a farm that stays empty: "ferma
+// rămâne goală" (proposed).
+func EffectFarmStaysEmpty() string { return "ferma rămâne goală" }
+
+// TransferSaved is the Transfer save Toast: "Transfer salvat · ♀ 4 383 · Telița
+// H2 → Hîrbovăț H7.2 · ciclul Telița închis" (S9 board). A sex with 0 is left
+// out and note "" adds nothing. The forms "Transfer salvat · ♀ 475 · ♂ 5 ·
+// Hîrbovăț H6.2 → Telița H1 · ciclu nou la Telița" and "Transfer salvat · ♂ 19
+// · Hîrbovăț H7.2 → H7.1" are (proposed).
+func TransferSaved(f, m int, from, to, note string) string {
+	return joinDot("Transfer salvat", sexCountsNonZero(f, m), from+" → "+to, note)
+}
+
+// TransferNoteClosed is the S9 SaveBar note of a transfer that closes the
+// farm's cycle: "ciclul Telița închis" (proposed).
+func TransferNoteClosed(farm string) string { return "ciclul " + farm + " închis" }
+
+// TransferNoteNew is the S9 SaveBar note of a transfer that opens a cycle:
+// "ciclu nou la Telița" (proposed).
+func TransferNoteNew(farm string) string { return "ciclu nou la " + farm }
+
+// SaleSaved is the Vânzare save Toast: "Vânzare înregistrată · ♀ 1 831 · ♂ 289
+// · Hîrbovăț · ciclul continuă" (S10 board), "… · ciclul închis" when the sale
+// closes the cycle (proposed). A sex with 0 is left out.
+func SaleSaved(f, m int, farm string, closed bool) string {
+	cycle := "ciclul continuă"
+	if closed {
+		cycle = "ciclul închis"
+	}
+	return joinDot("Vânzare înregistrată", sexCountsNonZero(f, m), farm, cycle)
+}
+
+// SaleFarmHint is the Vânzare form's farm hint, the farm type's word, its
+// sections, how many have birds and the birds alive: "ouat · 6 secțiuni · 4 cu
+// păsări · în viață ♀ 12 561 · ♂ 794" (S10), "ouat · 6 secțiuni · toate cu
+// păsări · în viață ♀ 23 625 · ♂ 1 924" when every section has birds (proposed),
+// and "creștere" for a growth farm (proposed).
+func SaleFarmHint(farmType dbq.FarmType, sections, withBirds, f, m int) string {
+	withBirdsPart := fmtx.Int(int64(withBirds)) + " cu păsări"
+	if sections > 0 && withBirds == sections {
+		withBirdsPart = "toate cu păsări"
+	}
+	return joinDot(farmTypeWord(farmType), sectionsWord(sections), withBirdsPart, "în viață "+aliveList(&f, &m))
+}
+
+// AuditKeyTransfer is the `changes[].key` of a transfer's count in one sex:
+// "H2 → H7.2 · găini mutate" or "H2 → H7.2 · cocoși mutați" (proposed).
+func AuditKeyTransfer[S ~string](from, to string, sex S) string {
+	return from + " → " + to + " · " + pick(sexIsF(sex), "găini mutate", "cocoși mutați")
+}
+
+// AuditKeySale is the `changes[].key` of a sale's count in one sex: "H6.1 ·
+// găini vândute" or "H6.1 · cocoși vânduți" (proposed).
+func AuditKeySale[S ~string](section string, sex S) string {
+	return section + " · " + pick(sexIsF(sex), "găini vândute", "cocoși vânduți")
+}
+
+// AuditKeyBuyer is the `changes[].key` of a sale's buyer: "cumpărător" (proposed).
+func AuditKeyBuyer() string { return "cumpărător" }
+
+// AuditKeyNote is the `changes[].key` of a sale's note: "notă" (proposed).
+func AuditKeyNote() string { return "notă" }
+
+// AuditKeyGuide is the `changes[].key` of a cycle's guide: "ghidul ciclului"
+// (proposed).
+func AuditKeyGuide() string { return "ghidul ciclului" }
+
+// TransferLabel is a transfer's count in one sex, the subject of its Toast and
+// Motiv: "H2 → H7.2 ♀" (proposed). Its Toast reads "Corecție salvată · H2 →
+// H7.2 ♀ 4 383 → 4 381"; its Motiv "Motiv lipsă. Scrie de ce se schimbă H2 →
+// H7.2 ♀ din 4 383 în 4 381; fără motiv corecția nu se salvează."
+func TransferLabel[S ~string](from, to string, sex S) Label {
+	s := from + " → " + to + " " + sexSign(sex)
+	return Label{subject: s, motiv: s}
+}
+
+// SaleLabel is a sale's count in one sex: "H6.1 ♀ vânzare" (proposed).
+func SaleLabel[S ~string](section string, sex S) Label {
+	s := section + " " + sexSign(sex) + " vânzare"
+	return Label{subject: s, motiv: s}
+}
+
+// BuyerLabel is a sale's buyer: "cumpărător" (proposed).
+func BuyerLabel() Label { return Label{subject: "cumpărător", motiv: "cumpărător"} }
+
+// NoteLabel is a sale's note: "notă" (proposed).
+func NoteLabel() Label { return Label{subject: "notă", motiv: "notă"} }
+
+// TransferDeleteEffect is the Transfer delete Dialog (dry-run effect): "Se
+// șterge transferul introdus de Ion Rusu la 10:30: ♀ 4 383 · Telița H2 →
+// Hîrbovăț H7.2. Ștergerea rămâne în Istoric modificări." An imported transfer
+// (author nil) reads "Se șterge transferul importat din registru: …" (proposed,
+// patterned on §6.15).
+func TransferDeleteEffect(author *string, at time.Time, f, m int, from, to string) string {
+	return "Se șterge transferul " + transferIntroduced(author, at) + ": " +
+		joinDot(sexCountsNonZero(f, m), from+" → "+to) + "." + deleteStays
+}
+
+// SaleDeleteEffect is the Vânzare delete Dialog (dry-run effect): "Se șterge
+// vânzarea introdusă de Ion Rusu la 13:16: ♀ −1 831 · ♂ −289 · H6.1, H6.2.
+// Păsări în viață azi în Hîrbovăț: ♀ 12 561 → ♀ 14 392 · ♂ 794 → ♂ 1 083.
+// Ștergerea rămâne în Istoric modificări." f and m are the sale's signed counts;
+// an imported sale (author nil) reads "… vânzarea importată din registru: …"
+// (proposed, patterned on §6.15).
+func SaleDeleteEffect(author *string, at time.Time, f, m int, sections []string, farm string,
+	aliveF, aliveM *AliveMove) string {
+	s := "Se șterge vânzarea " + saleIntroduced(author, at) + ": " +
+		joinDot(sexTotals(f, m), strings.Join(sections, ", ")) + "."
+	if moves := farmMoves(aliveF, aliveM); moves != "" {
+		s += " " + aliveNoun(aliveF, aliveM) + " în viață azi în " + farm + ": " + moves + "."
+	}
+	return s + deleteStays
+}
+
+// TransferDeleted is the Transfer delete Toast: "Transfer șters · 28.02.2026 ·
+// ♀ 4 383 · Telița H2 → Hîrbovăț H7.2" (proposed).
+func TransferDeleted(day timex.Day, f, m int, from, to string) string {
+	return joinDot("Transfer șters", fmtx.Day(day), sexCountsNonZero(f, m), from+" → "+to)
+}
+
+// SaleDeleted is the Vânzare delete Toast: "Vânzare ștearsă · 18.11.2026 · ♀ 1
+// 831 · ♂ 289 · Hîrbovăț" (proposed).
+func SaleDeleted(day timex.Day, f, m int, farm string) string {
+	return joinDot("Vânzare ștearsă", fmtx.Day(day), sexCountsNonZero(f, m), farm)
+}
+
+// TransferUndone is the Transfer undo Toast: "Transfer anulat · 28.02.2026" (proposed).
+func TransferUndone(day timex.Day) string { return "Transfer anulat · " + fmtx.Day(day) }
+
+// SaleUndone is the Vânzare undo Toast: "Vânzare anulată · 18.11.2026" (proposed).
+func SaleUndone(day timex.Day) string { return "Vânzare anulată · " + fmtx.Day(day) }
+
+// TransferRestored is the Transfer restore Toast: "Transfer restaurat · 28.02.2026
+// · ♀ 4 383 · Telița H2 → Hîrbovăț H7.2" (proposed).
+func TransferRestored(day timex.Day, f, m int, from, to string) string {
+	return joinDot("Transfer restaurat", fmtx.Day(day), sexCountsNonZero(f, m), from+" → "+to)
+}
+
+// SaleRestored is the Vânzare restore Toast: "Vânzare restaurată · 18.11.2026 ·
+// ♀ 1 831 · ♂ 289 · Hîrbovăț" (proposed).
+func SaleRestored(day timex.Day, f, m int, farm string) string {
+	return joinDot("Vânzare restaurată", fmtx.Day(day), sexCountsNonZero(f, m), farm)
+}
+
+// CycleReopenBlocked is the refusal of a write that would reopen a closed
+// cycle while the farm already has a later one (§6.4): "Corecția ar redeschide
+// ciclul Seria 2026 la Telița, dar ferma are un ciclu nou din 18.11.2026.
+// Corectează întâi ciclul nou." The subject is the action's: "Salvarea",
+// "Ștergerea" and "Restaurarea" (proposed).
+func CycleReopenBlocked(a CountAction, series, farm string, next timex.Day) string {
+	return a.subject() + " ar redeschide ciclul " + series + " la " + farm + ", dar ferma are un ciclu nou din " +
+		fmtx.Day(next) + ". Corectează întâi ciclul nou."
+}
+
+// CycleOverlap is the refusal of a write that would open a cycle running into a
+// later cycle of the farm (§6.4 step 5, ErrCycleOverlap): "Salvarea ar suprapune
+// două cicluri ale fermei. Corectează întâi ciclul următor." The subject is the
+// action's, as in CycleReopenBlocked (proposed).
+func CycleOverlap(a CountAction) string {
+	return a.subject() + " ar suprapune două cicluri ale fermei. Corectează întâi ciclul următor."
+}
+
+// CycleStartTooEarly is the 422 of a manual cycle dated before the earliest
+// allowed day (§7.9): "Ciclul nou poate începe cel mai devreme pe 18.11.2026,
+// după ultima înregistrare a ciclului curent." (proposed)
+func CycleStartTooEarly(earliest timex.Day) string {
+	return "Ciclul nou poate începe cel mai devreme pe " + fmtx.Day(earliest) +
+		", după ultima înregistrare a ciclului curent."
+}
+
+// CycleCloseNote is the note of a manual cycle that closes the open one (S4
+// board): "Ciclul curent (sapt. 59) se închide pe 18.11.2026. Săptămâna rămâne
+// cea de vârstă a păsărilor."
+func CycleCloseNote(sapt int, day timex.Day) string {
+	return "Ciclul curent (" + fmtx.WeekText(sapt) + ") se închide pe " + fmtx.Day(day) +
+		". Săptămâna rămâne cea de vârstă a păsărilor."
+}
+
+// CycleNewLine is the preview line of a manual cycle (§7.9 dry run): "Ciclu nou
+// la Telița · Seria 2027 · sapt. 7 de la 18.11.2026" (proposed).
+func CycleNewLine(farm, series string, sapt int, day timex.Day) string {
+	return "Ciclu nou la " + farm + " · " + series + " · " + fmtx.WeekText(sapt) + " de la " + fmtx.Day(day)
+}
+
+// CycleNewHint is the sub line of a manual cycle's preview (S4 board): "SAPT 59 ·
+// ciclu nou din 18.11.2026".
+func CycleNewHint(sapt int, day timex.Day) string {
+	return fmtx.WeekLabel(sapt) + " · ciclu nou din " + fmtx.Day(day)
+}
+
+// CycleNewToast is the Toast of a manual cycle: "Ciclu nou la Hîrbovăț · Seria
+// 2026 · sapt. 59 de la 18.11.2026 · ghid Ross 308 ouat." With no guide the
+// last part reads "· fără ghid." (§6.4 step 3 pattern, proposed).
+func CycleNewToast(farm, series string, sapt int, day timex.Day, guide *string) string {
+	g := "fără ghid"
+	if guide != nil {
+		g = "ghid " + *guide
+	}
+	return CycleNewLine(farm, series, sapt, day) + " · " + g + "."
+}
+
+// SeriesHasOpenCycle is the refusal of a manual cycle in a series that already
+// has an open cycle at the farm: "Seria 2027 are deja un ciclu deschis la
+// Telița." (proposed)
+func SeriesHasOpenCycle(series, farm string) string {
+	return series + " are deja un ciclu deschis la " + farm + "."
+}
+
+// CycleReasonMissing is the 400 of a manual cycle without its Motiv: "Motiv
+// lipsă. Scrie de ce începi un ciclu nou; fără motiv ciclul nu se începe."
+// (proposed)
+func CycleReasonMissing() string {
+	return "Motiv lipsă. Scrie de ce începi un ciclu nou; fără motiv ciclul nu se începe."
+}
+
+// GuideWrongType is the C5 refusal of a guide of the other farm type (§6.4):
+// "Ghidul „Ross 308 ouat” este pentru ouat. Ferma Telița este de creștere.
+// Alege un ghid de creștere sau schimbă tipul."
+func GuideWrongType(guide string, guideType dbq.FarmType, farm string, farmType dbq.FarmType) string {
+	return "Ghidul „" + guide + "” este pentru " + farmTypeWord(guideType) + ". Ferma " + farm + " este de " +
+		farmTypeWord(farmType) + ". Alege un ghid de " + farmTypeWord(farmType) + " sau schimbă tipul."
+}
+
+// GuideOnlyOpenCycle is the 422 of a guide change on a closed cycle: "Ghidul se
+// schimbă doar pentru ciclul deschis." (proposed)
+func GuideOnlyOpenCycle() string { return "Ghidul se schimbă doar pentru ciclul deschis." }
+
+// GuideChanged is the Toast and audit summary of a guide change: "Ghid schimbat
+// · Hîrbovăț · Seria 2026 · Ross 308 ouat", "… · fără ghid" without a guide
+// (proposed).
+func GuideChanged(farm, series string, guide *string) string {
+	g := "fără ghid"
+	if guide != nil {
+		g = *guide
+	}
+	return joinDot("Ghid schimbat", farm, series, g)
+}
+
+// JournalCycleReopened is the Jurnal row of a reopened cycle: "Ciclu redeschis
+// · Seria 2026" (proposed).
+func JournalCycleReopened(series string) string { return "Ciclu redeschis · " + series }
+
+// JournalCycleRemoved is the Jurnal row of a removed cycle: "Ciclu anulat ·
+// Seria 2026" (proposed).
+func JournalCycleRemoved(series string) string { return "Ciclu anulat · " + series }
+
+// transferIntroduced names who entered a transfer and when, or that it was
+// imported from the register.
+func transferIntroduced(author *string, at time.Time) string {
+	if author == nil {
+		return "importat din registru"
+	}
+	return "introdus de " + *author + " la " + fmtx.TimeOfDay(at)
+}
+
+// saleIntroduced is transferIntroduced for a sale ("vânzarea … introdusă").
+func saleIntroduced(author *string, at time.Time) string {
+	if author == nil {
+		return "importată din registru"
+	}
+	return "introdusă de " + *author + " la " + fmtx.TimeOfDay(at)
+}
+
+// sexCountsNonZero is the unsigned counts of a transfer or sale, a sex with 0
+// left out: "♀ 4 383 · ♂ 5".
+func sexCountsNonZero(f, m int) string {
+	var parts []string
+	if f != 0 {
+		parts = append(parts, LeafHens()+" "+fmtx.Int(int64(f)))
+	}
+	if m != 0 {
+		parts = append(parts, LeafRoosters()+" "+fmtx.Int(int64(m)))
+	}
+	return strings.Join(parts, " · ")
+}
+
+// joinDot joins the non-empty parts with " · ".
+func joinDot(parts ...string) string {
+	var kept []string
+	for _, p := range parts {
+		if p != "" {
+			kept = append(kept, p)
+		}
+	}
+	return strings.Join(kept, " · ")
+}
+
+// farmTypeWord is the word of a farm or guide type: "ouat" or "creștere". It
+// panics on another type, a programming error (the enum is checked at the
+// boundary).
+func farmTypeWord(t dbq.FarmType) string {
+	switch t {
+	case dbq.FarmTypeLaying:
+		return "ouat"
+	case dbq.FarmTypeGrowth:
+		return "creștere"
+	default:
+		panic("messages: unknown farm type " + string(t))
+	}
+}
 
 // Helpers for the M5 copy.
 

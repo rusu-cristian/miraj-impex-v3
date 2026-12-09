@@ -77,6 +77,7 @@ func viewNegatives(t *testing.T, pool *pgxpool.Pool, farm uuid.UUID, from timex.
 		)
 		select b.section_id, s.code, b.sex::text,
 		       min(b.date), (array_agg(b.alive_end order by b.date))[1], max(b.date), min(b.alive_end),
+		       (array_agg(b.date order by b.alive_end, b.date))[1],
 		       (select d.alive_end from bad d where d.section_id = b.section_id and d.sex = b.sex and d.date = app_today())
 		from bad b join section s on s.id = b.section_id
 		group by b.section_id, s.code, b.sex`, farm, from)
@@ -90,7 +91,7 @@ func viewNegatives(t *testing.T, pool *pgxpool.Pool, farm uuid.UUID, from timex.
 		var sex string
 		var first, minEnd int32
 		var today *int32
-		if err := rows.Scan(&n.SectionID, &n.Code, &sex, &n.FirstDate, &first, &n.LastDate, &minEnd, &today); err != nil {
+		if err := rows.Scan(&n.SectionID, &n.Code, &sex, &n.FirstDate, &first, &n.LastDate, &minEnd, &n.MinDate, &today); err != nil {
 			t.Fatal(err)
 		}
 		n.Sex = dbq.Sex(sex)
@@ -186,7 +187,7 @@ func TestCheckCountsMatchesView(t *testing.T) {
 	h52 := got["H5.2 F"]
 	minus8 := -8
 	want := ledger.Negative{SectionID: h.sec["H5.2"], Code: "H5.2", Sex: dbq.SexF, FirstDate: nov(17), FirstAliveEnd: -6,
-		LastDate: nov(18), MinAliveEnd: -8, TodayAliveEnd: &minus8}
+		LastDate: nov(18), MinAliveEnd: -8, MinDate: nov(18), TodayAliveEnd: &minus8}
 	if diff := cmp.Diff(want, h52, cmp.AllowUnexported(timex.Day{})); diff != "" {
 		t.Errorf("H5.2 ♀ from 17.11 (-want +got):\n%s", diff)
 	}

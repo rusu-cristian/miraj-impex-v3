@@ -1,0 +1,17 @@
+{
+  "effects": [
+    {
+      "farm": "Hîrbovăț",
+      "line": "Ciclu nou la Hîrbovăț · Seria 2026 · sapt. 59 de la 18.11.2026",
+      "sub": "SAPT 59 · ciclu nou din 18.11.2026",
+      "cycle": "open"
+    },
+    {
+      "farm": "Hîrbovăț",
+      "line": "Ciclul curent (sapt. 59) se închide pe 18.11.2026. Săptămâna rămâne cea de vârstă a păsărilor.",
+      "cycle": "close"
+    }
+  ],
+  "warnings": [],
+  "refusals": []
+}

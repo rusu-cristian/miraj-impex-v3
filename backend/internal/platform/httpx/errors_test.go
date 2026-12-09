@@ -229,6 +229,8 @@ func TestWriteErrorWriteCodes(t *testing.T) {
 	}{
 		{"past day vet", PastDayVet(), 403,
 			`{"error":{"code":"PAST_DAY_VET","message":"Pentru zilele trecute cere managerului."}}`},
+		{"confirm required", ConfirmRequired("Înregistrează vânzarea și închide ciclul la Hîrbovăț", Dialog{Title: "Înregistrează vânzarea și închide ciclul la Hîrbovăț", Body: "Vinzi toate păsările."}), 409,
+			`{"error":{"code":"CONFIRM_REQUIRED","message":"Înregistrează vânzarea și închide ciclul la Hîrbovăț","dialog":{"title":"Înregistrează vânzarea și închide ciclul la Hîrbovăț","body":"Vinzi toate păsările."}}}`},
 		{"series closed", SeriesClosed("Seria 2025"), 409,
 			`{"error":{"code":"SERIES_CLOSED","message":"Seria 2025 e închisă: nu mai primește înregistrări sau corecții."}}`},
 		{"stale", fmt.Errorf("replay: %w", Stale()), 409,
@@ -274,5 +276,21 @@ func TestRefusedWithNeverNull(t *testing.T) {
 	}
 	if strings.Contains(string(b), "null") || !strings.Contains(string(b), `"refusals":[]`) || !strings.Contains(string(b), `"warnings":[]`) {
 		t.Errorf("body %s", b)
+	}
+}
+
+// ConfirmRequired is a 409 whose Dialog is set, and whose message is the
+// Dialog's title (M7 Q6); the dialog is omitted from every other 409.
+func TestConfirmRequired(t *testing.T) {
+	e := ConfirmRequired("Titlu", Dialog{Title: "Titlu", Body: "Corpul"})
+	status, body := e.HTTPError()
+	if status != http.StatusConflict || body.Code != CodeConfirmRequired || body.Message != "Titlu" {
+		t.Fatalf("status %d body %+v", status, body)
+	}
+	if body.Dialog == nil || body.Dialog.Title != "Titlu" || body.Dialog.Body != "Corpul" {
+		t.Fatalf("dialog %+v", body.Dialog)
+	}
+	if plain := SeriesClosed("Seria 2025").APIError; plain.Dialog != nil {
+		t.Errorf("a plain 409 carries a dialog: %+v", plain.Dialog)
 	}
 }

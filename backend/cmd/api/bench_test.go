@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"io"
@@ -65,11 +66,12 @@ func runBenchCases(b *testing.B, s *stack, token string, cases []benchCase) {
 				if err != nil {
 					b.Fatal(err)
 				}
-				_, err = io.Copy(io.Discard, res.Body)
+				var got bytes.Buffer
+				_, err = io.Copy(&got, res.Body)
 				_ = res.Body.Close()
 				took = append(took, time.Since(start))
 				if err != nil || res.StatusCode != status {
-					b.Fatalf("%s %s: %d %v, want %d", method, bc.path, res.StatusCode, err, status)
+					b.Fatalf("%s %s: %d %v, want %d: %s", method, bc.path, res.StatusCode, err, status, got.String())
 				}
 			}
 			slices.Sort(took)
@@ -326,4 +328,131 @@ analyze;
 	}
 	b.Logf("scaled fixture (%d copies) in %s: %d bird events, %d feed allocations, %d egg rows, %d entries",
 		copies, time.Since(start).Round(time.Millisecond), rows.birds, rows.feed, rows.eggs, rows.entries)
+}
+
+// m7Bench is the M7 write benches' fixture (SPEC §11.6, plan M7-D14): the
+// seeded sections H5.1 (Din) and H5.2 (În) of Hîrbovăț, an active series for
+// the manual cycles (Seria 2026) and the farm's guide of its type.
+type m7Bench struct {
+	hirb, tel        uuid.UUID
+	din, in          string
+	cycleSeries      string
+	openCycle, guide string
+}
+
+func newM7Bench(b *testing.B, s *stack) m7Bench {
+	b.Helper()
+	ctx := context.Background()
+	m := m7Bench{hirb: seededFarm(b, s, "hirbovat"), tel: seededFarm(b, s, "telita")}
+	sectionOf := func(code string) string {
+		var id uuid.UUID
+		if err := s.d.App.QueryRow(ctx, `select id from section where farm_id = $1 and code = $2`, m.hirb, code).Scan(&id); err != nil {
+			b.Fatalf("section %s: %v", code, err)
+		}
+		return id.String()
+	}
+	m.din, m.in = sectionOf("H5.1"), sectionOf("H5.2")
+	m.cycleSeries = seededSeries(b, s)[1].String() // Seria 2026, open to new records
+	if err := s.d.App.QueryRow(ctx, `select id from cycle where farm_id = $1 and end_date is null`, m.hirb).Scan(&m.openCycle); err != nil {
+		b.Fatal(err)
+	}
+	if err := s.d.App.QueryRow(ctx, `select g.id from guide g join farm f on f.type = g.type where f.id = $1 order by g.id limit 1`,
+		m.hirb).Scan(&m.guide); err != nil {
+		b.Fatal(err)
+	}
+	return m
+}
+
+// softDeleteMoves restores the state before a save (untimed): the Transfer or
+// Vânzare entries of kind on 18.11 at the farm are soft-deleted with their
+// birds, so each save runs on the same seed.
+func softDeleteMoves(b *testing.B, s *stack, farm uuid.UUID, kind string) {
+	b.Helper()
+	s.exec(b, `update bird_event set deleted_at = $3 where entry_id in (
+		select id from entry where farm_id = $1 and kind = $2 and date = $4 and deleted_at is null) and deleted_at is null`,
+		farm, kind, testdb.Now(), testdb.Today)
+	s.exec(b, `update entry set deleted_at = $3, deleted_by = (select id from app_user where login = 'proprietar')
+		where farm_id = $1 and kind = $2 and date = $4 and deleted_at is null`, farm, kind, testdb.Now(), testdb.Today)
+}
+
+// BenchmarkM7Moves times the Transfer and Vânzare creates on the seed as the
+// owner (M7-D14, plan T15 criterion 4), on a fresh copy of the seed: the dry
+// runs (nothing written), then the saves. Each save's before soft-deletes the
+// previous save's entry, untimed; a save's clientRequestId is new each time.
+//
+//	go test -run '^$' -bench M7Moves -benchtime 50x ./cmd/api
+func BenchmarkM7Moves(b *testing.B) {
+	s := newSeededStack(b)
+	owner := seededSession(b, s, "proprietar")
+	m := newM7Bench(b, s)
+	transfer := func(dryRun bool) func() string {
+		return func() string {
+			body := `{"date":"2026-11-18","fromSectionId":"` + m.din + `","toSectionId":"` + m.in + `","F":1,"M":0`
+			if dryRun {
+				return body + `,"dryRun":true}`
+			}
+			return body + `,"clientRequestId":"` + uuid.NewString() + `"}`
+		}
+	}
+	sale := func(dryRun bool) func() string {
+		return func() string {
+			body := `{"farmId":"` + m.hirb.String() + `","date":"2026-11-18","rows":[{"sectionId":"` + m.din + `","F":1,"M":0}]`
+			if dryRun {
+				return body + `,"dryRun":true}`
+			}
+			return body + `,"clientRequestId":"` + uuid.NewString() + `"}`
+		}
+	}
+	runBenchCases(b, s, owner.token, []benchCase{
+		{name: "transfer-dry-run", method: http.MethodPost, path: "/api/entries/transfer", mkBody: transfer(true)},
+		{name: "sale-dry-run", method: http.MethodPost, path: "/api/entries/sale", mkBody: sale(true)},
+		{name: "transfer-save", method: http.MethodPost, path: "/api/entries/transfer", mkBody: transfer(false),
+			before: func() { softDeleteMoves(b, s, m.hirb, "transfer") }, status: http.StatusCreated},
+		{name: "sale-save", method: http.MethodPost, path: "/api/entries/sale", mkBody: sale(false),
+			before: func() { softDeleteMoves(b, s, m.hirb, "sale") }, status: http.StatusCreated},
+	})
+}
+
+// BenchmarkM7Cycles times the manual cycle dry run and save, the guide change
+// and the Zilnic save with its reconcile, as the owner (M7-D14), on a fresh
+// copy of the seed. The manual cycle save on Telița is undone by its before
+// (the cycle row of 18.11 deleted as the owner role); the guide change
+// alternates between the farm's guide and "fără ghid", so each is a change.
+//
+//	go test -run '^$' -bench M7Cycles -benchtime 50x ./cmd/api
+func BenchmarkM7Cycles(b *testing.B) {
+	s := newSeededStack(b)
+	owner := seededSession(b, s, "proprietar")
+	m := newM7Bench(b, s)
+	ctx := context.Background()
+	cycle := func(dryRun bool) string {
+		body := `{"date":"2026-11-18","guideId":null,"seriesId":"` + m.cycleSeries + `","reason":"Test"`
+		if dryRun {
+			return body + `,"dryRun":true}`
+		}
+		return body + `}`
+	}
+	undoCycle := func() {
+		if _, err := s.d.Pool(testdb.RoleOwner).Exec(ctx, `delete from cycle where farm_id = $1 and started_by = 'manual' and start_date = $2`,
+			m.tel, testdb.Today); err != nil {
+			b.Fatal(err)
+		}
+	}
+	guideToggle := 0
+	guideBody := func() string {
+		guideToggle++
+		if guideToggle%2 == 0 {
+			return `{"guideId":null}`
+		}
+		return `{"guideId":"` + m.guide + `"}`
+	}
+	dailySave, clearDaily := seededZilnicDay(b, s, m.hirb)
+	runBenchCases(b, s, owner.token, []benchCase{
+		{name: "cycle-dry-run", method: http.MethodPost, path: "/api/farms/" + m.hirb.String() + "/cycles", body: cycle(true)},
+		{name: "cycle-save", method: http.MethodPost, path: "/api/farms/" + m.tel.String() + "/cycles", body: cycle(false),
+			before: undoCycle, status: http.StatusCreated},
+		{name: "guide-change", method: http.MethodPatch, path: "/api/cycles/" + m.openCycle + "/guide", mkBody: guideBody},
+		{name: "daily-save-reconcile", method: http.MethodPost, path: dailyPath, body: dailySave, before: clearDaily,
+			status: http.StatusCreated},
+	})
 }

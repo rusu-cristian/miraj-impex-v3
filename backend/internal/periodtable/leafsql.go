@@ -31,7 +31,9 @@ type FarmWindow struct {
 	// a series whose cycle ended before the page).
 	From, To timex.Day
 	// Origin starts the cycle cumulants (the seed rows): the leaves' sums over
-	// [Origin, From − 1], cut at To. Zero = From: no cumulants (all zero).
+	// [Origin, From − 1], cut at To, and the opening balance (birds alive
+	// before Origin, M7-D11). Zero = no origin (NULL in the statement): no
+	// cumulants and no opening balance (all zero).
 	Origin timex.Day
 	// ChipFrom and ChipTo bound the record types of LeafDays.Chips (D45: the
 	// whole period, not only the returned days). Zero = From and To. Unused
@@ -86,6 +88,7 @@ type LeafRow struct {
 	Date      timex.Day
 
 	AliveStart, AliveEnd calc.PerSex[int]
+	Opening              calc.PerSex[int] // seed only (M7-D11): alive at the end of the day before Origin; else 0
 	Mortality, Culls     calc.PerSex[int] // Σ −qty of mortality, of cull
 	Sexing               calc.PerSex[int] // Σ qty of sexing_error, signed
 	Placed, Sold         calc.PerSex[int] // Σ qty of placement, Σ −qty of sale
@@ -148,7 +151,7 @@ type UnitRow struct {
 // leafSQLRow maps each of them.
 var (
 	leafFigures = []string{
-		"alive_start", "alive_end", "mortality", "culls", "sexing", "placed", "sold", "mortality_entered",
+		"alive_start", "alive_end", "opening", "mortality", "culls", "sexing", "placed", "sold", "mortality_entered",
 		"tin", "tout", "tin_xhall", "tout_xhall", "tin_xset", "tout_xset",
 		"kg", "fed_birds", "register_birds",
 		"w_rows", "w_grams", "w_birds", "w_cv", "w_cv_birds", "w_unif", "w_unif_birds", "w_sample", "w_sample_birds",
@@ -326,6 +329,7 @@ with win as (
 ), seed as (
   select section_id, sex,
          sum(delta) as alive,
+         sum(delta) filter (where date < origin) as opening,
          sum(mortality) filter (where date >= origin) as mortality,
          sum(culls) filter (where date >= origin) as culls,
          sum(sexing) filter (where date >= origin) as sexing,
@@ -413,12 +417,12 @@ with win as (
   join entry n on n.id = lm.entry_id and n.deleted_at is null
   group by lm.section_id, lm.sex, lm.date
 ), lsd_all as (
-  select ld.farm_id, ld.section_id, ld.sex, ld.date, ld.alive_end - ld.delta as alive_start, ld.alive_end,
+  select ld.farm_id, ld.section_id, ld.sex, ld.date, ld.alive_end - ld.delta as alive_start, ld.alive_end, 0 as opening,
          ld.mortality, ld.culls, ld.sexing, ld.placed, ld.sold, ld.mortality_entered::integer as mortality_entered,
          ld.tin, ld.tout, ld.tin_xhall, ld.tout_xhall, ld.tin_xset, ld.tout_xset
   from lsd ld
   union all
-  select l.farm_id, l.section_id, sx.sex, null::date, 0, 0,
+  select l.farm_id, l.section_id, sx.sex, null::date, 0, 0, coalesce(sd.opening, 0),
          coalesce(sd.mortality, 0), coalesce(sd.culls, 0), coalesce(sd.sexing, 0), coalesce(sd.placed, 0),
          coalesce(sd.sold, 0), 0,
          coalesce(sd.tin, 0), coalesce(sd.tout, 0), coalesce(sd.tin_xhall, 0), coalesce(sd.tout_xhall, 0),
@@ -432,6 +436,8 @@ with win as (
          sum(a.alive_start) filter (where a.sex = 'M')::integer as alive_start_m,
          sum(a.alive_end) filter (where a.sex = 'F')::integer as alive_end_f,
          sum(a.alive_end) filter (where a.sex = 'M')::integer as alive_end_m,
+         sum(a.opening) filter (where a.sex = 'F')::integer as opening_f,
+         sum(a.opening) filter (where a.sex = 'M')::integer as opening_m,
          sum(a.mortality) filter (where a.sex = 'F')::integer as mortality_f,
          sum(a.mortality) filter (where a.sex = 'M')::integer as mortality_m,
          sum(a.culls) filter (where a.sex = 'F')::integer as culls_f,
@@ -601,6 +607,8 @@ type leafSQLRow struct {
 	AliveStartM       int             `db:"alive_start_m"`
 	AliveEndF         int             `db:"alive_end_f"`
 	AliveEndM         int             `db:"alive_end_m"`
+	OpeningF          int             `db:"opening_f"`
+	OpeningM          int             `db:"opening_m"`
 	MortalityF        int             `db:"mortality_f"`
 	MortalityM        int             `db:"mortality_m"`
 	CullsF            int             `db:"culls_f"`
@@ -677,7 +685,7 @@ var ErrLeafQuery = errors.New("periodtable: invalid leaf query")
 // of q. A farm that doesn't exist gives no rows.
 func ReadLeafDays(ctx context.Context, db dbq.DBTX, q LeafQuery) (LeafDays, error) {
 	n := len(q.Windows)
-	farms, origins, froms, tos := make([]uuid.UUID, n), make([]timex.Day, n), make([]timex.Day, n), make([]timex.Day, n)
+	farms, origins, froms, tos := make([]uuid.UUID, n), make([]*timex.Day, n), make([]timex.Day, n), make([]timex.Day, n)
 	chipFroms, chipTos := make([]timex.Day, n), make([]timex.Day, n)
 	seen := make(map[uuid.UUID]bool, n)
 	for i, w := range q.Windows {
@@ -689,9 +697,9 @@ func ReadLeafDays(ctx context.Context, db dbq.DBTX, q LeafQuery) (LeafDays, erro
 		}
 		seen[w.FarmID] = true
 		farms[i], froms[i], tos[i] = w.FarmID, w.From, w.To
-		origins[i] = w.Origin
-		if origins[i].IsZero() {
-			origins[i] = w.From
+		if !w.Origin.IsZero() {
+			origin := w.Origin
+			origins[i] = &origin // no origin: NULL, no cumulants and no opening balance
 		}
 		chipFroms[i], chipTos[i] = w.ChipFrom, w.ChipTo
 		if chipFroms[i].IsZero() || chipTos[i].IsZero() {
@@ -756,6 +764,7 @@ func (r leafSQLRow) leafRow() LeafRow {
 		Date:             deref(r.Date),
 		AliveStart:       ps(r.AliveStartF, r.AliveStartM),
 		AliveEnd:         ps(r.AliveEndF, r.AliveEndM),
+		Opening:          ps(r.OpeningF, r.OpeningM),
 		Mortality:        ps(r.MortalityF, r.MortalityM),
 		Culls:            ps(r.CullsF, r.CullsM),
 		Sexing:           ps(r.SexingF, r.SexingM),

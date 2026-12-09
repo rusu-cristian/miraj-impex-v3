@@ -58,7 +58,7 @@ func TestEntryReadRoute(t *testing.T) {
 	f.auditRow(e, dbq.AuditActionCreate, f.vet, at0815)
 	deleted := f.entry(dbq.EntryKindDaily, f.farmA, nov17, f.ion, at0815)
 	f.exec(`update entry set deleted_at = $2, deleted_by = $3 where id = $1`, deleted, testdb.Now(), f.ion.UserID)
-	sale := f.entry(dbq.EntryKindSale, f.farmA, nov18, f.ion, at0815)
+	weighing := f.entry(dbq.EntryKindWeighing, f.farmA, nov18, f.ion, at0815) // a kind not served yet (M9)
 
 	envelope := func(w *httptest.ResponseRecorder) httpx.APIError {
 		t.Helper()
@@ -79,7 +79,7 @@ func TestEntryReadRoute(t *testing.T) {
 		{"query parameter", "/api/entries/" + e.String() + "?farmId=x", f.ion, 400, httpx.CodeValidation, "farmId"},
 		{"unknown", "/api/entries/" + uuid.NewString(), f.ion, 404, httpx.CodeNotFound, ""},
 		{"deleted", "/api/entries/" + deleted.String(), f.ion, 404, httpx.CodeNotFound, ""},
-		{"not served", "/api/entries/" + sale.String(), f.owner, 404, httpx.CodeNotFound, ""},
+		{"not served", "/api/entries/" + weighing.String(), f.owner, 404, httpx.CodeNotFound, ""},
 		{"another farm", "/api/entries/" + e.String(), f.outsider, 403, httpx.CodeFarmForbidden, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

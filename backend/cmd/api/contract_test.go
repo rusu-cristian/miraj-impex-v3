@@ -209,6 +209,9 @@ var nullableFields = map[string]bool{
 	"weeks[].days[].cells.*": true,
 	"totals.cells.*":         true,
 
+	// POST /api/farms/{id}/cycles (§7.9, M7 D9): no cycle was closed by the start.
+	"closed": true,
+
 	// GET /api/farms/{id}/page (§7.3): no cycle, no flock count, no guide.
 	"farm.guide":                     true,
 	"cycle":                          true,
@@ -442,6 +445,21 @@ var nullableFields = map[string]bool{
 	// or to an empty field.
 	"changes[].old": true,
 	"changes[].new": true,
+
+	// M7 Transfer and Vânzare (§7.8, D5, D6): the count of a sex without a row
+	// (a Transfer's F or M, a Vânzare row's F or M); the form's empty-farm
+	// state and lock reason, as the Zilnic form's.
+	"values.F":             true,
+	"values.M":             true,
+	"values.rows[].F":      true,
+	"values.rows[].M":      true,
+	"empty":                true,
+	"farms[].empty":        true,
+	"farms[].lockedReason": true,
+
+	// M7 manual cycle and guide change (§7.9, D9, D10): the cycle's guide is
+	// null for "fără ghid".
+	"cycle.guide": true,
 }
 
 // init allows under the series page's farms[].stats[] every null
@@ -2060,7 +2078,7 @@ func TestNullLists(t *testing.T) {
 		{`null`, []string{""}},
 		// Nullable scalars pass; the same name elsewhere does not.
 		{`{"cycle":null,"alive":null,"more":null}`, nil},
-		{`{"farm":{"guide":null},"cycle":{"guide":null}}`, []string{"cycle.guide"}},
+		{`{"farm":{"guide":null},"cycles":{"guide":null}}`, []string{"cycles.guide"}},
 		// A ".*" entry allows any key under that object, dotted keys included,
 		// but not the object itself nor a deeper list.
 		{`{"weeks":[{"cells":{"alive.F":null,"egg.layPct":null}}],"totals":{"cells":{"alive.F":null}}}`, nil},
@@ -2118,5 +2136,167 @@ func TestPriceKeys(t *testing.T) {
 	}
 	if _, err := priceKeys(`{"a":`); err == nil {
 		t.Error("priceKeys accepted malformed JSON")
+	}
+}
+
+// ---------------------------------------------------------------------------
+// M7 Transfer, Vânzare, manual cycle and guide change (§7.8, §7.9)
+// ---------------------------------------------------------------------------
+
+// snakeKey is a JSON key with an underscore (snake_case): the M7 responses
+// are camelCase (the sex keys F and M are the SPEC's own).
+var snakeKey = regexp.MustCompile(`"[A-Za-z]+_[A-Za-z_]*"\s*:`)
+
+// Every M7 write and form route refuses an unknown body member or query
+// parameter with a 400 whose first issue names it, and a repeated parameter
+// as bad_type (§7.0a). A save of a Vânzare that empties the farm without
+// confirmEmptiesFarm is 409 CONFIRM_REQUIRED with error.dialog {title, body};
+// with it, the save is 201 and its answer has no null list and no snake_case
+// key.
+func TestM7RoutesContract(t *testing.T) {
+	t.Parallel()
+	s := newStack(t)
+	hirb := s.farm(t, "Hîrbovăț", "hirbovat")
+	token := s.session(t, s.user(t, "proprietar", "Proprietar", dbq.UserRoleOwner, true), sessionOpen)
+
+	var sec, other uuid.UUID
+	for dst, code := range map[*uuid.UUID]string{&sec: "H1", &other: "H2"} {
+		if err := s.d.App.QueryRow(t.Context(), `insert into section (farm_id, code) values ($1, $2) returning id`,
+			hirb, code).Scan(dst); err != nil {
+			t.Fatal(err)
+		}
+	}
+	series := uuid.New()
+	s.exec(t, `insert into series (id, name, name_key, year, placement_date) values ($1, 'Seria C7', 'seria c7', 2030, '2026-11-01')`, series)
+	var cycleID uuid.UUID
+	if err := s.d.App.QueryRow(t.Context(), `insert into cycle (series_id, farm_id, start_date, started_by)
+		values ($1, $2, '2026-11-01', 'auto') returning id`, series, hirb).Scan(&cycleID); err != nil {
+		t.Fatal(err)
+	}
+	placed := uuid.New()
+	s.exec(t, `insert into entry (id, kind, farm_id, date, source) values ($1, 'migration', $2, '2026-11-01', 'migration')`, placed, hirb)
+	s.exec(t, `insert into bird_event (entry_id, farm_id, section_id, date, sex, type, qty)
+		values ($1, $2, $3, '2026-11-01', 'F', 'placement', 5)`, placed, hirb, sec)
+
+	transfer := `{"date":"2026-11-18","fromSectionId":"` + sec.String() + `","toSectionId":"` + other.String() +
+		`","F":1,"M":0,"dryRun":true`
+	sale := `{"farmId":"` + hirb.String() + `","date":"2026-11-18","rows":[{"sectionId":"` + sec.String() +
+		`","F":1,"M":0}],"dryRun":true`
+	cycle := "/api/farms/" + hirb.String() + "/cycles"
+	guide := "/api/cycles/" + cycleID.String() + "/guide"
+	for _, tc := range []struct{ method, path, body, issue, code string }{
+		{http.MethodPost, "/api/entries/transfer", transfer + `,"zz":1}`, "zz", httpx.IssueUnknownField},
+		{http.MethodPost, "/api/entries/sale", sale + `,"zz":1}`, "zz", httpx.IssueUnknownField},
+		{http.MethodPost, cycle, `{"date":"2026-11-18","guideId":null,"reason":"x","dryRun":true,"zz":1}`, "zz", httpx.IssueUnknownField},
+		{http.MethodPatch, guide, `{"guideId":null,"zz":1}`, "zz", httpx.IssueUnknownField},
+		{http.MethodGet, "/api/forms/transfer?date=2026-11-18&zz=1", "", "zz", httpx.IssueUnknownField},
+		{http.MethodGet, "/api/forms/transfer?date=2026-11-18&date=2026-11-18", "", "date", httpx.IssueBadType},
+		{http.MethodGet, "/api/forms/sale?farmId=" + hirb.String() + "&date=2026-11-18&zz=1", "", "zz", httpx.IssueUnknownField},
+		{http.MethodGet, "/api/forms/sale?farmId=" + hirb.String() + "&farmId=" + hirb.String() + "&date=2026-11-18", "", "farmId",
+			httpx.IssueBadType},
+	} {
+		r := s.do(t, call{method: tc.method, path: tc.path, body: tc.body, cookie: token})
+		wantBody(t, tc.method+" "+tc.path, r, http.StatusBadRequest, bodyIssue(tc.issue, tc.code))
+	}
+
+	// The Transfer 201 (1 ♀ between the two sections of the farm) and the read
+	// of that entry answer with no null list.
+	moved := s.do(t, call{method: http.MethodPost, path: "/api/entries/transfer", cookie: token,
+		body: strings.TrimSuffix(strings.NewReplacer(`,"dryRun":true`, "", `"date":"2026-11-18"`, `"date":"2026-11-17"`).Replace(transfer), "}") + `,"clientRequestId":"` + uuid.NewString() + `"}`})
+	if moved.status != http.StatusCreated {
+		t.Fatalf("transfer save: %s, want 201", moved)
+	}
+	noNullLists(t, "transfer 201", moved.body)
+	var movedEntry struct {
+		Entry struct {
+			ID uuid.UUID `json:"id"`
+		} `json:"entry"`
+	}
+	if err := json.Unmarshal([]byte(moved.body), &movedEntry); err != nil {
+		t.Fatal(err)
+	}
+	noNullLists(t, "transfer entry read", s.do(t, call{method: http.MethodGet, path: "/api/entries/" + movedEntry.Entry.ID.String(), cookie: token}).body)
+
+	// The Vânzare that empties the farm (its 5 ♀ are all the birds) asks for
+	// confirmation: a save is 409 with the dialog; the same save confirmed is
+	// 201, and its answer is camelCase with no null list.
+	empties := `{"farmId":"` + hirb.String() + `","date":"2026-11-17","rows":[{"sectionId":"` + sec.String() +
+		`","F":4,"M":0},{"sectionId":"` + other.String() + `","F":1,"M":0}],"clientRequestId":"` + uuid.NewString() + `"`
+	r := s.do(t, call{method: http.MethodPost, path: "/api/entries/sale", body: empties + `}`, cookie: token})
+	if r.status != http.StatusConflict {
+		t.Fatalf("sale without confirm: %s, want 409", r)
+	}
+	var refusal struct {
+		Error struct {
+			Code   string `json:"code"`
+			Dialog struct {
+				Title string `json:"title"`
+				Body  string `json:"body"`
+			} `json:"dialog"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal([]byte(r.body), &refusal); err != nil {
+		t.Fatal(err)
+	}
+	if refusal.Error.Code != httpx.CodeConfirmRequired || refusal.Error.Dialog.Title == "" || refusal.Error.Dialog.Body == "" {
+		t.Errorf("sale without confirm: %s, want CONFIRM_REQUIRED with error.dialog {title, body}", r)
+	}
+
+	r = s.do(t, call{method: http.MethodPost, path: "/api/entries/sale", body: empties + `,"confirmEmptiesFarm":true}`, cookie: token})
+	if r.status != http.StatusCreated {
+		t.Fatalf("confirmed sale: %s, want 201", r)
+	}
+	if bad, err := nullLists(r.body); err != nil || len(bad) > 0 {
+		t.Errorf("confirmed sale: null lists %v (%v)", bad, err)
+	}
+	if snakeKey.MatchString(r.body) {
+		t.Errorf("confirmed sale: a snake_case key in %s", r.body)
+	}
+
+	// The sale emptied the farm and closed its cycle: a manual cycle starts
+	// (201), and its guide is changed (200).
+	manual := s.do(t, call{method: http.MethodPost, path: cycle, cookie: token,
+		body: `{"date":"2026-11-18","guideId":null,"seriesId":"` + series.String() + `","reason":"Ciclu nou"}`})
+	if manual.status != http.StatusCreated {
+		t.Fatalf("manual cycle: %s, want 201", manual)
+	}
+	noNullLists(t, "manual cycle 201", manual.body)
+	var started struct {
+		Cycle struct {
+			ID uuid.UUID `json:"id"`
+		} `json:"cycle"`
+	}
+	if err := json.Unmarshal([]byte(manual.body), &started); err != nil || started.Cycle.ID == uuid.Nil {
+		t.Fatalf("manual cycle body %s (%v), want cycle.id", manual.body, err)
+	}
+	patched := s.do(t, call{method: http.MethodPatch, path: "/api/cycles/" + started.Cycle.ID.String() + "/guide", cookie: token, body: `{"guideId":null}`})
+	if patched.status != http.StatusOK {
+		t.Fatalf("guide change: %s, want 200", patched)
+	}
+	noNullLists(t, "guide PATCH 200", patched.body)
+}
+
+// noNullLists fails when body has a JSON null where the contract has a list.
+func noNullLists(t *testing.T, what, body string) {
+	t.Helper()
+	if bad, err := nullLists(body); err != nil || len(bad) > 0 {
+		t.Errorf("%s: null lists %v (%v) in %s", what, bad, err, body)
+	}
+}
+
+// TestM7SaleFormOnEmptyFarm: the Vânzare form of the seeded Telița, a farm
+// with no birds, answers 200 with no null list.
+func TestM7SaleFormOnEmptyFarm(t *testing.T) {
+	t.Parallel()
+	s := newSeededStack(t)
+	tel := seededFarm(t, s, "telita")
+	u := seededSession(t, s, "proprietar")
+	r := s.do(t, call{method: http.MethodGet, path: "/api/forms/sale?farmId=" + tel.String() + "&date=2026-11-18", cookie: u.token})
+	if r.status != http.StatusOK {
+		t.Fatalf("sale form of Telița: %s, want 200", r)
+	}
+	noNullLists(t, "sale form of Telița", r.body)
+	if snakeKey.MatchString(r.body) {
+		t.Errorf("sale form of Telița: a snake_case key in %s", r.body)
 	}
 }

@@ -12,6 +12,235 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/platform/timex"
 )
 
+const ledgerDeleteCycle = `-- name: LedgerDeleteCycle :exec
+delete from cycle where id = $1
+`
+
+// Removes an auto cycle that never held birds (ReconcileCycles: remove, §6.4 step 4).
+func (q *Queries) LedgerDeleteCycle(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, ledgerDeleteCycle, id)
+	return err
+}
+
+const ledgerFarmAliveBefore = `-- name: LedgerFarmAliveBefore :one
+select coalesce(sum(e.qty), 0)::integer
+from v_bird_event e
+where e.farm_id = $1 and e.date < $2
+`
+
+type LedgerFarmAliveBeforeParams struct {
+	FarmID uuid.UUID
+	Day    timex.Day
+}
+
+// §6.4 opening balance (M7-D11): the farm's birds alive at the end of the day before @day, live rows only.
+func (q *Queries) LedgerFarmAliveBefore(ctx context.Context, arg LedgerFarmAliveBeforeParams) (int32, error) {
+	row := q.db.QueryRow(ctx, ledgerFarmAliveBefore, arg.FarmID, arg.Day)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const ledgerFarmCycles = `-- name: LedgerFarmCycles :many
+select c.id, c.series_id, s.name as series_name, s.placement_date, s.age_at_placement_days,
+       (s.status = 'closed')::boolean as series_closed,
+       c.start_date, c.end_date, c.started_by, c.ended_by, f.name as farm_name
+from cycle c
+join series s on s.id = c.series_id
+join farm f on f.id = c.farm_id
+where c.farm_id = $1
+order by c.start_date
+`
+
+type LedgerFarmCyclesRow struct {
+	ID                 uuid.UUID
+	SeriesID           uuid.UUID
+	SeriesName         string
+	PlacementDate      timex.Day
+	AgeAtPlacementDays int16
+	SeriesClosed       bool
+	StartDate          timex.Day
+	EndDate            *timex.Day
+	StartedBy          CycleStartKind
+	EndedBy            *CycleEndKind
+	FarmName           string
+}
+
+// §6.4 (M7-D2): every cycle of the farm in start order, with its series' age and status and the farm's name: the
+// planner's input (ReconcileCycles).
+func (q *Queries) LedgerFarmCycles(ctx context.Context, farmID uuid.UUID) ([]LedgerFarmCyclesRow, error) {
+	rows, err := q.db.Query(ctx, ledgerFarmCycles, farmID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []LedgerFarmCyclesRow{}
+	for rows.Next() {
+		var i LedgerFarmCyclesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.SeriesID,
+			&i.SeriesName,
+			&i.PlacementDate,
+			&i.AgeAtPlacementDays,
+			&i.SeriesClosed,
+			&i.StartDate,
+			&i.EndDate,
+			&i.StartedBy,
+			&i.EndedBy,
+			&i.FarmName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const ledgerFarmDays = `-- name: LedgerFarmDays :many
+with ev as (
+  select e.date, sum(e.qty)::integer as delta
+  from v_bird_event e
+  where e.farm_id = $2
+  group by e.date
+), run as (
+  select ev.date, (sum(ev.delta) over (order by ev.date rows between unbounded preceding and current row))::integer as alive
+  from ev
+), inflow as (
+  select distinct on (e.date) e.date, coalesce(n.series_id, c.series_id) as series_id
+  from v_bird_event e
+  join entry n on n.id = e.entry_id
+  left join cycle c on n.kind = 'transfer' and c.farm_id = n.farm_id
+                    and e.date between c.start_date and coalesce(c.end_date, 'infinity'::date)
+  where e.farm_id = $2 and e.qty > 0
+    and (e.type = 'placement' or (e.type = 'transfer' and n.kind = 'transfer' and n.farm_id <> $2))
+  order by e.date, n.created_at, n.id
+)
+select run.date, run.alive, inflow.series_id, series.name as series_name, series.placement_date,
+       series.age_at_placement_days
+from run
+left join inflow on inflow.date = run.date
+left join series on series.id = inflow.series_id
+where run.date >= $1::date
+order by run.date
+`
+
+type LedgerFarmDaysParams struct {
+	FromDay timex.Day
+	FarmID  uuid.UUID
+}
+
+type LedgerFarmDaysRow struct {
+	Date               timex.Day
+	Alive              int32
+	SeriesID           *uuid.UUID
+	SeriesName         *string
+	PlacementDate      *timex.Day
+	AgeAtPlacementDays *int16
+}
+
+// §6.4 steps 3 and 5 (M7-D2): the farm's event days from @from_day on, ascending, with the farm total at the end of
+// each day (a running sum over every event day of the farm, so it carries the days before from_day) and the day's
+// first inflow from outside the farm: a placement, or a transfer in whose source is another farm, with the series
+// (a transfer's is the series of its source farm's cycle that holds the day). Live rows only (v_bird_event).
+func (q *Queries) LedgerFarmDays(ctx context.Context, arg LedgerFarmDaysParams) ([]LedgerFarmDaysRow, error) {
+	rows, err := q.db.Query(ctx, ledgerFarmDays, arg.FromDay, arg.FarmID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []LedgerFarmDaysRow{}
+	for rows.Next() {
+		var i LedgerFarmDaysRow
+		if err := rows.Scan(
+			&i.Date,
+			&i.Alive,
+			&i.SeriesID,
+			&i.SeriesName,
+			&i.PlacementDate,
+			&i.AgeAtPlacementDays,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const ledgerFarmName = `-- name: LedgerFarmName :one
+select f.name from farm f where f.id = $1
+`
+
+// The farm's name, for a farm that has no cycle yet (ReconcileCycles).
+func (q *Queries) LedgerFarmName(ctx context.Context, farmID uuid.UUID) (string, error) {
+	row := q.db.QueryRow(ctx, ledgerFarmName, farmID)
+	var name string
+	err := row.Scan(&name)
+	return name, err
+}
+
+const ledgerInsertAutoCycle = `-- name: LedgerInsertAutoCycle :one
+insert into cycle (series_id, farm_id, guide_id, start_date, started_by)
+values ($1, $2, (select guide_id from farm where id = $2), $3, 'auto')
+returning id
+`
+
+type LedgerInsertAutoCycleParams struct {
+	SeriesID  uuid.UUID
+	FarmID    uuid.UUID
+	StartDate timex.Day
+}
+
+// Opens an auto cycle on the farm's current guide (§6.4 step 5, B4: the guide snapshot at open).
+func (q *Queries) LedgerInsertAutoCycle(ctx context.Context, arg LedgerInsertAutoCycleParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, ledgerInsertAutoCycle, arg.SeriesID, arg.FarmID, arg.StartDate)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
+}
+
+const ledgerSetCycleEnd = `-- name: LedgerSetCycleEnd :exec
+update cycle set end_date = $1, ended_by = $2 where id = $3
+`
+
+type LedgerSetCycleEndParams struct {
+	EndDate *timex.Day
+	EndedBy *CycleEndKind
+	ID      uuid.UUID
+}
+
+// Sets (or clears, with nulls) a cycle's end and how it ended (ReconcileCycles: close, move_end, reopen).
+func (q *Queries) LedgerSetCycleEnd(ctx context.Context, arg LedgerSetCycleEndParams) error {
+	_, err := q.db.Exec(ctx, ledgerSetCycleEnd, arg.EndDate, arg.EndedBy, arg.ID)
+	return err
+}
+
+const ledgerSoldOn = `-- name: LedgerSoldOn :one
+select coalesce(-sum(e.qty), 0)::integer
+from v_bird_event e
+where e.section_id = $1 and e.sex = $2 and e.date = $3 and e.type = 'sale'
+`
+
+type LedgerSoldOnParams struct {
+	SectionID uuid.UUID
+	Sex       Sex
+	Day       timex.Day
+}
+
+// §6.1 (M7-D4) and Vânzare: the birds sold from one (section, sex) on one day, live rows only.
+func (q *Queries) LedgerSoldOn(ctx context.Context, arg LedgerSoldOnParams) (int32, error) {
+	row := q.db.QueryRow(ctx, ledgerSoldOn, arg.SectionID, arg.Sex, arg.Day)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const lockFarm = `-- name: LockFarm :exec
 select pg_advisory_xact_lock(hashtextextended($1::uuid::text, 0))
 `
@@ -48,6 +277,7 @@ select s.id as section_id, s.code, n.sex,
        ((array_agg(n.alive_end order by n.first_day))[1])::integer                             as first_alive_end,
        max(n.last_day)::date                                                                   as last_negative_date,
        min(n.alive_end)::integer                                                               as min_alive_end,
+       ((array_agg(n.first_day order by n.alive_end, n.first_day))[1])::date                  as min_negative_date,
        bool_or($1::date between n.first_day and n.last_day)::boolean               as negative_today,
        coalesce(min(n.alive_end) filter (where $1::date between n.first_day and n.last_day),
                 0)::integer                                                                     as today_alive_end
@@ -73,6 +303,7 @@ type NegativeCountsRow struct {
 	FirstAliveEnd     int32
 	LastNegativeDate  timex.Day
 	MinAliveEnd       int32
+	MinNegativeDate   timex.Day
 	NegativeToday     bool
 	TodayAliveEnd     int32
 }
@@ -108,6 +339,7 @@ func (q *Queries) NegativeCounts(ctx context.Context, arg NegativeCountsParams) 
 			&i.FirstAliveEnd,
 			&i.LastNegativeDate,
 			&i.MinAliveEnd,
+			&i.MinNegativeDate,
 			&i.NegativeToday,
 			&i.TodayAliveEnd,
 		); err != nil {

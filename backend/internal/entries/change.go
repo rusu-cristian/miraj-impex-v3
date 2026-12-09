@@ -285,7 +285,10 @@ func (r *Runner) Change(ctx context.Context, p auth.Principal, c ChangeSpec, pla
 		if err := audit.Write(ctx, dtx.Q, a); err != nil {
 			return err
 		}
-		if err := live.Emit(ctx, dtx.Q, saved.Events...); err != nil {
+		if err := writeCycleAudit(ctx, dtx.Q, t.cycles, now); err != nil {
+			return err
+		}
+		if err := live.Emit(ctx, dtx.Q, append(saved.Events, cycleEvents(t.cycles)...)...); err != nil {
 			return err
 		}
 		body, err := httpx.Marshal(saved.Response)
@@ -297,6 +300,9 @@ func (r *Runner) Change(ctx context.Context, p auth.Principal, c ChangeSpec, pla
 	})
 	if err == nil {
 		return out, nil
+	}
+	if errors.Is(err, ErrKindNotServed) { // the rows are not a served kind's shape (Q7): 404 on every entry route
+		return Result{}, httpx.NotFound()
 	}
 	if ce, ok := pgerr.AsConstraint(err, pgerr.Unique); ok && c.OnConflict != nil {
 		if mapped := c.OnConflict(ctx, r.store.Q(), ce, conflict); mapped != nil {

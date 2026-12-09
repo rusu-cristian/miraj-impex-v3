@@ -1,0 +1,155 @@
+{
+  "date": "2026-11-18",
+  "farms": [
+    {
+      "farm": {
+        "id": "<farm:hirbovat>",
+        "name": "Hîrbovăț",
+        "type": "laying"
+      },
+      "cycle": {
+        "id": "<cycle:hirbovat/2026>",
+        "series": "Seria 2026",
+        "startDate": "2026-02-22",
+        "sapt": 59
+      },
+      "empty": null,
+      "lockedReason": null,
+      "alive": {
+        "F": 12561,
+        "M": 794
+      },
+      "sections": [
+        {
+          "sectionId": "<section:hirbovat/H5.1>",
+          "code": "H5.1",
+          "hallCode": "H5",
+          "alive": {
+            "F": 4263,
+            "M": 342
+          }
+        },
+        {
+          "sectionId": "<section:hirbovat/H5.2>",
+          "code": "H5.2",
+          "hallCode": "H5",
+          "alive": {
+            "F": 4281,
+            "M": 323
+          }
+        },
+        {
+          "sectionId": "<section:hirbovat/H6.1>",
+          "code": "H6.1",
+          "hallCode": "H6",
+          "alive": {
+            "F": 3542,
+            "M": 124
+          }
+        },
+        {
+          "sectionId": "<section:hirbovat/H6.2>",
+          "code": "H6.2",
+          "hallCode": "H6",
+          "alive": {
+            "F": 475,
+            "M": 5
+          }
+        },
+        {
+          "sectionId": "<section:hirbovat/H7.1>",
+          "code": "H7.1",
+          "hallCode": "H7",
+          "alive": {
+            "F": 0,
+            "M": 0
+          }
+        },
+        {
+          "sectionId": "<section:hirbovat/H7.2>",
+          "code": "H7.2",
+          "hallCode": "H7",
+          "alive": {
+            "F": 0,
+            "M": 0
+          }
+        }
+      ]
+    },
+    {
+      "farm": {
+        "id": "<farm:telita>",
+        "name": "Telița",
+        "type": "growth"
+      },
+      "cycle": null,
+      "empty": {
+        "since": "2026-02-28",
+        "label": "Ferma e goală din 28.02.2026. Ultimul ciclu: Seria 2026, SAPT 1–21.",
+        "hint": "Ciclul pornește la prima populare sau transfer."
+      },
+      "lockedReason": null,
+      "alive": {
+        "F": 0,
+        "M": 0
+      },
+      "sections": [
+        {
+          "sectionId": "<section:telita/H1>",
+          "code": "H1",
+          "hallCode": "H1",
+          "alive": {
+            "F": 0,
+            "M": 0
+          }
+        },
+        {
+          "sectionId": "<section:telita/H2>",
+          "code": "H2",
+          "hallCode": "H2",
+          "alive": {
+            "F": 0,
+            "M": 0
+          }
+        },
+        {
+          "sectionId": "<section:telita/H3>",
+          "code": "H3",
+          "hallCode": "H3",
+          "alive": {
+            "F": 0,
+            "M": 0
+          }
+        },
+        {
+          "sectionId": "<section:telita/H6>",
+          "code": "H6",
+          "hallCode": "H6",
+          "alive": {
+            "F": 0,
+            "M": 0
+          }
+        },
+        {
+          "sectionId": "<section:telita/H5-1>",
+          "code": "H5-1",
+          "hallCode": "H5-1",
+          "alive": {
+            "F": 0,
+            "M": 0
+          }
+        },
+        {
+          "sectionId": "<section:telita/H5-2>",
+          "code": "H5-2",
+          "hallCode": "H5-2",
+          "alive": {
+            "F": 0,
+            "M": 0
+          }
+        }
+      ]
+    }
+  ],
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

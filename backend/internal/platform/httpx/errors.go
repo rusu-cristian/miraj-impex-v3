@@ -185,6 +185,15 @@ func Stale() *Error {
 	return NewError(http.StatusConflict, CodeStale, messages.Stale())
 }
 
+// ConfirmRequired is 409 CONFIRM_REQUIRED (SPEC §6.6, M7 Q6): a save needs the
+// caller's confirmation first. message is the Dialog's title and d its title
+// and body, so the client can open the Dialog from the answer.
+func ConfirmRequired(message string, d Dialog) *Error {
+	e := NewError(http.StatusConflict, CodeConfirmRequired, message)
+	e.Dialog = &d
+	return e
+}
+
 // AlreadyEntered is 409 ALREADY_ENTERED with the entryId that holds the value
 // (or the reused clientRequestId) and the form's sentence (§7.0, Z9, §6.3).
 func AlreadyEntered(entryID uuid.UUID, message string) *Error {

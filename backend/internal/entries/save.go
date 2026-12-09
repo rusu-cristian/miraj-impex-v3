@@ -101,7 +101,8 @@ type Tx struct {
 	kind        dbq.EntryKind
 	key         *uuid.UUID // the clientRequestId to store; nil for a dry run
 	out         *Result
-	beforeCheck func() // Runner.beforeCheck (test seam, M5-D8)
+	beforeCheck func()               // Runner.beforeCheck (test seam, M5-D8)
+	cycles      []ledger.CycleChange // the cycle changes Reconcile collected (M7-D3)
 }
 
 // CheckCounts is §6.1 steps 2–3 for this write (plan M5-D4, D8): after the
@@ -280,7 +281,10 @@ func (r *Runner) Create(ctx context.Context, p auth.Principal, c Create, plan Pl
 		if err := audit.Write(ctx, dtx.Q, a); err != nil {
 			return err
 		}
-		if err := live.Emit(ctx, dtx.Q, saved.Events...); err != nil {
+		if err := writeCycleAudit(ctx, dtx.Q, t.cycles, now); err != nil {
+			return err
+		}
+		if err := live.Emit(ctx, dtx.Q, append(saved.Events, cycleEvents(t.cycles)...)...); err != nil {
 			return err
 		}
 		body, err := httpx.Marshal(saved.Response)

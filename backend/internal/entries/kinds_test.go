@@ -9,14 +9,15 @@ import (
 	"github.com/rusu-cristian/miraj-impex-v3/backend/internal/testdb"
 )
 
-// T3 criterion 4 (Q1): daily, feed_daily and delivery are served; the other
-// kinds are not yet.
+// T3 criterion 4 (Q1), M7 T8: daily, feed_daily, delivery, transfer and sale
+// are served; weighing, placement and migration are not yet.
 func TestServed(t *testing.T) {
 	for _, k := range []dbq.EntryKind{
 		dbq.EntryKindDaily, dbq.EntryKindFeedDaily, dbq.EntryKindDelivery, dbq.EntryKindWeighing, dbq.EntryKindTransfer,
 		dbq.EntryKindSale, dbq.EntryKindPlacement, dbq.EntryKindMigration,
 	} {
-		want := k == dbq.EntryKindDaily || k == dbq.EntryKindFeedDaily || k == dbq.EntryKindDelivery
+		want := k == dbq.EntryKindDaily || k == dbq.EntryKindFeedDaily || k == dbq.EntryKindDelivery ||
+			k == dbq.EntryKindTransfer || k == dbq.EntryKindSale
 		if Served(k) != want {
 			t.Errorf("Served(%s) = %v", k, !want)
 		}
@@ -92,7 +93,7 @@ func TestLoadStoredDaily(t *testing.T) {
 
 // T3 criterion 4: a feed_daily entry as its rows and types; a priced
 // delivery as its kg, type and note (no price in the values, Q6) with the
-// price kept in its snapshot (Q9); another kind is not served.
+// price kept in its snapshot (Q9); a kind not served is refused.
 func TestLoadStoredFeedAndDelivery(t *testing.T) {
 	f := newFeedFixture(t)
 	ctx := t.Context()
@@ -140,8 +141,8 @@ func TestLoadStoredFeedAndDelivery(t *testing.T) {
 		t.Errorf("sections %v, types %v", s.Sections, s.FeedTypes)
 	}
 
-	sale := f.entry(dbq.EntryKindSale, f.farmA, nov18, f.ion, at0815)
-	if _, err := LoadStored(ctx, f.d.App, sale, dbq.EntryKindSale, f.farmA, nov18); !errors.Is(err, ErrKindNotServed) {
-		t.Errorf("sale: %v", err)
+	// another kind (weighing, not served yet) is refused before any read
+	if _, err := LoadStored(ctx, f.d.App, delivery, dbq.EntryKindWeighing, f.farmA, nov17); !errors.Is(err, ErrKindNotServed) {
+		t.Errorf("weighing: %v", err)
 	}
 }

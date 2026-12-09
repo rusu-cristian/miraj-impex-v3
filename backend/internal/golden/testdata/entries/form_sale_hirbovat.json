@@ -1,0 +1,67 @@
+{
+  "farm": {
+    "id": "<farm:hirbovat>",
+    "name": "Hîrbovăț",
+    "type": "laying"
+  },
+  "date": "2026-11-18",
+  "sapt": 59,
+  "cycle": {
+    "id": "<cycle:hirbovat/2026>",
+    "series": "Seria 2026",
+    "startDate": "2026-02-22"
+  },
+  "empty": null,
+  "lockedReason": null,
+  "summary": "ouat · 6 secțiuni · 4 cu păsări · în viață ♀ 12 561 · ♂ 794",
+  "alive": {
+    "F": 12561,
+    "M": 794
+  },
+  "sections": [
+    {
+      "sectionId": "<section:hirbovat/H5.1>",
+      "code": "H5.1",
+      "hallCode": "H5",
+      "alive": {
+        "F": 4263,
+        "M": 342
+      }
+    },
+    {
+      "sectionId": "<section:hirbovat/H5.2>",
+      "code": "H5.2",
+      "hallCode": "H5",
+      "alive": {
+        "F": 4281,
+        "M": 323
+      }
+    },
+    {
+      "sectionId": "<section:hirbovat/H6.1>",
+      "code": "H6.1",
+      "hallCode": "H6",
+      "alive": {
+        "F": 3542,
+        "M": 124
+      }
+    },
+    {
+      "sectionId": "<section:hirbovat/H6.2>",
+      "code": "H6.2",
+      "hallCode": "H6",
+      "alive": {
+        "F": 475,
+        "M": 5
+      }
+    }
+  ],
+  "emptyHalls": [
+    {
+      "hall": "H7",
+      "emptySince": "2026-11-14",
+      "label": "goală din 14.11.2026 · H7.1, H7.2"
+    }
+  ],
+  "asOf": "2026-11-18T12:00:00+02:00"
+}

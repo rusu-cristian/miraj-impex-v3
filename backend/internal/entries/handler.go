@@ -28,7 +28,10 @@ func (h *Handler) Routes(mux httpx.Router, authed httpx.Chain) {
 	// Creates.
 	mux.Handle(routeFeedDaily, authed.ThenFunc(h.createFeedDaily))
 	mux.Handle(routeDelivery, authed.ThenFunc(h.createDelivery))
-	h.dailySaveRoutes(mux, authed) // POST /api/entries/daily
+	h.dailySaveRoutes(mux, authed)    // POST /api/entries/daily
+	h.transferSaveRoutes(mux, authed) // POST /api/entries/transfer
+	h.saleSaveRoutes(mux, authed)     // POST /api/entries/sale
+	h.moveFormRoutes(mux, authed)     // GET /api/forms/transfer, GET /api/forms/sale
 	// One saved entry (M5: read, edit or correct, delete, undo, restore).
 	h.entryReadRoutes(mux, authed) // GET /api/entries/{id}
 	h.updateRoutes(mux, authed)    // PUT /api/entries/{id}

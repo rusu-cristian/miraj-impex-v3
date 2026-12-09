@@ -112,6 +112,9 @@ func BuildEntryRead(ctx context.Context, db dbq.DBTX, in EntryReadInput) (EntryR
 	}
 	stored := StoredEntry{ID: head.ID, Kind: head.Kind, FarmID: head.FarmID, Date: head.Date, Sections: []EntrySection{}}
 	if err := kind.load(ctx, dbq.New(db), &stored); err != nil {
+		if errors.Is(err, ErrKindNotServed) { // e.g. a transfer whose rows are not a transfer's shape (Q7)
+			return EntryReadResponse{}, httpx.NotFound()
+		}
 		return EntryReadResponse{}, err
 	}
 

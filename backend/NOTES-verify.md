@@ -1361,3 +1361,153 @@ Also in this section: the Seria 2026 deaths correction (2 225 ♀, T2), every ta
   only speeds the writes; the reads are what M6 measures.
 - ARC-6 oracle SQL (T2 criterion 5): `TestLeafAliveMatchesDenseView` reads the dense-view query from `internal/periodtable/testdata/dense_alive.sql` by design, so the plan's ARC-6 grep over `internal/periodtable/*.go` stays clean; the file is part of the M6 commit.
 
+
+## M7
+
+Index of the plan's "verify at implementation" items (plan M7) and where each is recorded:
+1. Migrated transfer shapes → "Migrated transfer shapes on the seed" (T15, below).
+2. Reconcile is a no-op on the seed → "Seed no-op of ReconcileCycles" (T3).
+3. Telița's farm guide → "Telița's guide and the S9 auto cycle" (T5).
+4. Index review: EXPLAIN (ANALYZE) of the M7 reads → "Index review: M7 read plans on the seed" (T15, below).
+5. Lock order → "Lock order under concurrency" (T14).
+6. Constraint order inside one transaction → "Constraint order: close, then insert" (T3, T11).
+7. Benchmarks (§11.6) and the M6 read reruns → "M7 latency vs §11.6" (T15, below).
+8. `EntriesFarmSections` flags → "Section lists of the entry forms" (T6).
+9. The seeded 18.11 sale's creator and instant → "The seeded 18.11 sale's creator and instant" (T15, below).
+Also in this section: the statement budget of Zilnic create and update (D2), and the sqlc quirk (CTE alias, `end`).
+
+### Seed no-op of ReconcileCycles                  status: recorded from T3 (test not re-run here)
+- SPEC: §6.4 (plan M7-D2, verify item 2)
+- Library / version: PostgreSQL 16 (exclusion constraint `cycle_no_overlap`); sqlc v1.31.1
+- Checked: `internal/ledger/cycles_seeded_test.go` `TestReconcileCyclesSeededNoOp` (both seeded farms, from every
+  cycle start and from 18.11.2026) on the dev seed.
+- Finding: ReconcileCycles changes no cycle on the seed. Telița's cycle ends 28.02.2026 by the seed's adjustment;
+  Hîrbovăț's Seria 2025 migration cycle is untouched.
+- Consequence: the seeded boards keep their cycles; the Zilnic save's reconcile runs on every save with no effect
+  on the seed.
+
+### Telița's guide and the S9 auto cycle            status: verified in part (2026-12-02, T15; T5 test not re-run)
+- SPEC: §6.4, §6.5 (plan M7-D3, verify item 3)
+- Library / version: PostgreSQL 16 seed database (`farm.guide_id`)
+- Checked: `select f.name, g.name from farm f join guide g on g.id = f.guide_id` on the seed template: Telița has
+  "Ross 308 creștere" (growth), Hîrbovăț "Ross 308 ouat" (laying). `internal/entries/transfer_seeded_test.go`
+  `TestTransferCiclulNouSeeded` (T5) checks that the auto cycle S9 ciclu nou opens copies Telița's guide.
+- Finding: Telița's guide is non-null on the seed, so the auto cycle copies a guide (not "fără ghid").
+- Consequence: the S9 board's guide line shows the growth guide; the guide snapshot is `cycle.guide_id` at open (B4).
+
+### Migrated transfer shapes on the seed            status: verified (2026-12-02, T15)
+- SPEC: §6.5, §7.8 (plan M7-D5, verify item 1)
+- Library / version: PostgreSQL 16 seed database (template `il_t_…_seed`), read only
+- Checked: every live `transfer` entry's live bird rows, grouped by shape (Din rows, În rows, sexes, sections):
+  22 live transfer entries. 16 are one pair of one sex (one Din row, one În row); 1 is a sex-changing pair (♀ out,
+  ♂ in); 5 are multi-pair (3 with one Din section and two În sections, 1 with 3 pairs, 1 with 7 pairs). The
+  28.02.2026 transfer is one entry (f15c929e…) with four rows over three sections: Telița H2 → Hîrbovăț H7.1 ♀ 2 618
+  and H7.2 ♀ 4 383. The 4 383 move is not a single-pair entry.
+- Finding: the S16 single-pair assumption does not hold for the 28.02 transfer on the seed. Its "Din" row is shared
+  by two În sections.
+- Consequence: `transferOf` serves only the single pair with matching sexes; the sex-changing and multi-pair
+  transfers answer `ErrKindNotServed` (404 on the entry routes, `TestTransferShapeNotServed`, Q7). The M6 Jurnal's
+  actions on them stay carried to M9 (Risks, Q7).
+
+### Index review: M7 read plans on the seed         status: verified (2026-12-02, T15)
+- SPEC: §11.6 (plan M7-D4, verify item 4)
+- Library / version: PostgreSQL 16 EXPLAIN (ANALYZE, BUFFERS) on the seed template, read only; the queries are
+  `db/queries/ledger.sql` (LedgerFarmDays, LedgerFarmAliveBefore, NegativeCounts), `cycles.sql` (CyclesLastRecord),
+  `transfer.sql` (TransferSections), with the parameters substituted (Hîrbovăț; from 1.1.2026; today 18.11.2026)
+- Checked: the plan of each query, the time with timing on (planning excluded)
+- Finding:
+  - LedgerFarmDays 1.57 ms, LedgerFarmAliveBefore 0.89 ms, NegativeCounts 3.53 ms, CyclesLastRecord 1.80 ms,
+    TransferSections 0.04 ms. None scans `bird_event` or `entry` sequentially: they use `bird_event_entry_idx` and
+    `entry_farm_date_idx` through the views (per-entry index lookups in nested loops).
+  - CyclesLastRecord has sequential scans of `egg_production` (829 rows kept of 1 645 scanned), `feed_allocation`
+    (3 184 kept of 3 900 scanned) and `weighing` (2 of 100), each with its farm and date filter, on the seed's size.
+    They are not `bird_event` or `entry`.
+- Consequence: no `0004_*.sql` is proposed for these reads. The egg and feed scans grow with the farm's history and
+  are for the lead's review at scale (the M6 scaled fixture, BenchmarkScaledReads with IL_BENCH_SCALED=1, not run
+  here).
+
+### M7 latency vs §11.6                              status: verified (2026-12-02, T15)
+- SPEC: §11.6 (plan M7-D14, verify item 7; a gate: each new write's p95 ≤ 300 ms)
+- Library / version: `go test -bench` (no -race), Go 1.27.4, Apple M5 Max, local Docker PostgreSQL 16, a fresh seed
+  copy per benchmark function, 30 iterations each (write benches), 20 (reads)
+- Checked: `cmd/api/bench_test.go` BenchmarkM7Moves and BenchmarkM7Cycles; the M6 reads rerun by BenchmarkFarmReads
+  (contract_test.go; no gate). Each case checks its status (a mismatch fails the bench).
+- Finding (ms, p50 / p95):
+
+  | Case | p50 | p95 |
+  |---|---|---|
+  | Transfer dry run (H5.1 → H5.2, 1 ♀) | 62.5 | 70.4 |
+  | Vânzare dry run (H5.1, 1 ♀) | 66.3 | 72.2 |
+  | Transfer save | 77.1 | 80.6 |
+  | Vânzare save | 90.8 | 95.5 |
+  | Manual cycle dry run (Hîrbovăț) | 20.0 | 23.8 |
+  | Manual cycle save (Telița, undone by before) | 2.6 | 3.8 |
+  | Guide change (open cycle of Hîrbovăț, alternating) | 2.6 | 3.7 |
+  | Zilnic save with reconcile (Hîrbovăț, seeded day) | 74.9 | 87.5 |
+
+  The M6 reads rerun (no gate; same machine, 20 iterations): table page 15.1 / 17.2; load-more 19.8 / 22.9; whole
+  cycle by week 53.1 / 55.0; farm page 9.6 / 10.5; summary 170.8 / 182.4 (M6 143 / 150); summary growth 40.5 / 42.9;
+  bootstrap 1.3 / 1.8; charts (pasări) 52.5 / 61.2; journal 47.2 / 48.6; journal page 2 8.0 / 8.6; section summary
+  H5 121.6 / 130.6; reports feed 41.7 / 43.4; series page 182.7 / 203.5 (M6 184 / 190); feed form 61.8 / 72.5;
+  feed save 30.6 / 31.3; delivery form 36.1 / 36.5; delivery save 18.9 / 23.2; price save 2.8 / 4.5; daily form 30.8 /
+  33.9; Zilnic save 81.9 / 93.0 (M5 12.2 / 13.7: the reconcile reads, D2); correction 93.5 / 105.2; delete dry run
+  88.6 / 97.5; delete 72.3 / 83.4; restore 74.3 / 86.7.
+- Consequence: every new write's p95 is at or under 96 ms on the seed (budget 300 ms). The Zilnic save's cost
+  rose by the three ReconcileCycles reads (statement budget 14 → 17, D2); it stays far under budget. The
+  `summary` read is above M6's figure on this machine; it is reported, not gated.
+
+### The seeded 18.11 sale's creator and instant      status: verified (2026-12-02, T15, with T8)
+- SPEC: §6.6 (plan M7-D6, verify item 9)
+- Library / version: PostgreSQL 16 seed template, read only
+- Checked: the seed's seven sale entries; the 18.11.2026 sale (2bf0e758…) has `created_by` Ion Rusu and `created_at`
+  13:16 in Europe/Chisinau. The seed has no `audit_log` rows for its entries (none for any sale).
+- Finding: the delete Dialog's "introdusă de Ion Rusu la 13:16" comes from `entry.created_by` and `entry.created_at`,
+  not from an audit row.
+- Consequence: the delete and undo texts read the entry row; a seeded entry without an audit row still gets its
+  creator and time.
+
+### Lock order under concurrency                    status: verified (2026-12-09, M7 review round 1)
+- SPEC: §12.1 (plan M7-D3, verify item 5)
+- Checked: `internal/ledger/lock.go` (`LockFarms` sorts by UUID bytes); `internal/entries/concurrency_move_test.go`
+  TestConcurrentSalesHoldTheCount, TestConcurrentSalesWithoutTheLockBreakTheCount and
+  TestConcurrentOppositeTransfers (no deadlock under the 5 s timeout), run with `-count=20 -race`: pass.
+- Consequence: the ascending farm-id lock order holds for opposite transfers; the stubbed lock breaks the count, so the
+  test detects a missing lock.
+
+### Constraint order: close, then insert            status: verified (2026-12-09, M7 review round 1)
+- SPEC: §6.4 (plan M7-D2, verify item 6)
+- Checked: `internal/farms/cycle_new_seeded_test.go` `TestManualCycleGuideWrongType` (the trigger's 23514 for a manual
+  cycle with a guide of the wrong type; the Go check runs first) and TestManualCycleSaveHirbovat; the close-then-insert
+  order (`cycle_one_open_per_farm`, `cycle_no_overlap`) in `internal/ledger/cycles.go` is exercised by
+  TestCycleManualStartAndSaleClose (`internal/entries/cycles_seeded_test.go`) and TestReconcileFailureWritesNothing (`internal/ledger/cycles_test.go`)
+  (a failed reconcile rolls the whole save back).
+- Consequence: the wrong-type guide gives the Go refusal before the trigger; the order of the close and insert holds
+  inside one transaction.
+
+### Section lists of the entry forms               status: verified (2026-12-02, T15, read of the SQL)
+- SPEC: §7.8 (plan M7-D7, verify item 8)
+- Checked: `db/queries/entries.sql` `EntriesFarmSections` (lines 12–20) returns the farm's section id and code only.
+- Finding: it has no leaf or retired flag. T6 added `SaleSections` (`db/queries/sale.sql`, leaf and retired) and
+  T5 `TransferSections` (`db/queries/transfer.sql`, `is_leaf` and `retired`).
+- Consequence: the Vânzare and the Transfer read their own sections; the Zilnic and the entry validation keep
+  `EntriesFarmSections`.
+
+### Statement budget of Zilnic create and update    status: recorded from T4 (not re-run here)
+- SPEC: §11.6 (plan M7-D2)
+- Checked: the lead's record of T4's statement-budget tests in `internal/entries`: 14 → 17 statements for the create
+  and the update (three ReconcileCycles reads, D2).
+- Consequence: BenchmarkFarmReads daily-save is 82 ms p50 on the seed (above).
+
+### sqlc: CTE alias and the reserved `end`         status: recorded from T3 (lead notes)
+- Library / version: sqlc v1.31.1
+- Finding: a CTE alias compared to a date is written `sqlc.arg(p)::date` (the lead's note on T3's queries), and `end`
+  is a reserved word, so it is not used as a bare identifier.
+- Consequence: the M7 queries under `db/queries` use `sqlc.arg(...)::date` for CTE comparisons.
+
+### Nightly concurrency job (CI)                    status: verified (2026-12-02, T15)
+- SPEC: §11.8 (plan M7 T15 criterion 5)
+- Checked: `.github/workflows/backend.yml` runs `go test -race -count=20 -run 'Concurrent' ./internal/entries/...`.
+  The concurrency tests in `internal/entries` (`concurrency_test.go`, `change_concurrency_test.go`, `concurrency_move_test.go`) have
+  `Concurrent` in their names (TestConcurrentZilnicSavesHoldTheCount, TestConcurrentPutsSameVersion, TestConcurrentSalesHoldTheCount, TestConcurrentOppositeTransfers), so the job
+  covers them and the workflow needs no change.
+- Consequence: the ledger lock test (`internal/ledger/lock_test.go`) is outside the nightly job, as before M7.

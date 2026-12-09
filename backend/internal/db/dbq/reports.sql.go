@@ -40,8 +40,23 @@ select r.ord::integer as ord, r.farm_id::uuid as farm_id, b.base_f, b.base_m, eg
 from r
 cross join sp
 cross join lateral (
-  select coalesce(sum(e.qty) filter (where e.sex = 'F'), 0)::integer as base_f,
-         coalesce(sum(e.qty) filter (where e.sex = 'M'), 0)::integer as base_m
+  -- The opening balance (M7-D11) of the cycle: the farm's live birds at the end of the day before cycle_start.
+  select (coalesce(sum(e.qty) filter (where e.sex = 'F'), 0)
+          + (select coalesce(sum(ob.qty) filter (where ob.sex = 'F'), 0)
+             from bird_event ob
+             join entry oe on oe.id = ob.entry_id
+             where ob.farm_id = r.farm_id
+               and ob.deleted_at is null
+               and oe.deleted_at is null
+               and ob.date < r.cycle_start))::integer as base_f,
+         (coalesce(sum(e.qty) filter (where e.sex = 'M'), 0)
+          + (select coalesce(sum(ob.qty) filter (where ob.sex = 'M'), 0)
+             from bird_event ob
+             join entry oe on oe.id = ob.entry_id
+             where ob.farm_id = r.farm_id
+               and ob.deleted_at is null
+               and oe.deleted_at is null
+               and ob.date < r.cycle_start))::integer as base_m
   from v_bird_event e
   join entry n on n.id = e.entry_id
   left join section ps on ps.id = e.peer_section_id

@@ -1,0 +1,1 @@
+- [Mover role gate](project_mover_role_gate.md) — Transfer/Vânzare manager+owner gate: checkMover on create/PUT, checkMoverKind on delete/undo/restore

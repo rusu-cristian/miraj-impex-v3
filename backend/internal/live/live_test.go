@@ -436,3 +436,56 @@ func TestEmitM5Events(t *testing.T) {
 		t.Errorf("types = %v, want %v", types, want)
 	}
 }
+
+// TestM7Events: the cycle and transfer events (§9, M7-D3, D5) carry their
+// farms and the payload keys of the spec, and a transfer within one farm lists
+// that farm once.
+func TestM7Events(t *testing.T) {
+	cycle := uuid.MustParse("44444444-4444-4444-4444-444444444444")
+	series := uuid.MustParse("55555555-5555-5555-5555-555555555555")
+	other := uuid.MustParse("11111111-1111-1111-1111-111111111112")
+	day := timex.MustDay(2026, 11, 18)
+	for _, tc := range []struct {
+		name  string
+		ev    Event
+		typ   string
+		farms []uuid.UUID
+		want  string
+	}{
+		{"cycle.opened", CycleEvent(TypeCycleOpened, CyclePayload{CycleID: cycle, FarmID: farm, SeriesID: series, Date: day, Sapt: 59}),
+			"cycle.opened", []uuid.UUID{farm},
+			`{"cycleId":"44444444-4444-4444-4444-444444444444","farmId":"11111111-1111-1111-1111-111111111111","seriesId":"55555555-5555-5555-5555-555555555555","date":"2026-11-18","sapt":59}`},
+		{"cycle.closed", CycleEvent(TypeCycleClosed, CyclePayload{CycleID: cycle, FarmID: farm, SeriesID: series, Date: day, Sapt: 59}),
+			"cycle.closed", []uuid.UUID{farm},
+			`{"cycleId":"44444444-4444-4444-4444-444444444444","farmId":"11111111-1111-1111-1111-111111111111","seriesId":"55555555-5555-5555-5555-555555555555","date":"2026-11-18","sapt":59}`},
+		{"cycle.reopened", CycleEvent(TypeCycleReopened, CyclePayload{CycleID: cycle, FarmID: farm, SeriesID: series, Date: day, Sapt: 59}),
+			"cycle.reopened", []uuid.UUID{farm},
+			`{"cycleId":"44444444-4444-4444-4444-444444444444","farmId":"11111111-1111-1111-1111-111111111111","seriesId":"55555555-5555-5555-5555-555555555555","date":"2026-11-18","sapt":59}`},
+		{"cycle.guide_changed", CycleEvent(TypeCycleGuideChanged, CyclePayload{CycleID: cycle, FarmID: farm, SeriesID: series, Date: day, Sapt: 59}),
+			"cycle.guide_changed", []uuid.UUID{farm},
+			`{"cycleId":"44444444-4444-4444-4444-444444444444","farmId":"11111111-1111-1111-1111-111111111111","seriesId":"55555555-5555-5555-5555-555555555555","date":"2026-11-18","sapt":59}`},
+		{"transfer.created between farms", TransferCreated(TransferPayload{
+			EntryID: cycle, Date: day, From: TransferSide{FarmID: farm, Section: "H6.2"},
+			To: TransferSide{FarmID: other, Section: "H1"}, F: 475, M: 5,
+		}), TypeTransferCreated, []uuid.UUID{farm, other},
+			`{"entryId":"44444444-4444-4444-4444-444444444444","date":"2026-11-18","from":{"farmId":"11111111-1111-1111-1111-111111111111","section":"H6.2"},"to":{"farmId":"11111111-1111-1111-1111-111111111112","section":"H1"},"F":475,"M":5}`},
+		{"transfer.created within a farm", TransferCreated(TransferPayload{
+			EntryID: cycle, Date: day, From: TransferSide{FarmID: farm, Section: "H7.2"},
+			To: TransferSide{FarmID: farm, Section: "H7.1"}, F: 0, M: 19,
+		}), TypeTransferCreated, []uuid.UUID{farm},
+			`{"entryId":"44444444-4444-4444-4444-444444444444","date":"2026-11-18","from":{"farmId":"11111111-1111-1111-1111-111111111111","section":"H7.2"},"to":{"farmId":"11111111-1111-1111-1111-111111111111","section":"H7.1"},"F":0,"M":19}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			b, err := json.Marshal(tc.ev.Payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(b) != tc.want {
+				t.Errorf("payload = %s\nwant      %s", b, tc.want)
+			}
+			if tc.ev.Type != tc.typ || !slices.Equal(tc.ev.FarmIDs, tc.farms) {
+				t.Errorf("event = %s %v, want %s %v", tc.ev.Type, tc.ev.FarmIDs, tc.typ, tc.farms)
+			}
+		})
+	}
+}

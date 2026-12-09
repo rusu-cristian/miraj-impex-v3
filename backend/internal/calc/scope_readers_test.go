@@ -102,9 +102,10 @@ func TestScopeReaders(t *testing.T) {
 		})
 	}
 
-	// A range after the arrivals has no base.
-	if got, err := ScopeBase(ctx, f.d.App, f.scopeOf("H5"), jan(11), jan(13)); err != nil || got != (PerSex[int]{}) {
-		t.Errorf("H5 base from 11.01 = %+v, %v; want 0", got, err)
+	// A range after the arrivals has no arrivals in it, but the birds alive at the end of 10.01 are its opening
+	// balance (M7-D11): H5.1 ♀ 62 and H5.2 ♀ 40.
+	if got, err := ScopeBase(ctx, f.d.App, f.scopeOf("H5"), jan(11), jan(13)); err != nil || got != (PerSex[int]{102, 0}) {
+		t.Errorf("H5 base from 11.01 = %+v, %v; want ♀ 102 (opening)", got, err)
 	}
 	for name, call := range map[string]func() error{
 		"ScopeBase":     func() error { _, err := ScopeBase(ctx, f.d.App, f.scopeOf("H5"), jan(13), jan(12)); return err },
