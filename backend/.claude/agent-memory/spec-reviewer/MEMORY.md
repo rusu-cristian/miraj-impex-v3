@@ -1,0 +1,1 @@
+- [Builder gaps](builder-gaps.md) — recurring spec gaps in milestone reviews: partial verify items, route-list test, DTO filler tests

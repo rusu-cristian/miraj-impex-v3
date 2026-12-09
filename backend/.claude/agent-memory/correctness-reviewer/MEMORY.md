@@ -1,0 +1,1 @@
+- [Review patterns](project_review_patterns.md) — M8 findings: rule/tile parity, untested chunk loop, safe-by-analysis spots

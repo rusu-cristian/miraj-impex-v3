@@ -1,1 +1,2 @@
 - [Mover role gate](project_mover_role_gate.md) — Transfer/Vânzare manager+owner gate: checkMover on create/PUT, checkMoverKind on delete/undo/restore
+- [Home and alerts boundary](project_home_alerts_trust_boundary.md) — GET /api/home role types, farm scope via bootstrap, owner-only unpriced, test strength
